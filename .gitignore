@@ -1,0 +1,8 @@
+node_modules/
+__pycache__/
+# einmalige Startskripte mit Pfaden dieser Sitzung
+blender/*.sh
+# grosse oder erzeugte Dateien
+film/
+*.npz
+test-ergebnis/

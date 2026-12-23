@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" width="300" height="360">
+  <!--
+    WIRBEL – die fliegende Trommel, Maskottchen von DrumBuddy (Entwurf 3, 08.12.2026)
+    Proportionen nach dem Plüsch-Foto: breite, kurze Snare, großes Gesicht, großer Haarwirbel mit zwei Locken,
+    kurze Beine mit großen Schuhen. Stil: Comic mit dunklen Konturen.
+    Diese Datei ist die einzige Stelle, an der Wirbel gezeichnet ist (gleicher Name, viewBox 0 0 300 360, Füße unten Mitte).
+  -->
+  <style>
+    .hover{animation:hover 2.6s ease-in-out infinite}
+    .shadow{transform-origin:150px 346px;animation:shadow 2.6s ease-in-out infinite}
+    .wing-l{transform-origin:84px 165px;animation:flap-l .9s ease-in-out infinite}
+    .wing-r{transform-origin:216px 165px;animation:flap-r .9s ease-in-out infinite}
+    .arm-wave{transform-origin:226px 206px;animation:wave 2.4s ease-in-out infinite}
+    .lids{transform-origin:150px 192px;animation:blink 4.6s infinite}
+    .curl{transform-origin:150px 110px;animation:boing 3.2s ease-in-out infinite}
+    @keyframes hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+    @keyframes shadow{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.88);opacity:.7}}
+    @keyframes flap-l{0%,100%{transform:rotate(0)}50%{transform:rotate(16deg)}}
+    @keyframes flap-r{0%,100%{transform:rotate(0)}50%{transform:rotate(-16deg)}}
+    @keyframes wave{0%,55%,100%{transform:rotate(0)}65%,85%{transform:rotate(-16deg)}75%,95%{transform:rotate(2deg)}}
+    @keyframes blink{0%,94%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+    @keyframes boing{0%,100%{transform:rotate(0)}50%{transform:rotate(4deg)}}
+    @media (prefers-reduced-motion:reduce){.hover,.shadow,.wing-l,.wing-r,.arm-wave,.lids,.curl{animation:none}}
+  </style>
+  <defs>
+    <linearGradient id="w-shell" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d9ad5a"/><stop offset=".28" stop-color="#f6e2ad"/><stop offset=".6" stop-color="#ebc370"/><stop offset="1" stop-color="#b98a3e"/>
+    </linearGradient>
+    <linearGradient id="w-chrome" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#9aa1ab"/><stop offset=".35" stop-color="#f2f4f7"/><stop offset="1" stop-color="#8b929c"/>
+    </linearGradient>
+  </defs>
+  <ellipse class="shadow" cx="150" cy="347" rx="100" ry="10" fill="rgba(45,48,56,.22)"/>
+  <g class="hover">
+    <!-- Flügel (hinter dem Körper) -->
+    <g class="wing-l" fill="#fbf8f0" stroke="#2d3038" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M86,150 C72,126 52,102 30,100 C18,100 14,112 22,118 C10,121 9,136 21,139 C10,144 13,158 27,158 C19,165 24,179 38,176 C41,189 62,192 86,184 Z"/>
+      <path d="M28,119 Q56,122 78,148 M27,140 Q52,144 76,164 M38,159 Q58,164 78,178" fill="none" stroke-width="2.2" opacity=".5"/>
+    </g>
+    <g class="wing-r" fill="#fbf8f0" stroke="#2d3038" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M214,150 C228,126 248,102 270,100 C282,100 286,112 278,118 C290,121 291,136 279,139 C290,144 287,158 273,158 C281,165 276,179 262,176 C259,189 238,192 214,184 Z"/>
+      <path d="M272,119 Q244,122 222,148 M273,140 Q248,144 224,164 M262,159 Q242,164 222,178" fill="none" stroke-width="2.2" opacity=".5"/>
+    </g>
+    <!-- Beine und Schuhe -->
+    <path d="M116,274 V306 M184,274 V306" stroke="#2d3038" stroke-width="15" stroke-linecap="round"/>
+    <g stroke="#2d3038" stroke-width="3" stroke-linejoin="round">
+      <path d="M62,328 Q62,345 80,345 H120 Q136,345 136,326 Z" fill="#fbf8f0"/>
+      <path d="M64,330 C60,310 80,298 102,300 C122,301 136,312 136,326 C136,334 128,336 118,336 H74 C67,336 65,334 64,330 Z" fill="#2bb3a3"/>
+      <path d="M238,328 Q238,345 220,345 H180 Q164,345 164,326 Z" fill="#fbf8f0"/>
+      <path d="M236,330 C240,310 220,298 198,300 C178,301 164,312 164,326 C164,334 172,336 182,336 H226 C233,336 235,334 236,330 Z" fill="#2bb3a3"/>
+    </g>
+    <path d="M86,310 q14,-6 28,0 M214,310 q-14,-6 -28,0" stroke="#1b7f73" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <!-- linker Arm mit Stick -->
+    <path d="M76,214 Q54,220 46,236" stroke="#2d3038" stroke-width="13" fill="none" stroke-linecap="round"/>
+    <path d="M26,186 L62,276" stroke="#e8c48a" stroke-width="7" stroke-linecap="round"/><circle cx="25" cy="182" r="5.5" fill="#f6e2ad" stroke="#c9a46a" stroke-width="1.5"/>
+    <circle cx="44" cy="240" r="14" fill="#fff" stroke="#2d3038" stroke-width="3"/>
+    <path d="M38,236 q6,-3 12,0 M37,242 q7,-3 14,0" stroke="#2d3038" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>
+    <!-- Körper: kurze, breite Snare -->
+    <path d="M71,140 C67,186 67,226 71,266 Q150,292 229,266 C233,226 233,186 229,140 Z" fill="url(#w-shell)" stroke="#2d3038" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M68,248 Q150,270 232,248 L232,266 Q150,290 68,266 Z" fill="url(#w-chrome)" stroke="#2d3038" stroke-width="3" stroke-linejoin="round"/>
+    <g fill="url(#w-chrome)" stroke="#2d3038" stroke-width="2.2">
+      <rect x="62" y="160" width="11" height="24" rx="5.5"/><rect x="62" y="204" width="11" height="24" rx="5.5"/>
+      <rect x="227" y="160" width="11" height="24" rx="5.5"/><rect x="227" y="204" width="11" height="24" rx="5.5"/>
+    </g>
+    <!-- Fell oben (gewölbt) und oberer Spannreifen -->
+    <path d="M80,136 Q82,104 150,102 Q218,104 220,136 Z" fill="#fbf8f0" stroke="#2d3038" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M66,132 Q150,152 234,132 L234,150 Q150,172 66,150 Z" fill="url(#w-chrome)" stroke="#2d3038" stroke-width="3" stroke-linejoin="round"/>
+    <!-- Gesicht -->
+    <path d="M104,168 q15,-10 30,-3 M166,165 q15,-7 30,3" stroke="#3a2418" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="120" cy="193" rx="18" ry="21" fill="#fff" stroke="#2d3038" stroke-width="3"/>
+    <ellipse cx="180" cy="193" rx="18" ry="21" fill="#fff" stroke="#2d3038" stroke-width="3"/>
+    <circle cx="123" cy="196" r="13" fill="#3a2418"/><circle cx="183" cy="196" r="13" fill="#3a2418"/>
+    <circle cx="127" cy="190" r="4.5" fill="#fff"/><circle cx="187" cy="190" r="4.5" fill="#fff"/>
+    <circle cx="119" cy="202" r="2" fill="#fff"/><circle cx="179" cy="202" r="2" fill="#fff"/>
+    <g class="lids" fill="#ebc370"><ellipse cx="120" cy="193" rx="19.5" ry="22.5"/><ellipse cx="180" cy="193" rx="19.5" ry="22.5"/></g>
+    <ellipse cx="98" cy="222" rx="12" ry="10" fill="#ff8a3d" opacity=".6"/><ellipse cx="202" cy="222" rx="12" ry="10" fill="#ff8a3d" opacity=".6"/>
+    <path d="M132,212 Q150,207 168,212 Q169,238 150,240 Q131,238 132,212 Z" fill="#7a2e1d" stroke="#2d3038" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M138,231 Q150,222 162,231 Q158,238 150,238 Q142,238 138,231 Z" fill="#ff7a59"/>
+    <!-- Haarwirbel: große Spirale und zwei Locken -->
+    <g class="curl" fill="none" stroke-linecap="round">
+      <g stroke="#2d3038" stroke-width="17">
+        <path d="M148,108 C142,92 120,86 118,66 C116,44 140,32 158,36 C176,40 184,60 174,74 C164,86 146,82 144,70 C142,60 152,54 160,60"/>
+        <path d="M104,114 C100,102 90,98 89,87 C88,78 97,73 103,79 M196,114 C200,102 210,98 211,87 C212,78 203,73 197,79" stroke-width="13"/>
+      </g>
+      <g stroke="#ff8a3d" stroke-width="11">
+        <path d="M148,108 C142,92 120,86 118,66 C116,44 140,32 158,36 C176,40 184,60 174,74 C164,86 146,82 144,70 C142,60 152,54 160,60"/>
+        <path d="M104,114 C100,102 90,98 89,87 C88,78 97,73 103,79 M196,114 C200,102 210,98 211,87 C212,78 203,73 197,79" stroke-width="7"/>
+      </g>
+    </g>
+    <!-- rechter Arm winkt mit Stick -->
+    <g class="arm-wave">
+      <path d="M226,206 Q250,200 258,186" stroke="#2d3038" stroke-width="13" fill="none" stroke-linecap="round"/>
+      <path d="M240,130 L276,208" stroke="#e8c48a" stroke-width="7" stroke-linecap="round"/><circle cx="239" cy="126" r="5.5" fill="#f6e2ad" stroke="#c9a46a" stroke-width="1.5"/>
+      <circle cx="262" cy="180" r="14" fill="#fff" stroke="#2d3038" stroke-width="3"/>
+      <path d="M256,176 q6,-3 12,0 M255,182 q7,-3 14,0" stroke="#2d3038" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>
+    </g>
+  </g>
+</svg>
