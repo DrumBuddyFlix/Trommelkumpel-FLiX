@@ -60,11 +60,11 @@ def schindeln(o, u, v, breite, laenge, farben=gruen, w=.21, reihe=.17, gr='dach'
             x = a+q*(j+.5)+(q*.0); h = reihe*1.5; h = min(h, laenge-t+.05); r = q/2-.004; pts = [(-r, h), (-r, r*.72)]+[(r*math.cos(c_), r*.72-r*.72*math.sin(c_)) for c_ in [PI-PI*e/6 for e in range(1, 6)]]+[(r, r*.72), (r, h)]
             bm = bmesh.new(); f = bm.faces.new([bm.verts.new((*p, 0)) for p in pts]); e = bmesh.ops.extrude_face_region(bm, geom=[f]); bmesh.ops.translate(bm, vec=(0, 0, .016), verts=[z for z in e['geom'] if isinstance(z, bmesh.types.BMVert)]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z < -.5 or f.normal.y > .8], context='FACES')
             W = Matrix.Translation(o) @ M0 @ Matrix.Translation((x+(.0 if i % 2 else 0), t-.02, .012)) @ Matrix.Rotation(-.105+R.uniform(-.012, .012), 4, 'X') @ Matrix.Translation((0, 0, .02)); setze(bm, R.choice(farben), (0, 0, 0), (0, 0, R.uniform(-.015, .015)), gr=gr, glatt=False, weit=W)
-def fensterli(x, y, z, b, h, rot=0, gr='haus', kasten=True, rund=False, hell=1):
-    M = Matrix.Translation((x, y, z)) @ Matrix.Rotation(rot, 4, 'Z'); g = dict(gr=gr, weit=M); kiste(b, .02, h, INNEN, (0, .10, 0), b=0, **g)
-    for q in (-1, 1): kiste(h+.16, .16, .09, rahmen, (q*(b/2+.03), -.005, 0), (0, PI/2, 0), b=.012, **g); kiste(h+.02, .05, .05, rahmen, (q*(b/2-.02), .05, 0), (0, PI/2, 0), b=.008, **g)
-    kiste(b+.24, .18, .11, rahmen, (0, -.015, h/2+.05), b=.015, **g); kiste(b+.28, .26, .07, rahmen, (0, -.05, -h/2-.04), b=.012, **g); kiste(h, .04, .035, rahmen, (0, .05, 0), (0, PI/2, 0), b=.006, **g); [kiste(b, .04, .03, rahmen, (0, .05, z_*h), b=.006, **g) for z_ in (.12,)]
-    flaeche(b, h, GLAS(), (0, .075, 0), (PI/2, 0, 0), gr=gr, teil='glas', weit=M)
+def fensterli(x, y, z, b, h, rot=0, gr='haus', kasten=True, tief=.10):   # tief = wie weit die Scheibe hinter der Wandflaeche liegt
+    M = Matrix.Translation((x, y, z)) @ Matrix.Rotation(rot, 4, 'Z'); g = dict(gr=gr, weit=M); kiste(b, .02, h, INNEN, (0, tief, 0), b=0, **g)
+    for q in (-1, 1): kiste(h+.16, .16, .09, rahmen, (q*(b/2+.03), -.005, 0), (0, PI/2, 0), b=.012, **g); kiste(h+.02, .05, .05, rahmen, (q*(b/2-.02), tief-.05, 0), (0, PI/2, 0), b=.008, **g)
+    kiste(b+.24, .18, .11, rahmen, (0, -.015, h/2+.05), b=.015, **g); kiste(b+.28, .26, .07, rahmen, (0, -.05, -h/2-.04), b=.012, **g); kiste(h, .04, .035, rahmen, (0, tief-.05, 0), (0, PI/2, 0), b=.006, **g); [kiste(b, .04, .03, rahmen, (0, tief-.05, z_*h), b=.006, **g) for z_ in (.12,)]
+    flaeche(b, h, GLAS(), (0, tief-.025, 0), (PI/2, 0, 0), gr=gr, teil='glas', weit=M)
     if kasten: BLUMEN.append((M @ Vector((0, -.22, -h/2+.02)), b)); kiste(b+.16, .22, .19, holz('#a8703f', '#6a3f1e', .6), (0, -.21, -h/2-.10), b=.015, **g)
 BLUMEN = []; GLAS = lambda: frei('glas', lambda: N('glas').fertig('#000000', .04, f0=(.06,)*3))
 def innen_f():
@@ -111,7 +111,7 @@ for i in range(15):                              # Kegeldach
         w = 2*r0*math.tan(PI/m)-.008; h = 3.0/15*1.55; bm = bmesh.new(); r_ = w/2; pts = [(-r_*.85, h), (-r_, r_*.6), (-r_*.6, r_*.12), (0, 0), (r_*.6, r_*.12), (r_, r_*.6), (r_*.85, h)]; f = bm.faces.new([bm.verts.new((*p, 0)) for p in pts]); e = bmesh.ops.extrude_face_region(bm, geom=[f]); bmesh.ops.translate(bm, vec=(0, 0, .016), verts=[z for z in e['geom'] if isinstance(z, bmesh.types.BMVert)]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         ne = math.atan2(r0-r1, h/1.03); setze(bm, R.choice(gruen), (tx+r0*math.cos(a), ty+r0*math.sin(a), z0), (PI/2-ne+.06, 0, a+PI/2), gr='dach', glatt=False)
 rohr(tr+.30, .05, weiss, (tx, ty, th-.02), seg=48, gr='haus'); dreh([(tr+.26, 0), (.05, 2.9)], gruen[3], (tx, ty, th+.02), seg=40, gr='dach')
-for z in (1.55, 3.75): fensterli(tx, ty-tr-.01, z, .46, .95, gr='haus', kasten=False)
+for z in (1.55, 3.75): fensterli(tx, ty-tr-.01, z, .46, .95, gr='haus', kasten=False, tief=-.01)  # runder Turm: Scheibe vor den Putz
 stab((tx, ty, th+2.9), (tx, ty, th+3.75), .018, GUSS(), 8, gr='haus'); stab((tx-.36, ty, th+3.38), (tx+.36, ty, th+3.38), .013, GUSS(), 8, gr='haus'); [kugel(.075, GOLD(), (tx+q, ty, th+3.52), (1.3, .5, .9), 2, (0, -.4, 0), gr='haus') for q in (-.13, .13)]; [kiste(.018, .018, .34, GOLD(), (tx+q+.075, ty, th+3.70), b=.003, gr='haus') for q in (-.13, .13)]; kiste(.29, .02, .06, GOLD(), (tx+.075, ty, th+3.86), (0, -.12, 0), b=.004, gr='haus')
 # ---- Anbau links: Fachwerk mit Schild
 ax0, ax1, ah = -6.6, -3.75, 2.5; flaeche(ax1-ax0, ah, putzm, ((ax0+ax1)/2, .3, ah/2), (PI/2, 0, 0), gr='haus'); g = dict(gr='haus'); form([(ax0, ah), (ax1, ah), ((ax0+ax1)/2, ah+1.7)], .02, putzm, (0, .32, 0), (PI/2, 0, 0), b=0, **g)
@@ -193,7 +193,9 @@ for p, b in BLUMEN:
     wolke([(p+Vector((R.uniform(-b/2, b/2), R.uniform(-.06, .04), R.uniform(-.02, .10))), zufall()+Vector((0, -.3, .5)), .11, .06, R.random()) for i in range(130)], G2); [bluete(p+Vector((-b/2+b*(i+.5)/7, -.05+R.uniform(-.03, .03), .12+R.uniform(-.02, .05))), (R.uniform(-.3, .3), -.8, .6), .062, FA[(i*2+int(p.x > 0)) % 5], 6) for i in range(7)]
 L = []                                            # Efeu am Turm und Haus
 for i in range(2600): a = -PI/2+R.gauss(-.5, .5); z = abs(R.gauss(0, 1.6)); r = tr+.03+.05*R.random(); L.append((Vector((tx+r*math.cos(a), ty+r*math.sin(a), z)), Vector((math.cos(a), math.sin(a), .3))+zufall()*.4, .10*R.uniform(.7, 1.3), .08, R.random())) if noise.noise(Vector((a*2, z*1.2, 3))) > -.12 else None
-wolke(L, G2)
+def vor_turmfenster(p, rand=.12):                 # Fenster samt Rahmen freihalten
+    return p.y < ty and abs(p.x-tx) < .46/2+.11+rand and any(abs(p.z-z) < .95/2+.11+rand for z in (1.55, 3.75))
+wolke([blatt for blatt in L if not vor_turmfenster(blatt[0])], G2)
 # ---- Licht und Himmel
 lampe('SUN', (0, 0, 9), '#ffd2a0', 5.8, .02).rotation_euler = (-SONNE).to_track_quat('-Z', 'Y').to_euler()
 def himmelswelt():

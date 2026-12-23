@@ -5,7 +5,7 @@ const $ = (id) => document.getElementById(id),
   els = {};
 let stapel = [],
   quelle,
-  aktuell = null,
+  oeffnung = null, // Kennung der gerade offenen Übung
   bereit;
 /** Reihenfolge der Gegenstände in welt/zeichen.webp (4 Spalten, 3 Zeilen, aus blender/zeichen.py) */
 const BILD = [
@@ -75,12 +75,40 @@ export function oeffneUebungen(station) {
   stand();
   k.firstChild?.focus({ preventScroll: true });
 }
+/** Dateien einer Übung holen und sie einmal anlegen; danach bleibt sie liegen */
+async function holeModul(id) {
+  const m = MODULES[id];
+  await Promise.all([import(`../${m.esm}`), stile()]);
+  const { sharedAudioContext } = await import('../modules/studio/studio-audio.js');
+  const klang = window.GrooveCube?.GrooveAudio;
+  if (klang && !klang.contextProvider) klang.contextProvider = sharedAudioContext;
+  if (els[id]) return; // inzwischen schon angelegt (zu und gleich wieder auf)
+  const el = (els[id] = document.createElement(m.tag));
+  for (const [k, v] of Object.entries(m.attrs ?? {})) el.setAttribute(k, v);
+  el.hidden = true;
+  $('modulHost').append(el);
+  if (m.voice) el.audio?.loadVoice?.(m.voice).catch(() => {});
+}
+function zeigeLadefehler() {
+  const p = document.createElement('p');
+  p.className = 'fehler';
+  p.textContent = 'Diese Übung hat nicht geladen. Bitte noch einmal versuchen.';
+  $('modulHost').append(p);
+}
+/** Der 2D-Flix steht in der Szene der Übung, wenn sie einen Platz für ihn hat, sonst daneben */
+function stelleFlix(el, box) {
+  const inSzene = !!el.shadowRoot?.querySelector('slot[name="flix"]');
+  if (inSzene) box.slot = 'flix';
+  else box.removeAttribute('slot');
+  box.classList.toggle('in-scene', inSzene);
+  (inSzene ? el : $('modul')).append(box);
+}
 export async function oeffneModul(id) {
-  const m = MODULES[id],
-    host = $('modulHost'),
-    box = $('moduleFlix');
+  const host = $('modulHost');
+  const box = $('moduleFlix');
+  const dieses = (oeffnung = Symbol(id));
+  const ueberholt = () => oeffnung !== dieses; // zugemacht oder etwas anderes geöffnet
   stapel.push('modul');
-  aktuell = id;
   document.body.dataset.module = id;
   Object.values(els).forEach((e) => {
     e.hidden = true;
@@ -93,41 +121,19 @@ export async function oeffneModul(id) {
   if (!els[id]) {
     host.setAttribute('aria-busy', 'true');
     try {
-      await Promise.all([import(`../${m.esm}`), stile()]);
-      const { sharedAudioContext } = await import('../modules/studio/studio-audio.js');
-      if (window.GrooveCube?.GrooveAudio && !window.GrooveCube.GrooveAudio.contextProvider)
-        window.GrooveCube.GrooveAudio.contextProvider = sharedAudioContext;
+      await holeModul(id);
     } catch (e) {
       console.error(e);
-      host.removeAttribute('aria-busy');
-      const p = document.createElement('p');
-      p.className = 'fehler';
-      p.textContent = 'Diese Übung hat nicht geladen. Bitte noch einmal versuchen.';
-      host.append(p);
-      return;
+      if (!ueberholt()) zeigeLadefehler();
     }
+    if (ueberholt()) return;
     host.removeAttribute('aria-busy');
-    const el = (els[id] = document.createElement(m.tag));
-    for (const [k, v] of Object.entries(m.attrs ?? {})) el.setAttribute(k, v);
-    el.hidden = true;
-    host.append(el);
-    if (m.voice) el.audio?.loadVoice?.(m.voice).catch(() => {});
+    if (!els[id]) return;
   }
-  if (aktuell !== id) return;
-  const el = els[id];
-  el.hidden = false;
-  el.onShow?.();
+  els[id].hidden = false;
+  els[id].onShow?.();
   await showModuleFlix(box, id);
-  if (aktuell !== id) return;
-  if (el.shadowRoot?.querySelector('slot[name="flix"]')) {
-    box.slot = 'flix';
-    box.classList.add('in-scene');
-    el.append(box);
-  } else {
-    box.removeAttribute('slot');
-    box.classList.remove('in-scene');
-    $('modul').append(box);
-  }
+  if (!ueberholt()) stelleFlix(els[id], box);
 }
 export async function oeffneMetronom() {
   quelle = document.activeElement;
@@ -163,7 +169,8 @@ export function schliesse() {
   if (!stapel.length) return !!document.querySelector(DARUEBER);
   if (stapel.pop() === 'modul') {
     Object.values(els).forEach((e) => e.stop?.());
-    aktuell = null;
+    oeffnung = null;
+    $('modulHost').removeAttribute('aria-busy');
     delete document.body.dataset.module;
   }
   stand();

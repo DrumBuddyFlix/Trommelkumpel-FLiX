@@ -2,6 +2,7 @@
 import { zeit } from './welt.js';
 import { $, klemm, v3 } from './hilfen.js';
 import { kamera } from './buehne.js';
+import { still } from './klang.js';
 import { spiel } from './spiel.js';
 
 /* ---------- Abläufe ---------- */
@@ -16,10 +17,30 @@ export function lauf(dauer, f, merke) {
 }
 export const warte = (sekunden) => lauf(sekunden, () => {});
 export function brichAb(l) {
+  normalesTempo();
   laeufe.delete(l);
   l.fertig('ab');
 }
-export function laeufeWeiter(dt) {
+/** Szenen lassen sich per Tipp vorspulen, bis man wieder selbst dran ist */
+const EILTEMPO = 8;
+const DOPPELTIPP = 0.6; // so lange zählt ein zweiter Tipp noch nicht als „weiter“
+let tempo = 1;
+let gesperrtSeit = 0; // Sekunden, die die Szene schon läuft
+function normalesTempo() {
+  tempo = 1;
+  gesperrtSeit = 0;
+}
+export const eilig = () => tempo > 1;
+export function beeile() {
+  if (!laeufe.size || gesperrtSeit < DOPPELTIPP) return;
+  tempo = EILTEMPO;
+  still();
+  schweig();
+}
+export function laeufeWeiter(dtEcht) {
+  if (spiel.beschaeftigt) gesperrtSeit += dtEcht;
+  else normalesTempo();
+  const dt = dtEcht * tempo;
   for (const l of [...laeufe]) {
     l.t += dt;
     const k = Math.min(1, l.t / l.dauer);
@@ -42,9 +63,9 @@ export function hinweis(text) {
   $('hinweis').textContent = text ?? '';
   $('hinweis').hidden = !text;
 }
-export function fehler(e) {
+export function fehler(e, text = 'Das hat nicht geladen. Bitte noch einmal versuchen.') {
   console.error(e);
-  hinweis('Da hat etwas nicht geladen. Bitte die Seite neu laden.');
+  hinweis(text);
 }
 
 /* ---------- Sprechblase ---------- */

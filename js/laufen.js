@@ -11,11 +11,10 @@ import { spiel } from './spiel.js';
 const AUGENHOEHE = 1.45;
 let gang = null; // laufender Gang, der sich umlenken lässt
 
-/** Kreise um die Figuren, durch die man nicht läuft: [x, z, Radius] */
+/** Kreise, durch die man nicht läuft: [x, z, Radius] */
 function sperren() {
-  const { flix, wirbel } = spiel;
-  const kreise = [[flix.obj.position.x, flix.obj.position.z, 0.62]];
-  if (!wirbel.sitz) kreise.push([wirbel.obj.position.x, wirbel.obj.position.z, 0.48]);
+  const { x: fx, z: fz } = spiel.flix.obj.position; // Wirbel fliegt und ist nie im Weg
+  const kreise = [[fx, fz, 0.62]];
   return kreise.filter(([x, z, r]) => (x - auge.x) ** 2 + (z - auge.z) ** 2 > r * r);
 }
 
@@ -124,6 +123,8 @@ export function gangBeenden() {
 export async function zurMitte() {
   const o = ORTE[spiel.ort];
   spiel.beschaeftigt = true;
+  spiel.platz = null;
+  hinweis();
   schweig();
   await laufe([o.steh[0], o.steh[2]], { y: o.steh[1], ziel: o.grund, max: 3 });
   stelleStandpunkt(o);

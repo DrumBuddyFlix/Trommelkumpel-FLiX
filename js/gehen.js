@@ -12,7 +12,7 @@ function karte(ort) {
   for (let i = 0; i < n; i++) f[i] = (b.charCodeAt(i >> 3) >> (i & 7)) & 1;
   return (karten[ort] = { ...w, f });
 }
-/** sperren = [[x, z, r], …]: Flix und Wirbel stehen auch im Weg */
+/** sperren = [[x, z, r], …]: Flix steht auch im Weg */
 export function frei(ort, x, z, sperren = []) {
   const k = karte(ort);
   if (!k) return false;

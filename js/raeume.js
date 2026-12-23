@@ -1,5 +1,9 @@
 /** raeume.js – Orte laden, mit Beweglichem ausstatten (Tür, Pendel, Spulen, Staub …), betreten und wieder freigeben */
-import { THREE, klein, ladeOrt, ferne, schein, staub, feuer, strahl, gras } from './welt.js';
+import { THREE, klein } from './welt.js';
+import { leuchtplaetze } from './stoffe.js';
+import { ferne, ladeOrt, ortsDateien } from './laden.js';
+import { feuer, schein, staub, strahl } from './lebendig.js';
+import { gras } from './gras.js';
 import { v3 } from './hilfen.js';
 import { baueSpiegel } from './spiegel.js';
 import { baueMarken } from './gehen.js';
@@ -7,9 +11,11 @@ import { ORTE, wegX } from './orte.js';
 import { kamera, renderer, szene } from './buehne.js';
 import { geradeaus, stand, stelleStandpunkt, winkelNeu, zoomZurueck } from './blickfeld.js';
 import { beleuchte, flixPlatz, stelleWirbel } from './figuren.js';
+import { hinweis } from './ablauf.js';
 import { spiel } from './spiel.js';
 
 const geladen = {};
+const unterwegs = {};
 let himmel = null;
 
 /** Teil an einen Drehpunkt hängen, damit es sich darum drehen kann */
@@ -80,13 +86,26 @@ function statteAus(w, name) {
   }
 }
 
+async function lade(name, fertig) {
+  const w = await ladeOrt(name, ORTE[name].mitte, renderer, fertig);
+  w.U.hell.value = ORTE[name].hell;
+  try {
+    await AUSSTATTUNG[name]?.(w);
+  } catch (e) {
+    w.weg(); // halb geladen: Speicher wieder frei
+    throw e;
+  }
+  statteAus(w, name);
+  geladen[name] = w;
+  return w;
+}
+/** Ort holen; ist er schon unterwegs, wird auf dieselbe Ladung gewartet. Nach einem Fehler geht es von vorn los */
 export async function hole(name, fertig) {
   if (geladen[name]) return geladen[name];
-  const w = (geladen[name] = await ladeOrt(name, renderer, fertig));
-  w.U.hell.value = ORTE[name].hell;
-  await AUSSTATTUNG[name]?.(w);
-  statteAus(w, name);
-  return w;
+  unterwegs[name] ??= lade(name, fertig).finally(() => {
+    delete unterwegs[name];
+  });
+  return unterwegs[name];
 }
 
 /** Alle Räume außer dem neuen und dem Hauptraum geben ihren Speicher frei */
@@ -101,17 +120,15 @@ function raeumeAuf(name) {
 /** nahtlos: Kamera und Figuren behalten ihren Platz (Schritt durch die Haustür) */
 export function betrete(name, nahtlos = false) {
   const o = ORTE[name];
-  winkelNeu();
+  const welt = geladen[name];
+  if (!welt) throw new Error(`${name} ist noch nicht geladen`);
+  leuchtplaetze(welt.U, Object.values(o.dinge));
   if (spiel.welt) szene.remove(spiel.welt.obj);
   raeumeAuf(name);
-  const welt = geladen[name];
-  Object.assign(spiel, { welt, ort: name, nah: null });
+  Object.assign(spiel, { welt, ort: name, nah: null, platz: null });
+  hinweis();
   szene.add(welt.obj);
   document.body.dataset.ort = name;
-  Object.values(o.dinge).forEach((d, i) => {
-    welt.U.gA.value[i].set(...d.m, 1);
-    welt.U.gB.value[i].set(...d.h, d.tuer ?? 0);
-  });
   beleuchte();
   stelleWirbel();
   const licht = v3(...o.licht[0]).normalize();
@@ -119,6 +136,7 @@ export function betrete(name, nahtlos = false) {
   spiel.lichtRichtung = licht.normalize();
   if (nahtlos) return;
 
+  winkelNeu();
   const platz = flixPlatz(o);
   if (platz) {
     const f = spiel.flix.obj;
@@ -144,9 +162,8 @@ export async function ladeNachbarnVor() {
   if (vorgeladen) return;
   vorgeladen = true;
   for (const [n, bilder] of Object.entries(NACHBARN)) {
-    const dateien = [`${n}.bin`, `${n}_env.webp`, ...bilder.map((k) => `${klein ? 'k_' : ''}${n}_${k}.webp`)];
-    for (const d of dateien) {
-      await fetch(`welt/${d}`, { priority: 'low' })
+    for (const d of ortsDateien(n, bilder)) {
+      await fetch(d, { priority: 'low' })
         .then((r) => r.ok && r.arrayBuffer())
         .catch(() => {});
     }

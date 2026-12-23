@@ -26,11 +26,25 @@ const RUNDGAENGE = {
     await t.klick('#los');
     await t.bis('Begrüßung vorbei', (s) => s.ort === 'aussen' && !s.beschaeftigt);
     await t.bild('garten');
+    await t.escape('Escape bleibt im Garten', 'aussen');
     await t.tippe(0.45, 0.45);
     await t.bis('durch die Tür im Hauptraum', (s) => s.ort === 'diele' && !s.beschaeftigt);
     await t.bild('hauptraum');
     await t.klick('#zurueck');
     await t.bis('wieder im Garten', (s) => s.ort === 'aussen' && !s.beschaeftigt);
+  },
+  async vorspulen(t) {
+    await t.klick('#los');
+    await t.bis('Begrüßung beginnt', (s) => s.beschaeftigt && s.gestartet);
+    await t.pause(2);
+    await t.tippe(0.5, 0.3);
+    await t.bis('Begrüßung übersprungen', (s) => !s.beschaeftigt, 12);
+    await t.tippe(0.45, 0.45);
+    await t.bis('Flix geht los', (s) => s.beschaeftigt);
+    await t.pause(2);
+    await t.tippe(0.5, 0.3);
+    await t.bis('Weg vorgespult, im Hauptraum', (s) => s.ort === 'diele' && !s.beschaeftigt, 30);
+    await t.wirbelRunde();
   },
   async hauptraum(t) {
     await t.direktRein();
@@ -50,14 +64,50 @@ const RUNDGAENGE = {
     await t.benutze('set');
     await t.bis('im Trommelraum', (s) => s.ort === 'trommel' && !s.beschaeftigt);
     await t.bild('trommelraum');
+    await t.alleTrommeln('stehend');
     await t.benutze('spiel');
     await t.bis('auf dem Hocker', (s) => s.nah && !s.beschaeftigt);
     await t.bild('hocker');
+    await t.beideHaende('snare', 'tom1');
+    await t.alleTrommeln('auf dem Hocker');
     await t.klick('#uebKnopf');
     await t.bis('Übungstafel offen', (s) => s.karten > 0);
     await t.bild('tafel');
     await t.escape('Tafel zu, noch im Raum', 'trommel');
     await t.uebung('groovehaus', 'trommel');
+  },
+  async hochkant(t) {
+    await t.direktRein();
+    await t.benutze('set');
+    await t.bis('im Trommelraum', (s) => s.ort === 'trommel' && !s.beschaeftigt);
+    await t.bild('trommelraum');
+    await t.alleTrommeln('stehend', 'hat');
+    await t.benutze('spiel');
+    await t.bis('auf dem Hocker', (s) => s.nah && !s.beschaeftigt);
+    await t.bild('hocker');
+    await t.alleTrommeln('auf dem Hocker');
+  },
+  async funkloch(t) {
+    await t.ohneNetz('welt/diele', true);
+    await t.klick('#gleich');
+    await t.bis('Startknopf nach Ladefehler wieder frei', (s) => s.startFrei && s.hinweis);
+    await t.bild('startfehler');
+    await t.ohneNetz('welt/diele', false);
+    await t.direktRein();
+    await t.ohneNetz('welt/aussen', true);
+    await t.klick('#zurueck');
+    await t.bis(
+      'Garten lädt nicht: weiter im Hauptraum',
+      (s) => s.ort === 'diele' && !s.beschaeftigt && s.hinweis,
+    );
+    await t.ohneNetz('welt/aussen', false);
+    await t.ohneNetz('welt/trommel', true);
+    await t.benutze('set');
+    await t.bis('Trommelraum lädt nicht: Hinweis', (s) => s.ort === 'diele' && !s.beschaeftigt && s.hinweis);
+    await t.ohneNetz('welt/trommel', false);
+    await t.benutze('set');
+    await t.bis('zweiter Versuch klappt', (s) => s.ort === 'trommel' && !s.beschaeftigt);
+    t.fehler.length = 0; // die Ladefehler waren gewollt
   },
   async pad(t) {
     await t.direktRein();
@@ -91,8 +141,11 @@ const RUNDGAENGE = {
 };
 const FORMATE = {
   haustuer: [700, 480],
+  vorspulen: [480, 340],
   hauptraum: [700, 480],
   schlagzeug: [640, 460],
+  hochkant: [390, 760],
+  funkloch: [480, 340],
   pad: [390, 700],
   studio: [640, 460],
 };
@@ -131,26 +184,60 @@ async function bereiteVor(browser, adresse, name) {
   await seite.waitForFunction(() => !document.getElementById('los').disabled);
   await seite.evaluate(async () => {
     const holt = (n) => import(new URL(`js/${n}.js`, document.baseURI).href);
-    const [{ takt }, { spiel }, { benutze }, { geheZu }, { auge }, popup] = await Promise.all(
-      ['main', 'spiel', 'eingabe', 'laufen', 'blickfeld', 'popup'].map(holt),
-    );
+    const [{ takt }, { spiel, schwung }, { benutze }, { geheZu }, { auge }, popup, { TROMMELN }, { kamera }] =
+      await Promise.all(
+        ['main', 'spiel', 'eingabe', 'laufen', 'blickfeld', 'popup', 'orte', 'buehne'].map(holt),
+      );
     takt.laengster = 0.4; // ohne Grafikkarte langsam: größere Zeitschritte
     window.pruefling = {
       benutze,
       geheZu,
       auge,
+      wirbel: () => spiel.wirbel.obj.position.clone().sub(spiel.flix.obj.position),
       oeffneModul: popup.oeffneModul,
+      schwung,
+      schrittweite: (s) => (takt.laengster = s),
+      /** Bildpunkt, an dem eine Trommel zu sehen ist */
+      trommelBei(id) {
+        const [x, y, z] = TROMMELN[id];
+        const oben = id === 'kick' ? 0.2 : 0; // unten steht der Hocker davor
+        const p = auge
+          .clone()
+          .set(x, y + oben, z)
+          .project(kamera);
+        return { x: ((p.x + 1) / 2) * innerWidth, y: ((1 - p.y) / 2) * innerHeight };
+      },
       lage: () => ({
         ort: spiel.ort,
         beschaeftigt: spiel.beschaeftigt,
         nah: !!spiel.nah,
         offen: popup.popOffen(),
+        hinweis: !document.getElementById('hinweis').hidden,
+        startFrei: !document.getElementById('gleich').disabled,
+        gestartet: document.getElementById('start').classList.contains('weg'),
         knopf: document.getElementById('figKnopf').textContent,
         karten: document.querySelectorAll('#popup:not([hidden]) .karte').length,
       }),
     };
   });
   const lage = () => seite.evaluate(() => window.pruefling.lage());
+  /** Finger auf Trommeln setzen; gibt zurück, welche davon geklungen haben */
+  const setzeAuf = (ids) =>
+    seite.evaluate((namen) => {
+      const { trommelBei, schwung } = window.pruefling;
+      const bild = document.getElementById('bild');
+      for (const id in schwung) delete schwung[id];
+      const finger = namen.map((id, i) => {
+        const { x, y } = trommelBei(id);
+        return { pointerId: 50 + i, clientX: x, clientY: y, bubbles: true };
+      });
+      const loese = (art) => finger.forEach((f) => bild.dispatchEvent(new PointerEvent(art, f)));
+      bild.setPointerCapture = () => {}; // erfundene Finger lassen sich nicht festhalten
+      loese('pointerdown');
+      const geklungen = namen.filter((id) => (id === 'hat' ? 'hat1' : id) in schwung);
+      loese('pointercancel');
+      return geklungen;
+    }, ids);
   const t = {
     fehler,
     ergebnisse,
@@ -170,6 +257,7 @@ async function bereiteVor(browser, adresse, name) {
     tippe: (x, y) => seite.mouse.click(width * x, height * y),
     benutze: (id) => seite.evaluate((i) => void window.pruefling.benutze(i), id),
     stand: () => seite.evaluate(() => ({ ...window.pruefling.auge })),
+    pause: (sekunden) => seite.waitForTimeout(sekunden * 1000),
     async bild(was) {
       await seite.waitForTimeout(500);
       await seite.screenshot({ path: path.join(AUSGABE, `${name}-${was}.png`) });
@@ -183,6 +271,36 @@ async function bereiteVor(browser, adresse, name) {
       await t.bis('angekommen', (s) => s.nah && !s.beschaeftigt);
       const p = await t.stand();
       t.pruefe('am richtigen Fleck', Math.hypot(p.x - x, p.z - z) < 0.4);
+    },
+    /** Wirbel dreht von selbst eine Runde: irgendwann ist er hinter und auf der anderen Seite von Flix */
+    async wirbelRunde() {
+      await seite.evaluate(() => window.pruefling.schrittweite(1)); // sonst dauert das Warten auf die Runde zu lange
+      const seiten = new Set();
+      const ende = Date.now() + 45000;
+      while (seiten.size < 2 && Date.now() < ende) {
+        const { x } = await seite.evaluate(() => ({ ...window.pruefling.wirbel() }));
+        if (Math.abs(x) > 0.25) seiten.add(Math.sign(x));
+        await seite.waitForTimeout(100);
+      }
+      t.pruefe('Wirbel fliegt eine Runde um Flix', seiten.size === 2);
+    },
+    /** Dateien, deren Adresse den Text enthält, nicht mehr oder wieder durchlassen */
+    async ohneNetz(text, an) {
+      const muster = new RegExp(text);
+      if (an) await seite.route(muster, (r) => r.abort());
+      else await seite.unroute(muster);
+    },
+    /** Jede Trommel für sich antippen; verdeckt = steht hinter Flix */
+    async alleTrommeln(wo, verdeckt) {
+      const stumm = [];
+      for (const id of ['kick', 'snare', 'tom1', 'tom2', 'tom3', 'hat', 'crash', 'ride'])
+        if (id !== verdeckt && !(await setzeAuf([id])).length) stumm.push(id);
+      t.pruefe(`alle Trommeln klingen ${wo}, stumm: ${stumm.join(', ') || 'keine'}`, !stumm.length);
+    },
+    /** Zwei Finger setzen gleichzeitig auf: beide Trommeln müssen klingen, noch vor dem Loslassen */
+    async beideHaende(...ids) {
+      const getroffen = await setzeAuf(ids);
+      t.pruefe(`zweihändig ${ids}, geklungen: ${getroffen}`, getroffen.length === ids.length);
     },
     async taste(code) {
       await seite.keyboard.down(code);

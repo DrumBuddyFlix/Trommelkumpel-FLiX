@@ -358,6 +358,12 @@ button {
   text-align: center;
   pointer-events: none;
 }
+/* Auf dem Startbild sind unten die Knöpfe */
+.hinweis:has(~ #start:not([hidden]):not(.weg)) {
+  top: 16px;
+  bottom: auto;
+  z-index: 1;
+}
 .tempo {
   position: fixed;
   right: 14px;

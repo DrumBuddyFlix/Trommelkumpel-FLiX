@@ -16,7 +16,7 @@ export const kamera = new THREE.PerspectiveCamera(60, 1, 0.06, 420);
 
 /* ---------- Größe und Schärfe ---------- */
 const hoechsteSchaerfe = () => Math.min(devicePixelRatio || 1, klein ? 2.25 : 2);
-const MINDEST_SCHAERFE = 0.8;
+const MINDEST_SCHAERFE = 1; // darunter flimmern Kanten bei jeder Bewegung
 let schaerfe = hoechsteSchaerfe();
 let neuVermessen = false;
 let neuZeichnen = true;
@@ -75,16 +75,9 @@ export function zaehleBild(jetzt) {
 }
 
 /* ---------- Zeichnen ---------- */
-const FLOR_AB = 4.2; // Haarflor kostet nur aus der Nähe etwas
-function florAn(an) {
-  spiel.flix.flor?.forEach((m) => {
-    m.visible = an;
-  });
-}
-/** Figuren für einen Betrachter herrichten (Kamera oder Spiegelbild): Reihenfolge, Flor, 2D-Figuren drehen */
+/** Figuren für einen Betrachter herrichten (Kamera oder Spiegelbild): Reihenfolge, 2D-Figuren drehen */
 function fuerAuge(p, dt = 0) {
   const { flix, wirbel } = spiel;
-  florAn(flix.obj.position.distanceTo(p) < FLOR_AB);
   const wirbelVorn =
     wirbel.obj.position.distanceToSquared(p) < flix.obj.position.distanceToSquared(p) ? 1 : 0;
   flix.reihe?.(1 - wirbelVorn);
@@ -94,7 +87,6 @@ function fuerAuge(p, dt = 0) {
 let nummer = 0;
 export function zeichne() {
   const { welt, tor, schatten, ort, lichtRichtung } = spiel;
-  florAn(false);
   if (nummer++ % 2 === 0)
     schatten.zeichne(renderer, lichtRichtung, ort === 'aussen' || ort === 'start' ? 0.62 : 0.42);
   renderer.setClearColor(0x2a1a10, 1);

@@ -1,0 +1,104 @@
+/** figur.js – gemeinsamer Bau der 3D-Figuren: Teile an Gelenke hängen, Haut-, Stoff- und Haarlicht, Blick und Lidschlag */
+import { THREE, blick } from './welt.js';
+import { v3 } from './hilfen.js';
+import { form, netz } from './laden.js';
+import { SPIEGEL, TON } from './stoffe.js';
+
+const lichtwerte = () => ({
+  env: { value: null },
+  raumA: { value: v3() },
+  raumB: { value: v3() },
+  raumM: { value: v3() },
+  hell: { value: 1 },
+  blick,
+  licht: { value: v3(0, 1, 0) },
+  lichtF: { value: v3(1, 1, 1) },
+  umf: { value: 1 },
+});
+/** Eckpunkte tragen Farbe und Rauheit (c) und die Art der Oberfläche (u): Haut, Haar, Stoff oder glatt */
+function figurStoff(U) {
+  return new THREE.ShaderMaterial({
+    uniforms: U,
+    side: THREE.DoubleSide,
+    vertexShader: `attribute vec4 c; attribute vec2 u; varying vec3 vP, vN, vO; varying vec2 vU; varying vec4 vC; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vO = position; vN = normalize(mat3(modelMatrix) * normal); vU = u; vC = c; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform vec3 licht, lichtF; uniform float umf; varying vec3 vP, vN, vO; varying vec2 vU; varying vec4 vC; ${TON} ${SPIEGEL}
+    void main(){ vec3 a = vC.rgb * vC.rgb, V = normalize(cameraPosition - vP), N = normalize(vN); if(dot(N, V) < 0.) N = -N; float haut = vU.x * (1. - vU.y), haar = vU.x * vU.y, st = (1. - vU.x) * vU.y, r = vC.a;
+      if(st > .5){ vec3 q = vO * 210.; float f = 1. - smoothstep(.25, 1.1, fwidth(q.y)); float w = sin(q.x + q.z) * sin(q.y); a *= 1. + w * .10 * f; }
+      float nl = dot(N, licht), wr = .18 + .32 * haut, nv = max(dot(N, V), 0.); float d = clamp((nl + wr) / (1. + wr), 0., 1.); d *= d * .4 + .6;
+      vec3 di = lichtF * mix(vec3(d), vec3(d, d * .96, d * .92) + haut * vec3(.10, .015, .0) * (1. - abs(nl * 2. - .3)) , haut);
+      vec3 am = (spiegel(vP, N, 5.6) + spiegel(vP, vec3(0., 1., 0.), 6.5) * .35) * umf; am = mix(vec3(lum(am)), am, .72);
+      vec3 c = a * (di + am); float fr = pow(1. - nv, 5.); vec3 R = reflect(-V, N); vec3 H = normalize(licht + V);
+      float gl = pow(max(dot(N, H), 0.), mix(180., 14., r)) * mix(1.6, .16, r) * step(0., nl); if(haar > .5) gl *= .30;
+      c += spiegel(vP, R, r * 6.5) * (.04 + (1. - r) * .9 * fr) * (st > .5 ? .2 : haar > .5 ? .06 : 1.) + lichtF * gl * (haar > .5 ? a * 2.2 : vec3(.5));
+      c += (am * .55 + lichtF * .10 * max(0., dot(N, licht) + .4)) * pow(1. - nv, 3.) * mix(vec3(.7), a * 1.6 + .12, st);  // Lichtsaum
+      gl_FragColor = aus(c); }`,
+  });
+}
+
+/** Gelenke als verschachtelte Gruppen; eltern = wer hängt an wem */
+function baueGelenke(orte, eltern, wurzel) {
+  const gelenke = {};
+  for (const [name, an] of Object.entries(eltern)) {
+    const g = (gelenke[name] = new THREE.Group());
+    g.welt = v3(...orte[name]);
+    g.position.copy(g.welt);
+    if (an) g.position.sub(gelenke[an].welt);
+    (gelenke[an] ?? wurzel).add(g);
+    g.ruhe = g.position.clone();
+  }
+  return gelenke;
+}
+
+/** Modell laden und zusammensetzen */
+export async function ladeFigur(datei, groesse, eltern) {
+  const { kopf, teile } = await form(datei);
+  const U = lichtwerte();
+  const stoff = figurStoff(U);
+  const obj = new THREE.Group();
+  const innen = new THREE.Group();
+  innen.scale.setScalar(groesse);
+  obj.add(innen);
+  const gr = baueGelenke(kopf.gelenke, eltern, innen);
+  for (const t of teile) {
+    const m = netz(t, stoff);
+    m.position.sub(gr[t.n].welt);
+    gr[t.n].add(m);
+  }
+  return {
+    obj,
+    gr,
+    st: { modus: 'steht', laut: 0, blick: new THREE.Vector2(), nick: 0 },
+    kopf: gr.kopf ?? gr.rumpf,
+    /** Licht und Spiegelbild des Raums übernehmen */
+    ort(welt, licht, farbe, umf = 1) {
+      U.env.value = welt.env;
+      U.raumA.value.copy(welt.a);
+      U.raumB.value.copy(welt.b);
+      U.raumM.value.copy(welt.m);
+      U.hell.value = welt.U.hell.value;
+      U.licht.value.copy(licht).normalize();
+      U.lichtF.value.set(...farbe);
+      U.umf.value = umf;
+    },
+  };
+}
+
+/** Blick und Lidschlag, bei beiden gleich */
+export function mienen(gr) {
+  let zu = 0,
+    naechst = 1.2 + Math.random();
+  return (dt, bx, by) => {
+    for (const a of ['augeL', 'augeR']) gr[a].rotation.set(-by * 0.04, bx * 0.05, 0);
+    naechst -= dt;
+    if (naechst < 0) {
+      zu = 1;
+      naechst = 1.8 + Math.random() * 3.6;
+    }
+    zu = Math.max(0, zu - dt * 6);
+    const li = Math.sin(Math.PI * Math.min(1, zu));
+    for (const a of ['lidL', 'lidR']) {
+      gr[a].visible = li > 0.06;
+      gr[a].scale.set(1, Math.max(li, 0.06), 1);
+    }
+  };
+}

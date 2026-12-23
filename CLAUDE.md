@@ -19,19 +19,22 @@ Begehbare Lern-App fürs Schlagzeug, läuft ohne Bauschritt direkt im Browser (t
 
 ## Wo was liegt
 
-| Datei in `js/`              | Aufgabe                                                                   |
-| --------------------------- | ------------------------------------------------------------------------- |
-| `main`                      | Start und Takt je Bild                                                    |
-| `orte`                      | Räume als Daten: Plätze, Antippbares, Licht. **Neue Räume beginnen hier** |
-| `raeume`                    | Räume laden, ausstatten, betreten, freigeben                              |
-| `szenen`                    | erzählte Abläufe: Begrüßung, Haustür, Raumwechsel                         |
-| `laufen`, `gehen`, `wege`   | Laufen; Wegsuche; Wegkarten (erzeugt, nicht von Hand ändern)              |
-| `eingabe`                   | Antippen, Finger, Tasten                                                  |
-| `buehne`, `blickfeld`       | Zeichnen und Bildschärfe; Kamera                                          |
-| `figuren`, `flix`, `flach`  | Umschalten und Aufstellen; 3D-Figuren; 2D-Figuren                         |
-| `ablauf`, `spiel`, `hilfen` | Zeitabläufe und Sprechblase; gemeinsamer Zustand; Rechenhelfer            |
-| `popup`                     | Holztafel und Übungsfenster                                               |
-| `welt`, `tor`, `spiegel`    | Raumdaten und Oberflächen; Blick durch die Haustür; Spiegel               |
+| Datei in `js/`                         | Aufgabe                                                                   |
+| -------------------------------------- | ------------------------------------------------------------------------- |
+| `main`                                 | Start und Takt je Bild                                                    |
+| `orte`                                 | Räume als Daten: Plätze, Antippbares, Licht. **Neue Räume beginnen hier** |
+| `raeume`                               | Räume laden, ausstatten, betreten, freigeben                              |
+| `szenen`                               | erzählte Abläufe: Begrüßung, Haustür, Raumwechsel                         |
+| `laufen`, `gehen`, `wege`              | Laufen; Wegsuche; Wegkarten (erzeugt, nicht von Hand ändern)              |
+| `eingabe`                              | Antippen, Finger, Tasten                                                  |
+| `buehne`, `blickfeld`                  | Zeichnen und Bildschärfe; Kamera                                          |
+| `figuren`, `flach`                     | Umschalten und Aufstellen; 2D-Figuren                                     |
+| `flix`, `wirbelfigur`, `figur`, `flug` | 3D-Flix; 3D-Wirbel; gemeinsamer Bau der Figuren; wie Wirbel fliegt        |
+| `ablauf`, `spiel`, `hilfen`            | Zeitabläufe und Sprechblase; gemeinsamer Zustand; Rechenhelfer            |
+| `popup`                                | Holztafel und Übungsfenster                                               |
+| `laden`, `stoffe`                      | Räume und Bilder holen; Oberflächen                                       |
+| `lebendig`, `gras`, `schatten`         | Staub, Feuer, Lichtschein; Wiese; Schatten der Figuren                    |
+| `welt`, `tor`, `spiegel`               | gemeinsame Grundwerte (Uhr, Bildgröße); Blick durch die Haustür; Spiegel  |
 
 Alle übrigen Dateien in `js/` und alles in `modules/` stammt unverändert aus der bisherigen App.
 

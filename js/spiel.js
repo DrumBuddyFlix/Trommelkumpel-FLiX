@@ -4,7 +4,7 @@ export const spiel = {
   beschaeftigt: true, // ein Ablauf läuft, Antippen wartet
   nah: null, // Ding, vor dem man steht; { frei: 1 } = irgendwo im Raum
   platz: null, // leuchtender Platz unter den Füßen (Tastatur)
-  welt: null, // der geladene Ort aus welt.js
+  welt: null, // der geladene Ort aus laden.js
   flix: null,
   wirbel: null,
   schatten: null,

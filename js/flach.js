@@ -1,5 +1,7 @@
 /** flach.js – Flix und Wirbel als die alten 2D-Zeichnungen, hingestellt in die 3D-Räume. Nur Vorder- und Rückansicht; die Ebenen kommen aus werkzeug/figuren2d.js. */
-import { THREE, bild } from './welt.js';
+import { THREE } from './welt.js';
+import { bild } from './laden.js';
+import { baueFlug } from './flug.js';
 const l = (a, b, k) => a + (b - a) * k,
   G = Math.PI / 180,
   M = 0.0028; // M = Meter je Zeichen-Einheit, bei beiden gleich
@@ -230,58 +232,28 @@ export async function wirbelFlach() {
       'wirbel2d',
       [150, 345],
       { fluegelL: [84, 165], fluegelR: [216, 165], locke: [150, 110], armR: [226, 206], lider: [150, 192] },
-      0.7,
+      0.47,
     ),
-    { obj, blatt, st, an } = f,
+    { blatt, st, an } = f,
     lid = lidschlag(),
-    ziel = new THREE.Vector3(),
-    alt = new THREE.Vector3();
+    flug = baueFlug(f);
   let t = 0,
     w = 0,
     hops = 0,
-    eil = 0,
-    fl = 0,
-    flix;
-  f.folge = (x) => {
-    flix = x;
-  };
-  f.neben = [0.72, 0, 0];
+    fl = 0;
   f.hops = () => {
     hops = 1;
-  };
-  const wohin = () => {
-    if (f.sitz) return ziel.set(...f.sitz.p);
-    const a = flix.obj.rotation.y,
-      c = Math.cos(a),
-      s = Math.sin(a),
-      [x, y, z] = f.neben;
-    return ziel.set(
-      flix.obj.position.x + x * c + z * s,
-      (flix.obj.boden ?? 0) + y,
-      flix.obj.position.z - x * s + z * c,
-    );
-  };
-  f.sofort = () => {
-    obj.position.copy(wohin());
-    obj.rotation.y = flix.obj.rotation.y;
   };
   f.bewege = (dt) => {
     t += dt;
     const k = 1 - Math.exp(-dt * 7);
-    w = l(w, st.modus === 'winkt' || flix.st.modus === 'winkt' ? 1 : 0, k);
-    alt.copy(obj.position);
-    obj.position.lerp(wohin(), 1 - Math.exp(-dt * 6));
-    eil = l(eil, Math.min(1, alt.distanceTo(obj.position) / Math.max(dt, 0.001) / 1.2), k);
-    const dr = Math.atan2(
-      Math.sin(flix.obj.rotation.y - obj.rotation.y),
-      Math.cos(flix.obj.rotation.y - obj.rotation.y),
-    );
-    obj.rotation.y += dr * k;
+    w = l(w, st.modus === 'winkt' || flug.flix().st.modus === 'winkt' ? 1 : 0, k);
+    const eil = flug.weiter(dt);
     hops = Math.max(0, hops - dt * 2.6);
     const h = Math.sin(Math.PI * hops),
       at = Math.sin(t * 2.4);
     fl += dt * l(7, 24, Math.max(eil, h));
-    blatt.position.y = (f.sitz ? -0.03 + at * 0.004 : 0.07 + at * 0.022) + eil * 0.14 + h * 0.16;
+    blatt.position.y = (flug.sitzt() ? -0.03 + at * 0.004 : 0.07 + at * 0.022) + eil * 0.14 + h * 0.16;
     blatt.rotation.z = Math.sin(t * 1.3) * 0.025;
     blatt.scale.y = 1 + Math.sin(hops * 9) * hops * 0.06;
     const a = (8 + Math.sin(fl) * l(8, 20, Math.max(eil, h))) * G;

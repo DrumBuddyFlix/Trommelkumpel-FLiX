@@ -5,7 +5,10 @@ import { klemm, sanft } from './hilfen.js';
  * Felder je Ort
  *   steh, grund       Standpunkt der Kamera und Punkt, auf den sie schaut
  *   hinten            Kamera-Tiefe, wenn man sich ganz umdreht
- *   flix, wirbel      Plätze der Figuren; flixHoch, wirbelHoch gelten im schmalen Hochformat; sitz = Wirbel sitzt
+ *   flix              Platz von Flix; flixHoch gilt im schmalen Hochformat. Wirbel fliegt neben ihm
+ *   wirbel            anderer Platz neben Flix als üblich: seitlich, hoch, nach vorn
+ *   sitz              Wirbel sitzt hier, statt zu fliegen: p = Ort, dreh = Blickrichtung
+ *   mitte             von hier ist das Spiegelbild des Raums aufgenommen (wie in blender/<raum>.py)
  *   licht, umf, hell  Lichtrichtung und -farbe, Umgebungslicht, Gesamthelligkeit
  *   dinge             Antippbares: m = Mitte, h = halbe Größe, tuer = leuchtet am Rand, griff = leicht zu treffen,
  *                     geh = Raum, ueb = Übungstafel, modul = Übung, klein = kleines Pop-up,
@@ -14,6 +17,7 @@ import { klemm, sanft } from './hilfen.js';
  */
 export const ORTE = {
   aussen: {
+    mitte: [0, 1.6, 6],
     hell: 1.0,
     licht: [
       [-0.62, 0.42, 0.66],
@@ -23,6 +27,7 @@ export const ORTE = {
     dinge: { haus: { m: [0, 1.25, 0.1], h: [0.72, 1.25, 0.5], tuer: 1 } },
   },
   diele: {
+    mitte: [0, 1.5, -0.2],
     hell: 1.12,
     steh: [0, 1.5, 4.72],
     grund: [0, 1.02, 0],
@@ -115,12 +120,12 @@ export const ORTE = {
     ],
   },
   stube: {
+    mitte: [0, 1.4, 0.3],
     hell: 1.08,
     steh: [0.08, 1.45, 2.75],
     grund: [0.02, 0.92, -0.4],
     hinten: 1.0,
     flix: [0.66, 0, -0.25],
-    wirbel: [0.6, 0, 0.04],
     licht: [
       [-0.45, 0.7, 0.75],
       [0.95, 0.74, 0.5],
@@ -143,6 +148,7 @@ export const ORTE = {
     spiel: { blick: [-0.35, 1.42, 1.22], ziel: [-0.35, 0.62, 0.1], satz: 'Tipp aufs Pad, dann geht’s los!' },
   },
   trommel: {
+    mitte: [0, 1.3, 0.5],
     hell: 1.7,
     dunkel: 1,
     steh: [0.05, 1.58, 2.85],
@@ -150,8 +156,7 @@ export const ORTE = {
     hinten: 1.7,
     flix: [-1.05, 0, 0.42],
     flixHoch: [-0.4, 0, 0.55],
-    wirbelHoch: [1.06, 0, 0.3],
-    wirbel: [-0.55, 0, -0.1],
+    wirbel: [0.5, 0.1, -0.25], // dicht überm Teppich, sonst fängt er Schläge auf die Trommeln ab
     licht: [
       [0.1, 0.8, 0.6],
       [1.15, 0.88, 0.66],
@@ -167,13 +172,14 @@ export const ORTE = {
     },
   },
   studio: {
+    mitte: [0, 1.35, 0.6],
     hell: 1.12,
     steh: [0.1, 1.5, 3.1],
     grund: [0, 0.84, -0.6],
     hinten: 1.0,
     flix: [-0.66, 0, 0.98],
     flixHoch: [-0.36, 0, 0.92],
-    sitz: { p: [0.7, 0.47, 0.62], dreh: -0.12 },
+    sitz: { p: [0.7, 0.52, 0.62], dreh: -0.12 },
     licht: [
       [-0.3, 0.8, 0.65],
       [1.1, 0.85, 0.6],

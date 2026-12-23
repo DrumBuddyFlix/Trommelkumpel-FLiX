@@ -1,6 +1,7 @@
 /** main.js – Start und Takt: lädt das Nötigste, dann Bild für Bild weiter */
 import './master.js'; // Gesamtlautstärke wie in der App, muss zuerst kommen
-import { THREE, zeit, figurSchatten } from './welt.js';
+import { THREE, zeit } from './welt.js';
+import { figurSchatten } from './schatten.js';
 import { $, v3, wickel } from './hilfen.js';
 import { ladeStimmen, lautstaerke } from './klang.js';
 import { popOffen } from './popup.js';
@@ -8,6 +9,7 @@ import { ORTE } from './orte.js';
 import {
   kamera,
   mussZeichnen,
+  renderer,
   szene,
   vermesseWennNoetig,
   zaehlungNeu,
@@ -15,7 +17,7 @@ import {
   zeichne,
 } from './buehne.js';
 import { auge, grund, schauWeiter, stand, stelleKamera } from './blickfeld.js';
-import { blaseFolgt, fehler, laeufeWeiter } from './ablauf.js';
+import { blaseFolgt, fehler, hinweis, laeufeWeiter } from './ablauf.js';
 import { holeFigur } from './figuren.js';
 import { betrete, hole } from './raeume.js';
 import { tastenLauf } from './laufen.js';
@@ -124,7 +126,10 @@ async function starte() {
   $('los').disabled = $('gleich').disabled = false;
   $('balken').hidden = true;
 }
+renderer.domElement.addEventListener('webglcontextlost', () => {
+  hinweis('Das Bild ist verloren gegangen. Bitte die Seite neu laden.');
+});
 starte().catch((e) => {
-  fehler(e);
+  fehler(e, 'Da hat etwas nicht geladen. Bitte die Seite neu laden.');
   $('losText').textContent = 'Bitte neu laden';
 });

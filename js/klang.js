@@ -21,7 +21,9 @@ export function wecke() {
   }
   if (ctx.state !== 'running') ctx.resume();
 }
+let ansage = 0; // laufende Nummer: was vor dem letzten still() bestellt wurde, startet nicht mehr
 export function still() {
+  ansage++;
   try {
     laufend?.stop();
   } catch {
@@ -32,8 +34,9 @@ export function still() {
 export async function sprich(name) {
   if (!ctx) return;
   still();
+  const diese = ansage;
   if (puffer[name] instanceof ArrayBuffer) puffer[name] = await ctx.decodeAudioData(puffer[name]);
-  still();
+  if (diese !== ansage) return;
   const q = ctx.createBufferSource();
   q.buffer = puffer[name];
   q.connect(mess);

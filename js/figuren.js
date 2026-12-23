@@ -1,6 +1,7 @@
 /** figuren.js – Flix und Wirbel holen, beleuchten, aufstellen und zwischen 3D und 2D umschalten */
 import { $, v3 } from './hilfen.js';
-import { baueFlix, baueWirbel } from './flix.js';
+import { baueFlix } from './flix.js';
+import { baueWirbel } from './wirbelfigur.js';
 import { flixFlach, wirbelFlach } from './flach.js';
 import { ORTE } from './orte.js';
 import { kamera, szene } from './buehne.js';
@@ -8,22 +9,29 @@ import { spiel } from './spiel.js';
 import { fehler } from './ablauf.js';
 
 const BAUEN = {
-  '3D': { flix: () => baueFlix('B'), wirbel: baueWirbel },
+  '3D': { flix: baueFlix, wirbel: baueWirbel },
   '2D': { flix: flixFlach, wirbel: wirbelFlach },
 };
 const vorrat = {};
 let art = '3D';
-export const holeFigur = (wer, welche = '3D') => (vorrat[wer + welche] ??= BAUEN[welche][wer]());
+export function holeFigur(wer, welche = '3D') {
+  const name = wer + welche;
+  vorrat[name] ??= BAUEN[welche][wer]().catch((e) => {
+    delete vorrat[name]; // damit der nächste Versuch neu lädt
+    throw e;
+  });
+  return vorrat[name];
+}
 
 export const flixPlatz = (o) => (kamera.aspect < 0.8 && o.flixHoch) || o.flix;
-/** Licht des Orts auf die Figuren legen und Wirbels Platz neben Flix bestimmen */
+/** Licht des Orts auf die Figuren legen */
 export function beleuchte(welt = spiel.welt, o = ORTE[spiel.ort]) {
   for (const f of [spiel.flix, spiel.wirbel]) f.ort(welt, v3(...o.licht[0]), o.licht[1], o.umf);
 }
+const NEBEN_FLIX = [0.56, 0.62, 0.1]; // seitlich, hoch, nach vorn
 export function stelleWirbel() {
-  const o = ORTE[spiel.ort];
-  spiel.wirbel.neben = (kamera.aspect < 0.8 ? o.wirbelHoch : null) ?? o.wirbel ?? [0.6, 0, 0.06];
-  spiel.wirbel.sitz = o.sitz ?? null;
+  spiel.wirbel.neben = ORTE[spiel.ort].wirbel ?? NEBEN_FLIX;
+  spiel.wirbel.sitz = ORTE[spiel.ort].sitz ?? null;
 }
 
 export async function andereFiguren() {
@@ -49,7 +57,7 @@ export async function andereFiguren() {
     $('figKnopf').textContent = art;
     f.st.modus = w.st.modus = 'winkt';
     setTimeout(() => {
-      f.st.modus = w.st.modus = 'steht';
+      for (const { st } of [f, w]) if (st.modus === 'winkt') st.modus = 'steht';
     }, 2200);
   } catch (e) {
     fehler(e);

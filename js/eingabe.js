@@ -1,13 +1,13 @@
 /** eingabe.js – Antippen, Umschauen mit dem Finger, Zoomen und Tasten */
 import { THREE, zeit } from './welt.js';
 import { $, klemm, v3 } from './hilfen.js';
-import { trommel } from './klang.js';
+import { still, trommel, wecke } from './klang.js';
 import { baueTipp } from './gehen.js';
 import { oeffneKleines, oeffneMetronom, oeffneModul, oeffneUebungen, popOffen, schliesse } from './popup.js';
 import { ORTE, STATION, TROMMELN } from './orte.js';
 import { kamera } from './buehne.js';
 import { schau } from './blickfeld.js';
-import { hinweis } from './ablauf.js';
+import { beeile, hinweis, schweig } from './ablauf.js';
 import { andereFiguren } from './figuren.js';
 import { gangBeenden, geheVor, geheZu, tasten } from './laufen.js';
 import { begruesse, geheInRaum, geheInsHaus, gleichRein, zurueck } from './szenen.js';
@@ -52,16 +52,22 @@ const DURCHSICHTIG = ['glas', 'aus'];
 const trifftVor = (weite) =>
   strahl.ray.intersectBox(kasten, treffer) && treffer.distanceTo(strahl.ray.origin) < weite;
 function getroffeneFigur(weite) {
-  for (const [figur, hoehe] of [
-    [spiel.flix, 1.3],
-    [spiel.wirbel, 0.95],
+  for (const [figur, hoehe, breit] of [
+    [spiel.flix, 1.3, 0.27],
+    [spiel.wirbel, 0.45, 0.2],
   ]) {
     const { x, y, z } = figur.obj.position;
-    kasten.min.set(x - 0.27, y, z - 0.27);
-    kasten.max.set(x + 0.27, y + hoehe, z + 0.27);
+    kasten.min.set(x - breit, y, z - breit);
+    kasten.max.set(x + breit, y + hoehe, z + breit);
     if (trifftVor(weite)) return figur;
   }
   return null;
+}
+/** Der Kessel der Bassdrum ist hinten offen: Wer hineintippt, trifft sonst den Teppich dahinter */
+function inDieBassdrum(weite) {
+  const [x, y, z, radius] = TROMMELN.kick;
+  treffer.set(x, y, z);
+  return strahl.ray.distanceToPoint(treffer) < radius * 0.8 && strahl.ray.origin.distanceTo(treffer) < weite;
 }
 function getroffeneTrommel(p) {
   let naechste = 1.12;
@@ -88,38 +94,51 @@ function getroffenesDing(p, weite) {
   }
   return null;
 }
-function getippt(x, y) {
-  if (popOffen()) return;
-  gangBeenden();
-  if (spiel.ort === 'aussen') {
-    if (!spiel.beschaeftigt && y < innerHeight * 0.72) geheInsHaus();
-    return;
-  }
-  const o = ORTE[spiel.ort];
-  if (spiel.beschaeftigt || !o) return;
+/** Was liegt unter dem Finger? punkt fehlt, wenn dort nichts ist */
+function triff(x, y) {
   strahl.setFromCamera({ x: (x / innerWidth) * 2 - 1, y: 1 - (y / innerHeight) * 2 }, kamera);
   const teile = [...new Set(Object.values(spiel.welt.teil))].filter((m) => !DURCHSICHTIG.includes(m.name));
   const [erster] = strahl.intersectObjects(teile, false);
-  const weite = erster?.distance ?? 1e9;
-
+  return { punkt: erster?.point, weite: erster?.distance ?? 1e9 };
+}
+/** Wer tippt, muss die Ansage nicht zu Ende hören */
+function ruhe() {
+  still();
+  schweig();
+}
+function getippt(x, y) {
+  if (popOffen()) return;
+  gangBeenden();
+  if (spiel.beschaeftigt) return beeile();
+  ruhe();
+  if (spiel.ort === 'aussen') {
+    if (y < innerHeight * 0.72) geheInsHaus();
+    return;
+  }
+  const { punkt: p, weite } = triff(x, y);
   const figur = getroffeneFigur(weite);
   if (figur) return winke(figur);
-  if (!erster) return;
-  const p = erster.point;
+  if (!p) return;
   const boden = p.y < BODEN_BIS;
-  if (boden) {
-    const platz = o.plaetze?.find((q) => Math.hypot(q.x - p.x, q.z - p.z) < 0.4);
-    if (platz) return benutze(platz.ding);
-  } else if (spiel.ort === 'trommel') {
-    const id = getroffeneTrommel(p);
-    if (id) return schlage(id);
-  }
+  const platz = boden && ORTE[spiel.ort].plaetze?.find((q) => Math.hypot(q.x - p.x, q.z - p.z) < 0.4);
+  if (platz) return benutze(platz.ding);
   const ding = getroffenesDing(p, weite);
   if (ding) return benutze(ding);
   if (boden) {
     tippRing.bei(p.x, p.z);
     geheZu(p.x, p.z);
   } else if (p.y < 2.3) geheZu(p.x, p.z, [p.x, klemm(p.y, 0.4, 1.6), p.z]);
+}
+/** Trommeln klingen sofort beim Aufsetzen, jeder Finger für sich; true, wenn eine getroffen wurde */
+function trommleMit(x, y) {
+  if (spiel.ort !== 'trommel' || popOffen()) return false;
+  const { punkt, weite } = triff(x, y);
+  if (!punkt || getroffeneFigur(weite)) return false;
+  const id = (punkt.y >= BODEN_BIS && getroffeneTrommel(punkt)) || (inDieBassdrum(weite) && 'kick');
+  if (!id) return false;
+  if (!spiel.beschaeftigt) ruhe();
+  schlage(id);
+  return true;
 }
 
 /* ---------- Finger und Maus ---------- */
@@ -140,6 +159,7 @@ function drehGrenze() {
   return spiel.nah && !spiel.nah.frei && !spiel.nah.genau ? 1.1 : 99;
 }
 bild.addEventListener('pointerdown', (e) => {
+  if (trommleMit(e.clientX, e.clientY)) return; // dieser Finger dreht und zoomt nicht
   bild.setPointerCapture(e.pointerId);
   finger.set(e.pointerId, [e.clientX, e.clientY]);
   if (finger.size === 1) gezogen = 0;
@@ -168,6 +188,7 @@ bild.addEventListener('pointermove', (e) => {
   schau.neigungZiel = klemm(schau.neigungZiel + dy * k, -0.6, 0.55);
 });
 function fingerHoch(e) {
+  if (e.type === 'pointerup' && spiel.ort !== 'start') wecke(); // nach einem Anruf erlaubt iOS den Ton erst beim Loslassen
   if (!finger.delete(e.pointerId)) return;
   if (e.type === 'pointerup' && gezogen < 12) getippt(e.clientX, e.clientY);
 }
@@ -186,8 +207,14 @@ bild.addEventListener(
 $('los').onclick = begruesse;
 $('gleich').onclick = gleichRein;
 $('zurueck').onclick = zurueck;
-$('uebKnopf').onclick = () => oeffneUebungen(STATION[spiel.ort]);
-$('metKnopf').onclick = () => oeffneMetronom();
+$('uebKnopf').onclick = () => {
+  still();
+  oeffneUebungen(STATION[spiel.ort]);
+};
+$('metKnopf').onclick = () => {
+  still();
+  oeffneMetronom();
+};
 $('figKnopf').onclick = andereFiguren;
 
 /* ---------- Tasten ---------- */
