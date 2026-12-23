@@ -1,0 +1,40 @@
+# Trommelkumpel Flix in 3D
+
+Begehbare Lern-App fürs Schlagzeug, läuft ohne Bauschritt direkt im Browser (three.js). Sprache in App, Code und Antworten: Deutsch.
+
+## Grundsätze
+
+- **Sauberer Code hat oberste Priorität.** Der Auftraggeber programmiert nicht: Rückmeldungen in Alltagssprache.
+- **Ladezeit und ruckelfreies Laufen** von Anfang an mitdenken.
+- Vor dem Zusammenlegen von Funktionen oder Modulen fragen.
+- Die bisherige 2D-App bleibt unangetastet; von dort wird nur kopiert.
+- 3D-Flix führt durch die App. Der 2D-Flix bleibt für Blätter und Logo.
+- Marke „FLiX“ (kleines i als Trommelstock), im Fließtext „Flix“. „Flix spielt mit“, nie „spielt vor“. Wirbel ist „die kleine Trommel Wirbel“.
+
+## Ablauf je Baustein
+
+1. Bauen, `npm run pruefe` (Regeln), `npm test` (Rundgang im Browser, etwa eine Minute; einzeln: `npm test studio`).
+2. Agent `code-pruefer` drüberschauen lassen, Funde beheben.
+3. Festhalten (Commit), dann die 3D-Fassung aktualisieren. Vorher prüfen, ob sich dort etwas geändert hat.
+
+## Wo was liegt
+
+| Datei in `js/`              | Aufgabe                                                                   |
+| --------------------------- | ------------------------------------------------------------------------- |
+| `main`                      | Start und Takt je Bild                                                    |
+| `orte`                      | Räume als Daten: Plätze, Antippbares, Licht. **Neue Räume beginnen hier** |
+| `raeume`                    | Räume laden, ausstatten, betreten, freigeben                              |
+| `szenen`                    | erzählte Abläufe: Begrüßung, Haustür, Raumwechsel                         |
+| `laufen`, `gehen`, `wege`   | Laufen; Wegsuche; Wegkarten (erzeugt, nicht von Hand ändern)              |
+| `eingabe`                   | Antippen, Finger, Tasten                                                  |
+| `buehne`, `blickfeld`       | Zeichnen und Bildschärfe; Kamera                                          |
+| `figuren`, `flix`, `flach`  | Umschalten und Aufstellen; 3D-Figuren; 2D-Figuren                         |
+| `ablauf`, `spiel`, `hilfen` | Zeitabläufe und Sprechblase; gemeinsamer Zustand; Rechenhelfer            |
+| `popup`                     | Holztafel und Übungsfenster                                               |
+| `welt`, `tor`, `spiegel`    | Raumdaten und Oberflächen; Blick durch die Haustür; Spiegel               |
+
+Alle übrigen Dateien in `js/` und alles in `modules/` stammt unverändert aus der bisherigen App.
+
+## Räume bauen
+
+`blender/<raum>.py` baut und beleuchtet den Raum (Blender-Python `bpy`), `blender/packen.py` macht daraus die Dateien in `welt/`, danach `npm run wege`. Boden, Wände, Möbel und Raumdatei immer im selben Lauf erzeugen, sonst passt das Licht nicht zu den Möbeln. Die Schrift (Fredoka) kommt über die Umgebungsvariable `FONT`.

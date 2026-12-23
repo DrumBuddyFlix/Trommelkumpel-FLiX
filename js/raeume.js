@@ -1,0 +1,154 @@
+/** raeume.js – Orte laden, mit Beweglichem ausstatten (Tür, Pendel, Spulen, Staub …), betreten und wieder freigeben */
+import { THREE, klein, ladeOrt, ferne, schein, staub, feuer, strahl, gras } from './welt.js';
+import { v3 } from './hilfen.js';
+import { baueSpiegel } from './spiegel.js';
+import { baueMarken } from './gehen.js';
+import { ORTE, wegX } from './orte.js';
+import { kamera, renderer, szene } from './buehne.js';
+import { geradeaus, stand, stelleStandpunkt, winkelNeu, zoomZurueck } from './blickfeld.js';
+import { beleuchte, flixPlatz, stelleWirbel } from './figuren.js';
+import { spiel } from './spiel.js';
+
+const geladen = {};
+let himmel = null;
+
+/** Teil an einen Drehpunkt hängen, damit es sich darum drehen kann */
+function anDrehpunkt(w, teil, [x, y, z]) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  teil.position.sub(g.position);
+  g.add(teil);
+  w.obj.add(g);
+  return g;
+}
+
+/** Was nur ein bestimmter Ort hat */
+const AUSSTATTUNG = {
+  async aussen(w) {
+    himmel ??= await ferne(w.U, renderer);
+    w.obj.add(himmel, gras(w, klein ? 5200 : 9500, wegX), staub([-4, 0.3, 2], [4, 3, 12], 70, [1, 0.9, 0.6]));
+    w.tuer = anDrehpunkt(w, w.teil.haustuer, [-0.56, 0, -0.02]);
+  },
+  diele(w) {
+    w.feuer = feuer(w.kopf.feuer);
+    w.obj.add(
+      w.feuer,
+      schein([w.kopf.feuer], 3.2, [1, 0.42, 0.12], 0.3),
+      staub([-3, 0.3, 1], [2, 2.6, 5], 80),
+    );
+  },
+  stube(w) {
+    w.obj.add(staub([-1.6, 0.3, -3], [1.8, 2.2, 1.5], 90, [1, 0.72, 0.4]));
+  },
+  studio(w) {
+    w.obj.add(staub([-2.4, 0.4, -1.8], [2.4, 2.4, 2.6], 80, [1, 0.85, 0.65]));
+  },
+};
+/** Was jeder Ort haben kann; steht in den Raumdaten aus Blender (kopf) */
+function statteAus(w, name) {
+  const { birnen, glimm, spiegel, strahlen, spulen, pendel } = w.kopf;
+  const draussen = name === 'aussen';
+  if (birnen?.length) w.obj.add(schein(birnen, draussen ? 0.8 : 0.42, undefined, draussen ? 0.5 : 0.34));
+  if (glimm?.length) w.obj.add(schein(glimm, 1.5, [1, 0.66, 0.32], 0.22));
+  if (spiegel) {
+    w.spiegel = baueSpiegel(spiegel);
+    w.obj.add(w.spiegel.obj);
+    const raumWeg = w.weg;
+    w.weg = () => {
+      w.spiegel.weg();
+      raumWeg();
+    };
+  }
+  if (strahlen) {
+    for (const s of strahlen) w.obj.add(strahl(s.slice(0, 3), s.slice(3, 6), s.slice(6)));
+    w.obj.add(staub([-1.8, 0.4, -1.2], [1.8, 2.5, 1.4], 80, [1, 0.9, 0.75]));
+  }
+  w.spulen = spulen?.map(([x, y, z, ...achse], i) => ({
+    gruppe: anDrehpunkt(w, w.teil['spule' + (i + 1)], [x, y, z]),
+    achse: v3(...achse),
+  }));
+  if (pendel) {
+    const [x, y, z, ...achse] = pendel;
+    w.pendel = { gruppe: anDrehpunkt(w, w.teil.pendel, [x, y, z]), achse: v3(...achse) };
+  }
+  if (ORTE[name].plaetze) {
+    w.marken = baueMarken(ORTE[name].plaetze);
+    w.obj.add(w.marken);
+  }
+  for (const n of ['hat1', 'hat2', 'crash', 'ride']) {
+    if (w.teil[n]) w.teil[n].ruhe = w.teil[n].quaternion.clone();
+  }
+}
+
+export async function hole(name, fertig) {
+  if (geladen[name]) return geladen[name];
+  const w = (geladen[name] = await ladeOrt(name, renderer, fertig));
+  w.U.hell.value = ORTE[name].hell;
+  await AUSSTATTUNG[name]?.(w);
+  statteAus(w, name);
+  return w;
+}
+
+/** Alle Räume außer dem neuen und dem Hauptraum geben ihren Speicher frei */
+function raeumeAuf(name) {
+  for (const n in geladen) {
+    if (n === name || n === 'diele') continue;
+    geladen[n].obj.remove(himmel);
+    geladen[n].weg();
+    delete geladen[n];
+  }
+}
+/** nahtlos: Kamera und Figuren behalten ihren Platz (Schritt durch die Haustür) */
+export function betrete(name, nahtlos = false) {
+  const o = ORTE[name];
+  winkelNeu();
+  if (spiel.welt) szene.remove(spiel.welt.obj);
+  raeumeAuf(name);
+  const welt = geladen[name];
+  Object.assign(spiel, { welt, ort: name, nah: null });
+  szene.add(welt.obj);
+  document.body.dataset.ort = name;
+  Object.values(o.dinge).forEach((d, i) => {
+    welt.U.gA.value[i].set(...d.m, 1);
+    welt.U.gB.value[i].set(...d.h, d.tuer ?? 0);
+  });
+  beleuchte();
+  stelleWirbel();
+  const licht = v3(...o.licht[0]).normalize();
+  licht.y = Math.max(licht.y, 0.5);
+  spiel.lichtRichtung = licht.normalize();
+  if (nahtlos) return;
+
+  const platz = flixPlatz(o);
+  if (platz) {
+    const f = spiel.flix.obj;
+    f.position.set(...platz);
+    f.boden = platz[1];
+    stelleStandpunkt(o);
+    f.rotation.y = Math.atan2(stand.x - f.position.x, stand.z - f.position.z);
+  }
+  spiel.wirbel.sofort();
+  geradeaus();
+  zoomZurueck();
+  renderer.compile(szene, kamera);
+}
+
+/** Nachbarräume in Ruhe nacheinander in den Zwischenspeicher holen */
+const NACHBARN = {
+  trommel: ['boden', 'wand', 'moeb', 'inst'],
+  stube: ['boden', 'wand', 'moeb'],
+  studio: ['boden', 'wand', 'moeb', 'inst'],
+};
+let vorgeladen = false;
+export async function ladeNachbarnVor() {
+  if (vorgeladen) return;
+  vorgeladen = true;
+  for (const [n, bilder] of Object.entries(NACHBARN)) {
+    const dateien = [`${n}.bin`, `${n}_env.webp`, ...bilder.map((k) => `${klein ? 'k_' : ''}${n}_${k}.webp`)];
+    for (const d of dateien) {
+      await fetch(`welt/${d}`, { priority: 'low' })
+        .then((r) => r.ok && r.arrayBuffer())
+        .catch(() => {});
+    }
+  }
+}
