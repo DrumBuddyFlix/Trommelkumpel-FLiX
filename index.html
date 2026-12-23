@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Trommelkumpel Flix in 3D</title>
+<meta name="claude:search" content="Spielbare 3D-Fassung einer Schlagzeug-Lern-App für Kinder. Flix begrüßt im Abendlicht vor seinem Backsteinhaus und führt in eine Blockhütte mit Ofen und Lichterketten. Von dort geht es in Pad-Stube, Trommelraum und Tonstudio. Frei herumlaufen, Trommeln spielen, Übungen und Metronom öffnen.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#3a2415">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body data-ort="start">
+<canvas id="bild" aria-label="3D-Welt von Trommelkumpel Flix"></canvas>
+<div id="blende" aria-hidden="true"></div>
+
+<button id="zurueck" class="holz" hidden aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Zurück</span></button>
+<p id="blase" class="blase" aria-live="polite" hidden></p>
+<p id="hinweis" class="hinweis" hidden></p>
+<button id="figKnopf" class="holz" hidden aria-label="Figuren wechseln">3D</button>
+<nav id="leiste" hidden><button id="uebKnopf" class="holz">Übungen</button><button id="metKnopf" class="holz">Metronom</button></nav>
+<output id="tempo" class="tempo" hidden></output>
+
+<div id="popup" class="popup" role="dialog" aria-modal="true" hidden>
+  <div class="brett"><i class="nagel a"></i><i class="nagel b"></i><i class="nagel c"></i><i class="nagel d"></i>
+    <h2 id="popTitel"></h2><div id="popInhalt"></div></div>
+</div>
+<div id="modul" class="popup" role="dialog" aria-modal="true" aria-label="Übung" hidden><div id="modulHost"></div><div id="moduleFlix" class="module-flix" hidden></div></div>
+<button id="popZu" class="zu" aria-label="Schließen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button>
+
+<div id="start" role="dialog" aria-modal="true" aria-label="Trommelkumpel Flix, powered by Drumlab">
+  <div class="tafel"><i class="nagel a"></i><i class="nagel b"></i>
+    <small>TROMMELKUMPEL</small>
+    <svg class="marke" viewBox="-16 -16 332 140" role="img" aria-label="FLiX"><defs><linearGradient id="email" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf6"/><stop offset=".55" stop-color="#fdeed2"/><stop offset="1" stop-color="#e9cf9f"/></linearGradient></defs><g fill="none" stroke="url(#email)" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"><path d="M0,100 V0 H54 M0,47 H42.01"/><path d="M98,0 V100 H150"/><path d="M236,0 L300,100 M300,0 L236,100"/></g><path d="M179.5,100 Q179.5,113.5 193,113.5 Q206.5,113.5 206.5,100 L206.5,62 C206.5,46 201,38 200.5,20 L185.5,20 C185,38 179.5,46 179.5,62 Z" fill="url(#email)"/><ellipse cx="193" cy="6" rx="15.5" ry="19" fill="url(#email)"/></svg>
+    <div class="drumlab"><i class="nagel"></i><span>powered by</span><img src="assets/drumlab-frei.png" alt="Drumlab"></div>
+  </div>
+  <div id="knoepfe"><button id="los" disabled><i id="balken"></i><span id="losText">Haus wird gebaut …</span></button>
+  <button id="gleich" class="holz" disabled>Gleich in den Hauptraum</button></div>
+</div>
+
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

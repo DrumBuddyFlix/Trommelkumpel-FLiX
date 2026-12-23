@@ -1,0 +1,54 @@
+/** klang.js – Flix' Aufnahmen (mit Lautstärke für den Mund) und einfache Trommelklänge */
+let ctx, raus, mess, daten, laufend;
+const puffer = {};
+export async function ladeStimmen(namen) {
+  await Promise.all(namen.map(async (n) => { puffer[n] = await (await fetch(`assets/${n}.mp3`)).arrayBuffer(); }));
+}
+/** Erst nach einem Tipp erlaubt */
+export function wecke() {
+  ctx ??= new (window.AudioContext || window.webkitAudioContext)();
+  if (!raus) { raus = ctx.createDynamicsCompressor(); raus.connect(ctx.destination); mess = ctx.createAnalyser(); mess.fftSize = 512; mess.connect(raus); daten = new Float32Array(512); }
+  if (ctx.state !== 'running') ctx.resume();
+}
+export function still() { try { laufend?.stop(); } catch { /* schon zu Ende */ } laufend = null; }
+export async function sprich(name) {
+  if (!ctx) return;
+  still();
+  if (puffer[name] instanceof ArrayBuffer) puffer[name] = await ctx.decodeAudioData(puffer[name]);
+  still();
+  const q = ctx.createBufferSource(); q.buffer = puffer[name]; q.connect(mess); q.start(); laufend = q;
+  return new Promise((ok) => { q.onended = () => { if (laufend === q) laufend = null; ok(); }; });
+}
+/** 0–1: wie laut Flix gerade spricht */
+export function lautstaerke() {
+  if (!laufend) return 0;
+  mess.getFloatTimeDomainData(daten);
+  let s = 0; for (const d of daten) s += d * d;
+  return Math.min(1, Math.sqrt(s / daten.length) * 9);
+}
+let rausch;
+function rauschen(t, dauer, art, f, g, q = 0.7) {
+  if (!rausch) { rausch = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = rausch.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const s = ctx.createBufferSource(), b = ctx.createBiquadFilter(), v = ctx.createGain();
+  s.buffer = rausch; b.type = art; b.frequency.value = f; b.Q.value = q; v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(0.0008, t + dauer);
+  s.connect(b).connect(v).connect(raus); s.start(t, Math.random()); s.stop(t + dauer);
+}
+function ton(t, von, bis, dauer, g, form = 'sine') {
+  const o = ctx.createOscillator(), v = ctx.createGain();
+  o.type = form; o.frequency.setValueAtTime(von, t); o.frequency.exponentialRampToValueAtTime(bis, t + dauer * 0.5); v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(0.0008, t + dauer);
+  o.connect(v).connect(raus); o.start(t); o.stop(t + dauer);
+}
+export function trommel(id) {
+  wecke(); const t = ctx.currentTime + 0.005;
+  ({
+    kick() { ton(t, 150, 46, 0.38, 1); rauschen(t, 0.03, 'highpass', 2500, 0.25); },
+    snare() { ton(t, 230, 170, 0.14, 0.5, 'triangle'); rauschen(t, 0.19, 'highpass', 1500, 0.55); },
+    tom1() { ton(t, 240, 165, 0.34, 0.75); rauschen(t, 0.03, 'highpass', 2000, 0.15); },
+    tom2() { ton(t, 185, 122, 0.4, 0.8); rauschen(t, 0.03, 'highpass', 2000, 0.15); },
+    tom3() { ton(t, 130, 80, 0.5, 0.9); rauschen(t, 0.03, 'highpass', 2000, 0.15); },
+    hat() { rauschen(t, 0.07, 'highpass', 8000, 0.4); },
+    crash() { rauschen(t, 1.5, 'highpass', 5200, 0.38); rauschen(t, 0.6, 'bandpass', 3600, 0.2); },
+    ride() { rauschen(t, 0.8, 'highpass', 7500, 0.18); ton(t, 3120, 3100, 0.5, 0.05, 'square'); },
+    pad() { rauschen(t, 0.05, 'bandpass', 900, 0.8, 1.5); ton(t, 330, 220, 0.06, 0.4, 'triangle'); },
+  })[id]?.();
+}
