@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Flix einbauen</title>
+    <style>
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #f3dfc4;
+        font:
+          600 17px system-ui,
+          sans-serif;
+      }
+      canvas {
+        display: block;
+      }
+      nav {
+        position: fixed;
+        inset: auto 0 24px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+      }
+      button {
+        padding: 12px 20px;
+        border: 0;
+        border-radius: 14px;
+        background: #1f7f73;
+        color: #fff;
+        font: inherit;
+        cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 3px solid #7a4526;
+        outline-offset: 2px;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <nav>
+      <button data-bewegung="stehen">Stehen</button>
+      <button data-bewegung="winken">Winken</button>
+      <button data-bewegung="gehen">Gehen</button>
+      <button id="reden">Reden</button>
+    </nav>
+    <script type="module">
+      import * as THREE from 'three';
+      import { ladeFlix } from './flix-avatar.js';
+
+      const zeichner = new THREE.WebGLRenderer({ antialias: true });
+      document.body.append(zeichner.domElement);
+      const szene = new THREE.Scene();
+      szene.background = new THREE.Color('#f3dfc4');
+      const kamera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
+      kamera.position.set(0.5, 0.95, 3.4);
+      kamera.lookAt(0, 0.66, 0);
+
+      const sonne = new THREE.DirectionalLight('#fff0dc', 2.4);
+      sonne.position.set(-2, 3, 3);
+      szene.add(sonne, new THREE.HemisphereLight('#ffffff', '#d9b48c', 1.9));
+
+      const flix = await ladeFlix();
+      szene.add(flix.objekt);
+
+      let redet = false;
+      for (const knopf of document.querySelectorAll('[data-bewegung]'))
+        knopf.onclick = () => flix.spiele(knopf.dataset.bewegung);
+      document.getElementById('reden').onclick = () => flix.rede((redet = !redet));
+
+      function passeAn() {
+        kamera.aspect = innerWidth / innerHeight;
+        kamera.updateProjectionMatrix();
+        zeichner.setPixelRatio(Math.min(devicePixelRatio, 2));
+        zeichner.setSize(innerWidth, innerHeight);
+      }
+      addEventListener('resize', passeAn);
+      passeAn();
+
+      let vorher = performance.now();
+      zeichner.setAnimationLoop((jetzt) => {
+        flix.weiter(Math.min(0.1, (jetzt - vorher) / 1000));
+        vorher = jetzt;
+        zeichner.render(szene, kamera);
+      });
+      window.flix = flix;
+    </script>
+  </body>
+</html>
