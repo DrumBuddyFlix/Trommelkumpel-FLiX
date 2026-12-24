@@ -88,7 +88,8 @@ function tick(jetzt) {
   const vergangen = (jetzt - vorher) / 1000;
   vorher = jetzt;
   if (!spiel.welt || document.hidden) return;
-  if (popOffen() && !mussZeichnen()) return zaehlungNeu(jetzt); // hinter Pop-ups steht das Bild still
+  const verdeckt = popOffen() || !$('start').matches('.weg, [hidden]');
+  if (verdeckt && !mussZeichnen()) return zaehlungNeu(jetzt); // hinter Pop-ups und Startbild steht das Bild still
   vermesseWennNoetig();
   schritt(Math.min(takt.laengster, Math.max(0.001, vergangen)));
   zeichne();
@@ -123,8 +124,9 @@ async function starte() {
   stelleKamera();
   requestAnimationFrame(tick);
   $('losText').textContent = 'Let’s go!';
-  $('los').disabled = $('gleich').disabled = false;
+  $('los').disabled = false;
   $('balken').hidden = true;
+  hole('diele').catch(() => {}); // schon vorladen; ein Fehler zeigt sich beim Reingehen
 }
 renderer.domElement.addEventListener('webglcontextlost', () => {
   hinweis('Das Bild ist verloren gegangen. Bitte die Seite neu laden.');

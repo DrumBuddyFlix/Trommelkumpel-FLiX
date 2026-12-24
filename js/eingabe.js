@@ -7,18 +7,19 @@ import { oeffneKleines, oeffneMetronom, oeffneModul, oeffneUebungen, popOffen, s
 import { ORTE, STATION, TROMMELN } from './orte.js';
 import { kamera } from './buehne.js';
 import { schau } from './blickfeld.js';
-import { beeile, hinweis, schweig } from './ablauf.js';
+import { hinweis, schweig } from './ablauf.js';
 import { andereFiguren } from './figuren.js';
 import { gangBeenden, geheVor, geheZu, tasten } from './laufen.js';
-import { begruesse, geheInRaum, geheInsHaus, gleichRein, zurueck } from './szenen.js';
+import { begruesse, geheInRaum, geheInsHaus, weiter, zurueck } from './szenen.js';
 import { schwung, spiel } from './spiel.js';
 
 /* ---------- Was passiert bei einem Ding? ---------- */
+const metronomAuf = () => (ORTE[spiel.ort].rhythmusbox ? oeffneModul('metronom') : oeffneMetronom());
 export function benutze(id) {
   const o = ORTE[spiel.ort];
   const d = o.dinge[id] ?? o[id];
   if (d.geh) return geheInRaum(d.geh);
-  if (id === 'metronom') return oeffneMetronom();
+  if (id === 'metronom') return metronomAuf();
   if (d.ueb) return oeffneUebungen(STATION[spiel.ort]);
   if (d.modul) return oeffneModul(d.modul);
   if (d.klein) return oeffneKleines(d.klein);
@@ -109,7 +110,7 @@ function ruhe() {
 function getippt(x, y) {
   if (popOffen()) return;
   gangBeenden();
-  if (spiel.beschaeftigt) return beeile();
+  if (spiel.beschaeftigt) return doppelt ? undefined : weiter();
   ruhe();
   if (spiel.ort === 'aussen') {
     if (y < innerHeight * 0.72) geheInsHaus();
@@ -149,6 +150,15 @@ const zoomeAuf = (z) => {
 };
 let gezogen = 0; // Strecke in Pixeln; wenig = Antippen
 let zoomBasis = 0;
+/** Ein versehentlicher Doppeltipp soll keine Szene überspringen, auch nicht der zweite Tipp auf „Let’s go!“ */
+const DOPPELTIPP = 350; // Millisekunden
+let letzterTipp = -DOPPELTIPP;
+let doppelt = false;
+function merkeTipp({ timeStamp }) {
+  doppelt = timeStamp - letzterTipp < DOPPELTIPP;
+  if (!doppelt) letzterTipp = timeStamp;
+}
+addEventListener('pointerdown', merkeTipp, true);
 function fingerAbstand() {
   const [a, b] = [...finger.values()];
   return Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -205,7 +215,6 @@ bild.addEventListener(
 
 /* ---------- Knöpfe ---------- */
 $('los').onclick = begruesse;
-$('gleich').onclick = gleichRein;
 $('zurueck').onclick = zurueck;
 $('uebKnopf').onclick = () => {
   still();
@@ -213,7 +222,7 @@ $('uebKnopf').onclick = () => {
 };
 $('metKnopf').onclick = () => {
   still();
-  oeffneMetronom();
+  metronomAuf();
 };
 $('figKnopf').onclick = andereFiguren;
 

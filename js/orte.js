@@ -13,6 +13,7 @@ import { klemm, sanft } from './hilfen.js';
  *   dinge             Antippbares: m = Mitte, h = halbe Größe, tuer = leuchtet am Rand, griff = leicht zu treffen,
  *                     geh = Raum, ueb = Übungstafel, modul = Übung, klein = kleines Pop-up,
  *                     blick + ziel = dorthin gehen und dorthin schauen, satz = was dann dasteht
+ *   rhythmusbox       Metronom ist hier das elektronische mit Unterteilungen und Lücke, sonst das große
  *   plaetze           leuchtende Kreise am Boden; ding = was beim Antippen passiert
  */
 export const ORTE = {
@@ -120,6 +121,7 @@ export const ORTE = {
     ],
   },
   stube: {
+    rhythmusbox: 1,
     mitte: [0, 1.4, 0.3],
     hell: 1.08,
     steh: [0.08, 1.45, 2.75],
@@ -148,6 +150,7 @@ export const ORTE = {
     spiel: { blick: [-0.35, 1.42, 1.22], ziel: [-0.35, 0.62, 0.1], satz: 'Tipp aufs Pad, dann geht’s los!' },
   },
   trommel: {
+    rhythmusbox: 1,
     mitte: [0, 1.3, 0.5],
     hell: 1.7,
     dunkel: 1,

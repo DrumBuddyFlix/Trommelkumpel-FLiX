@@ -109,19 +109,22 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  padding: clamp(28px, 7vh, 90px) 24px clamp(30px, 6vh, 70px);
+  justify-content: center;
+  gap: clamp(84px, 13vh, 120px); /* Platz für das Papierschild */
+  padding: 24px;
+  background: #6f7f52 url('../welt/start.webp') center / cover; /* unscharfes Haus als festes Bild */
   transition:
     opacity 0.5s,
     transform 0.5s;
 }
 #start.weg {
   opacity: 0;
-  transform: translateY(-28px) scale(1.03);
+  transform: scale(1.03);
   pointer-events: none;
 }
 .tafel {
   position: relative;
+  container-type: inline-size;
   width: min(76vw, 400px);
   padding: 24px 30px 34px;
   border-radius: 30px;
@@ -151,7 +154,7 @@ button {
 }
 .tafel small {
   display: block;
-  font-size: clamp(20px, 5.4vw, 29px);
+  font-size: 8.6cqw; /* wächst mit der Tafel */
   font-weight: 700;
   text-shadow:
     0 1px 0 #fff8,
@@ -169,12 +172,12 @@ button {
 /* kleines Papierschild, unten rechts an die Ecke genagelt */
 .drumlab {
   position: absolute;
-  right: -30px;
-  bottom: -34px;
+  right: -26px;
+  bottom: -66px; /* nur der Nagel sitzt noch auf der Tafel, das Papier hängt darunter */
   width: 122px;
   padding: 20px 11px 9px;
   transform-origin: 50% 9px;
-  transform: rotate(5deg);
+  transform: rotate(10deg);
   border-radius: 3px;
   text-align: center;
   color: #6a5f52;
@@ -205,10 +208,10 @@ button {
 @keyframes pendeln {
   0%,
   100% {
-    transform: rotate(3.6deg);
+    transform: rotate(8.6deg);
   }
   50% {
-    transform: rotate(6.4deg);
+    transform: rotate(11.4deg);
   }
 }
 #los {
@@ -579,13 +582,6 @@ button {
     left: 16px;
     transform: none;
   }
-  #start {
-    align-items: flex-start;
-    padding: 22px 26px 26px clamp(26px, 7vw, 110px);
-  }
-  #los {
-    margin-left: calc((min(40vw, 60vh, 400px) - 250px) / 2);
-  }
   .tafel {
     width: min(40vw, 60vh, 400px);
     padding: 16px 22px 24px;
@@ -627,40 +623,15 @@ body .mbig-close {
 .offen #figKnopf {
   visibility: hidden;
 }
-#knoepfe {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-}
-#gleich:disabled {
-  opacity: 0.55;
-}
 body:has(#leiste:not([hidden])) #figKnopf {
   bottom: calc(max(24px, env(safe-area-inset-bottom)) + 66px);
 }
-@media (min-aspect-ratio: 11/10) {
-  #knoepfe {
-    align-items: flex-start;
-  }
-  #gleich {
-    margin-left: calc((min(40vw, 60vh, 400px) - 250px) / 2);
-    min-width: 250px;
-  }
-}
 @media (max-aspect-ratio: 6/10) {
-  #knoepfe {
-    gap: 12px;
-  }
   #los {
     min-height: 62px;
   }
   #start {
     padding-bottom: 22px;
-  }
-  #gleich {
-    min-height: 46px;
-    font-size: 17px;
   }
 }
 @media (min-width: 620px) {

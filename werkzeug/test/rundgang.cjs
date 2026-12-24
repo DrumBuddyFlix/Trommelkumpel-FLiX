@@ -5,19 +5,11 @@
  * Bilder landen in test-ergebnis/. Die Bildzahl hier sagt nichts über echte Geräte (Zeichnen ohne Grafikkarte).
  */
 const fs = require('fs');
-const http = require('http');
 const path = require('path');
 const { chromium } = require('playwright');
+const { ARGUMENTE, starteServer } = require('./server.cjs');
 
-const WURZEL = path.join(__dirname, '../..');
-const AUSGABE = path.join(WURZEL, 'test-ergebnis');
-const ARTEN = {
-  html: 'text/html',
-  js: 'text/javascript',
-  css: 'text/css',
-  svg: 'image/svg+xml',
-  webp: 'image/webp',
-};
+const AUSGABE = path.join(__dirname, '../../test-ergebnis');
 const STOERT_NICHT = /GL Driver|GPU stall|fonts\.googleapis|ERR_(CERT|TUNNEL|FAILED|CONNECTION)/;
 
 /* ---------- Rundgänge ---------- */
@@ -33,17 +25,19 @@ const RUNDGAENGE = {
     await t.klick('#zurueck');
     await t.bis('wieder im Garten', (s) => s.ort === 'aussen' && !s.beschaeftigt);
   },
-  async vorspulen(t) {
+  async weitertippen(t) {
     await t.klick('#los');
-    await t.bis('Begrüßung beginnt', (s) => s.beschaeftigt && s.gestartet);
-    await t.pause(2);
-    await t.tippe(0.5, 0.3);
-    await t.bis('Begrüßung übersprungen', (s) => !s.beschaeftigt, 12);
+    await t.pause(1);
     await t.tippe(0.45, 0.45);
-    await t.bis('Flix geht los', (s) => s.beschaeftigt);
-    await t.pause(2);
-    await t.tippe(0.5, 0.3);
-    await t.bis('Weg vorgespult, im Hauptraum', (s) => s.ort === 'diele' && !s.beschaeftigt, 30);
+    await t.bis('erster Tipp aufs Haus: Flix geht los', (s) => s.flix === 'geht');
+    await t.tippe(0.45, 0.45);
+    await t.bis('zweiter Tipp: sofort drin', (s) => s.ort === 'diele' && !s.beschaeftigt, 12);
+    await t.benutze('pad');
+    await t.pause(1);
+    await t.tippe(0.5, 0.5);
+    await t.bis('Tipp unterwegs: sofort in der Pad-Stube', (s) => s.ort === 'stube' && !s.beschaeftigt, 12);
+    await t.klick('#zurueck');
+    await t.bis('zurück im Hauptraum', (s) => s.ort === 'diele' && !s.beschaeftigt);
     await t.wirbelRunde();
   },
   async hauptraum(t) {
@@ -75,6 +69,7 @@ const RUNDGAENGE = {
     await t.bild('tafel');
     await t.escape('Tafel zu, noch im Raum', 'trommel');
     await t.uebung('groovehaus', 'trommel');
+    await t.rhythmusBox('trommel');
   },
   async hochkant(t) {
     await t.direktRein();
@@ -88,12 +83,17 @@ const RUNDGAENGE = {
     await t.alleTrommeln('auf dem Hocker');
   },
   async funkloch(t) {
-    await t.ohneNetz('welt/diele', true);
-    await t.klick('#gleich');
-    await t.bis('Startknopf nach Ladefehler wieder frei', (s) => s.startFrei && s.hinweis);
-    await t.bild('startfehler');
+    await t.klick('#los');
+    await t.pause(1);
+    await t.tippe(0.45, 0.45);
+    await t.bis(
+      'Haus lädt nicht: weiter im Garten',
+      (s) => s.ort === 'aussen' && !s.beschaeftigt && s.hinweis,
+    );
+    await t.bild('ladefehler');
     await t.ohneNetz('welt/diele', false);
-    await t.direktRein();
+    await t.tippe(0.45, 0.45);
+    await t.bis('zweiter Versuch: im Hauptraum', (s) => s.ort === 'diele' && !s.beschaeftigt);
     await t.ohneNetz('welt/aussen', true);
     await t.klick('#zurueck');
     await t.bis(
@@ -115,9 +115,7 @@ const RUNDGAENGE = {
     await t.bis('in der Pad-Stube', (s) => s.ort === 'stube' && !s.beschaeftigt);
     await t.bild('pad-stube');
     await t.uebung('sticking', 'stube');
-    await t.klick('#metKnopf');
-    await t.bis('Metronom offen', (s) => s.offen);
-    await t.escape('Metronom zu, noch im Raum', 'stube');
+    await t.rhythmusBox('stube');
   },
   async studio(t) {
     await t.direktRein();
@@ -139,9 +137,11 @@ const RUNDGAENGE = {
     await t.bis('zurück im Hauptraum', (s) => s.ort === 'diele' && !s.beschaeftigt);
   },
 };
+/** Was schon beim Start nicht laden soll */
+const GESPERRT = { funkloch: 'welt/diele' };
 const FORMATE = {
   haustuer: [700, 480],
-  vorspulen: [480, 340],
+  weitertippen: [480, 340],
   hauptraum: [700, 480],
   schlagzeug: [640, 460],
   hochkant: [390, 760],
@@ -151,19 +151,6 @@ const FORMATE = {
 };
 
 /* ---------- Werkzeug ---------- */
-function starteServer() {
-  const server = http.createServer((anfrage, antwort) => {
-    const datei = path.join(
-      WURZEL,
-      decodeURIComponent(new URL(anfrage.url, 'http://x').pathname).replace(/\/$/, '/index.html'),
-    );
-    fs.readFile(datei, (fehler, inhalt) => {
-      const art = ARTEN[path.extname(datei).slice(1)] ?? 'application/octet-stream';
-      antwort.writeHead(fehler ? 404 : 200, { 'content-type': art, 'cache-control': 'no-store' }).end(inhalt);
-    });
-  });
-  return new Promise((ok) => server.listen(0, () => ok(server)));
-}
 async function bereiteVor(browser, adresse, name) {
   const [width, height] = FORMATE[name];
   const seite = await browser.newPage({ viewport: { width, height } });
@@ -180,6 +167,7 @@ async function bereiteVor(browser, adresse, name) {
       !r.url().endsWith('favicon.ico') &&
       fehler.push(`${r.status()} ${r.url()}`),
   );
+  if (GESPERRT[name]) await seite.route(`**/${GESPERRT[name]}*`, (r) => r.abort());
   await seite.goto(adresse);
   await seite.waitForFunction(() => !document.getElementById('los').disabled);
   await seite.evaluate(async () => {
@@ -213,8 +201,7 @@ async function bereiteVor(browser, adresse, name) {
         nah: !!spiel.nah,
         offen: popup.popOffen(),
         hinweis: !document.getElementById('hinweis').hidden,
-        startFrei: !document.getElementById('gleich').disabled,
-        gestartet: document.getElementById('start').classList.contains('weg'),
+        flix: spiel.flix.st.modus,
         knopf: document.getElementById('figKnopf').textContent,
         karten: document.querySelectorAll('#popup:not([hidden]) .karte').length,
       }),
@@ -263,7 +250,11 @@ async function bereiteVor(browser, adresse, name) {
       await seite.screenshot({ path: path.join(AUSGABE, `${name}-${was}.png`) });
     },
     async direktRein() {
-      await t.klick('#gleich');
+      await t.klick('#los');
+      await t.pause(1);
+      await t.tippe(0.45, 0.45);
+      await t.bis('Flix geht los', (s) => s.flix === 'geht');
+      await t.tippe(0.45, 0.45);
       await t.bis('direkt im Hauptraum', (s) => s.ort === 'diele' && !s.beschaeftigt);
     },
     async laufeZu(x, z) {
@@ -286,9 +277,8 @@ async function bereiteVor(browser, adresse, name) {
     },
     /** Dateien, deren Adresse den Text enthält, nicht mehr oder wieder durchlassen */
     async ohneNetz(text, an) {
-      const muster = new RegExp(text);
-      if (an) await seite.route(muster, (r) => r.abort());
-      else await seite.unroute(muster);
+      if (an) await seite.route(`**/${text}*`, (r) => r.abort());
+      else await seite.unroute(`**/${text}*`);
     },
     /** Jede Trommel für sich antippen; verdeckt = steht hinter Flix */
     async alleTrommeln(wo, verdeckt) {
@@ -311,6 +301,22 @@ async function bereiteVor(browser, adresse, name) {
       await seite.keyboard.press('Escape');
       await seite.waitForTimeout(700);
       await t.bis(was, (s) => !s.offen && s.ort === ort && !s.beschaeftigt, 5);
+    },
+    /** Elektronisches Metronom über den Knopf öffnen, kurz laufen lassen, schließen */
+    async rhythmusBox(ort) {
+      await t.klick('#metKnopf');
+      await seite.waitForSelector('flix-metronom:not([hidden])');
+      await seite.evaluate(() => void document.querySelector('flix-metronom').start());
+      await seite.waitForFunction(() => document.querySelector('flix-metronom').timer, null, {
+        timeout: 10000,
+      });
+      t.pruefe('Rhythmus-Box läuft', true);
+      await t.bild('rhythmusbox');
+      await t.escape('Rhythmus-Box zu, noch im Raum', ort);
+      t.pruefe(
+        'Rhythmus-Box ist still',
+        await seite.evaluate(() => !document.querySelector('flix-metronom').timer),
+      );
     },
     async uebung(id, ort) {
       await seite.evaluate((i) => window.pruefling.oeffneModul(i), id);
@@ -344,13 +350,7 @@ async function alle(namen) {
   fs.mkdirSync(AUSGABE, { recursive: true });
   const server = await starteServer();
   const browser = await chromium.launch({
-    args: [
-      '--use-gl=angle',
-      '--use-angle=swiftshader',
-      '--enable-unsafe-swiftshader',
-      '--autoplay-policy=no-user-gesture-required',
-      '--ignore-certificate-errors',
-    ],
+    args: ARGUMENTE,
   });
   const adresse = `http://localhost:${server.address().port}/`;
   const gut = await Promise.all(namen.map((n) => gehe(browser, adresse, n)));

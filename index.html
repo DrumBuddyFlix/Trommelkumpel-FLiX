@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
+<link rel="preload" as="image" href="welt/start.webp">
 </head>
 <body data-ort="start">
 <canvas id="bild" aria-label="3D-Welt von Trommelkumpel Flix"></canvas>
@@ -34,8 +35,7 @@
     <svg class="marke" viewBox="-16 -16 332 140" role="img" aria-label="FLiX"><defs><linearGradient id="email" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf6"/><stop offset=".55" stop-color="#fdeed2"/><stop offset="1" stop-color="#e9cf9f"/></linearGradient></defs><g fill="none" stroke="url(#email)" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"><path d="M0,100 V0 H54 M0,47 H42.01"/><path d="M98,0 V100 H150"/><path d="M236,0 L300,100 M300,0 L236,100"/></g><path d="M179.5,100 Q179.5,113.5 193,113.5 Q206.5,113.5 206.5,100 L206.5,62 C206.5,46 201,38 200.5,20 L185.5,20 C185,38 179.5,46 179.5,62 Z" fill="url(#email)"/><ellipse cx="193" cy="6" rx="15.5" ry="19" fill="url(#email)"/></svg>
     <div class="drumlab"><i class="nagel"></i><span>powered by</span><img src="assets/drumlab-frei.png" alt="Drumlab"></div>
   </div>
-  <div id="knoepfe"><button id="los" disabled><i id="balken"></i><span id="losText">Haus wird gebaut …</span></button>
-  <button id="gleich" class="holz" disabled>Gleich in den Hauptraum</button></div>
+  <button id="los" disabled><i id="balken"></i><span id="losText">Haus wird gebaut …</span></button>
 </div>
 
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>

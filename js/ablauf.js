@@ -17,29 +17,24 @@ export function lauf(dauer, f, merke) {
 }
 export const warte = (sekunden) => lauf(sekunden, () => {});
 export function brichAb(l) {
-  normalesTempo();
+  tempo = 1;
   laeufe.delete(l);
   l.fertig('ab');
 }
-/** Szenen lassen sich per Tipp vorspulen, bis man wieder selbst dran ist */
-const EILTEMPO = 8;
-const DOPPELTIPP = 0.6; // so lange zählt ein zweiter Tipp noch nicht als „weiter“
-let tempo = 1;
-let gesperrtSeit = 0; // Sekunden, die die Szene schon läuft
-function normalesTempo() {
-  tempo = 1;
-  gesperrtSeit = 0;
+export function brichAllesAb() {
+  for (const l of [...laeufe]) brichAb(l);
 }
-export const eilig = () => tempo > 1;
-export function beeile() {
-  if (!laeufe.size || gesperrtSeit < DOPPELTIPP) return;
-  tempo = EILTEMPO;
+/** Ein Tipp während einer Szene springt sofort an ihr Ende; danach geht es im normalen Tempo weiter */
+const SPRUNG = 1000;
+let tempo = 1;
+export function springe() {
+  if (!laeufe.size) return;
+  tempo = SPRUNG;
   still();
   schweig();
 }
 export function laeufeWeiter(dtEcht) {
-  if (spiel.beschaeftigt) gesperrtSeit += dtEcht;
-  else normalesTempo();
+  if (!spiel.beschaeftigt) tempo = 1;
   const dt = dtEcht * tempo;
   for (const l of [...laeufe]) {
     l.t += dt;

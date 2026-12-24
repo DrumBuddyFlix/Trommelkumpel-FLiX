@@ -5,7 +5,7 @@ import { sprich, still, wecke } from './klang.js';
 import { EINGANG, ORTE, wegX } from './orte.js';
 import { kamera } from './buehne.js';
 import { grund, stand } from './blickfeld.js';
-import { beeile, blende, eilig, fehler, hinweis, lauf, sage, schweig, warte } from './ablauf.js';
+import { blende, brichAllesAb, fehler, hinweis, lauf, sage, schweig, springe, warte } from './ablauf.js';
 import { beleuchte, flixPlatz } from './figuren.js';
 import { betrete, hole, ladeNachbarnVor } from './raeume.js';
 import { gangBeenden, laufe, zurMitte } from './laufen.js';
@@ -28,6 +28,7 @@ export function vorDemHaus() {
   wirbel.sofort();
 }
 
+let imGruss = false;
 export async function begruesse() {
   const { flix } = spiel;
   wecke();
@@ -37,60 +38,43 @@ export async function begruesse() {
   }, 600);
   $('tempo').hidden = false;
   flix.st.modus = 'winkt';
-  hinweis('Tippen überspringt');
-  hole('diele').catch(() => {}); // Haus lädt, während Flix grüßt; ein Fehler zeigt sich beim Reingehen
+  hinweis('Tipp auf das Haus');
+  imGruss = true;
   const s0 = stand.clone();
   const g0 = grund.clone();
   await lauf(2, (t) => {
     stand.lerpVectors(s0, GARTEN.stand(), sanft(t));
     grund.lerpVectors(g0, GARTEN.grund(), sanft(t));
   });
-  if (!eilig()) {
+  if (imGruss) {
     sage('Hallo, schön, dass du da bist! Lass uns reingehen und eine Runde trommeln.', 7);
     await Promise.race([sprich('begruessung'), warte(7)]);
   }
   flix.st.modus = 'steht';
   spiel.beschaeftigt = false;
-  hinweis('Tipp auf das Haus');
+  if (!imGruss) return geheInsHaus(); // während der Begrüßung getippt: gleich los
+  imGruss = false;
 }
-
-/** Abkürzung auf dem Startbild: ohne Garten in den Hauptraum */
-export async function gleichRein() {
-  const text = $('gleich').textContent;
-  const gesperrt = (ja) => {
-    $('los').disabled = $('gleich').disabled = ja;
-    $('gleich').textContent = ja ? 'Einen Moment …' : text;
-  };
-  wecke();
-  gesperrt(true);
-  try {
-    await hole('diele');
-  } catch (e) {
-    gesperrt(false);
-    return fehler(e);
-  }
-  await blende(true);
-  $('start').hidden = true;
-  betrete('diele');
-  spiel.flix.st.modus = 'winkt';
-  zeigeKnoepfe();
-  await warte(0.2);
-  blende(false);
-  await trittVor(0.25, 1.3);
-  willkommen();
+/** Tipp während einer Szene: weiter zum nächsten Punkt */
+export function weiter() {
+  if (!imGruss) return springe();
+  imGruss = false;
+  still();
+  brichAllesAb();
 }
 
 /* ---------- Durch die Haustür ---------- */
 export async function geheInsHaus() {
   if (spiel.beschaeftigt) return;
   spiel.beschaeftigt = true;
-  hinweis('Tippen überspringt');
+  hinweis();
   schweig();
   still();
   const garten = spiel.welt;
   await gartenwegEntlang();
   spiel.flix.st.modus = 'steht';
   let diele;
+  hinweis('Einen Moment …');
   try {
     diele = await hole('diele');
   } catch (e) {
@@ -98,6 +82,7 @@ export async function geheInsHaus() {
     spiel.beschaeftigt = false;
     return fehler(e);
   }
+  hinweis();
   await ueberDieSchwelle(garten, diele);
   await ankommen();
   spiel.welt.teil.haustuer.visible = true;
@@ -280,7 +265,7 @@ async function rausInDenGarten() {
 /** Immer genau eine Stufe zurück: Ding → Raummitte → Hauptraum → Garten */
 export function zurueck() {
   gangBeenden();
-  if (spiel.beschaeftigt) return beeile();
+  if (spiel.beschaeftigt) return weiter();
   if (spiel.ort === 'aussen') return;
   if (spiel.nah) zurMitte();
   else if (spiel.ort === 'diele') rausInDenGarten();

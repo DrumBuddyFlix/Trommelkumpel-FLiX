@@ -12,7 +12,7 @@ def gl(name, col, rough=.55, ton=.0):
     def f():
         k = N(name); a = k.noise(k.loc(), 2.2, 2); return k.fertig(k.mix(k.ramp(a, [(.3, .10), (.7, 0.)]), col, k.mix(1, col, '#d8b8a8', 'MULTIPLY')), rough, f0=(.035,)*3, **{'Subsurface Weight': .0})
     return frei((name, col, rough), f)
-HAUT = gl('haut', Q.haut, .52); OHR = gl('haut', '#df8f66', .55); HAAR = gl('haar', Q.haar, .50); BART = gl('haar', Q.bart, .52); BRAUE = gl('haar', '#4d2812' if V3 != 'B' else '#5e3119', .6); TUERK = gl('glatt', Q.tuerk, .62); TUERKD = gl('glatt', '#0e7486' if V3 != 'B' else '#1f9283', .62)
+HAUT = gl('haut', Q.haut, .52); OHR = gl('haut', '#df8f66', .55); HAAR = gl('haar', Q.haar, .50); BRAUE = gl('haar', '#4d2812' if V3 != 'B' else '#5e3119', .6); TUERK = gl('glatt', Q.tuerk, .62); TUERKD = gl('glatt', '#0e7486' if V3 != 'B' else '#1f9283', .62)
 ORANGE = gl('glatt', '#f07c1c' if V3 != 'B' else '#ff8a3d', .55); KORD = gl('glatt', Q.kordel, .55); GRAU = gl('glatt', '#38343d', .7); WEISS = gl('glatt', '#fbf6ee', .45); HAND = gl('haut' if V3 != 'A' else 'glatt', Q.hand, .52); DUNKEL = lack('#2a130c', .5); MUND = lack('#64161a', .6); ZUNGE = gl('glatt', '#e8655c', .4); ZAHN = lack('#fffaf0', .25, .045, .02); AUGW = lack('#fffdf9', .18, .045, .0)
 # ---------------- Kneten: Koerper verschmelzen, glaetten, Relief eindruecken
 sm = lambda a, b, x: (lambda t: t*t*(3-2*t))(np.clip((x-a)/(b-a), 0, 1)); BL = Q.bein
@@ -28,10 +28,14 @@ def ball(r, seg, g):
 # runder Gesichtsausschnitt: oben Haaransatz, unten Bartkante, beides eine weiche Form
 gx, go, gu = {'A': (.79, .60, .52), 'B': (.80, .55, .50), 'C': (.75, .62, .50)}[V3]
 oval = lambda d: ((abs(d.x)/gx)**2.5+(abs(d.z-.06)/(go if d.z > .06 else gu))**2.5)**.4*.55-.55
-haarm = lambda d: lerp(min(oval(d)+(.03*math.cos(d.x*7) if V3 == 'B' else 0), d.z+.13), d.z+(.66 if V3 != 'B' else 1.3), wk(.20, -.14, -d.y))
 mx, mz = Q.mund; MZ = -.565
 mundm = lambda d: (math.sqrt((d.x/(mx+.015))**2+((d.z-MZ)/(mz+.02))**2)-1)*.22 if d.y < 0 else 9
-bartm = lambda d: min(oval(d) if d.y < 0 else 9, .07-d.z-wk(.1, -.35, -d.y)*(.7 if V3 != 'B' else 1.5), mundm(d))
+# Haar und Bart sind eine Form: > 0 = behaart, vorn bleiben Gesicht und Mund frei
+hinten = lambda d: wk(.20, -.14, -d.y)
+haarm = lambda d: lerp(min(oval(d)+(.03*math.cos(d.x*7)*wk(0, .3, d.z) if V3 == 'B' else 0), mundm(d)), d.z+1.3, hinten(d))
+oben = lambda d: max(hinten(d), wk(-.50, .22, d.z))      # 0 = Bart, 1 = Frisur; dazwischen fliessend, ohne Kante
+bartdicke = lambda d: Q.bartD*(1-.45*wk(.55, .95, abs(d.x)))*(1+.55*wk(-.55, -.95, d.z)*wk(.4, -.4, d.y))
+haardicke = lambda d: lerp(bartdicke(d), .095, oben(d))
 def schaedel(g):
     ball(lambda d: 1, 96, g); a, b, c = Q.nase; n = gf(0, Q.nz, .055); kugel(1, HAUT, n, (a, b, c), 4, **g); V3 != 'B' and kugel(1, HAUT, gf(0, Q.nz+.15, -.02), (.062, .07, .15), 3, **g)
     if V3 != 'B': [kugel(1, HAUT, gf(s*a*.80, Q.nz-.022, .018), (.066, .07, .060), 3, **g) for s in (-1, 1)]
@@ -42,20 +46,20 @@ B = Vector((-.20, .16, 1)).normalized() if V3 != 'B' else Vector((0, .14, 1)).no
 vec = lambda f, q: np.array([f(Vector(x)) for x in q.tolist()])
 def wellen(co):                              # breite Straehnen vom Haaransatz zum Dutt
     q = (co-cC)/kR; q /= np.linalg.norm(q, axis=1, keepdims=True); w = np.arccos(np.clip(q @ aB, -1, 1)); a = np.arctan2(q @ a2, q @ a1)+.55*w*(1 if V3 != 'B' else .0); a = a+.05*np.sin(a*5+1)+.03*np.sin(a*11); r = np.abs(np.cos(a*Q.haarN/2)); return Q.haarA*(r**.65-.75)*sm(.20, .50, w)*(1-.45*sm(1.1, 1.8, w)*(V3 == 'A'))*(.18+.82*sm(.0, .30, vec(haarm, q)))
-knete(lambda g: ball(lambda d: .90+(.10+.095)*wk(-.05, .10, haarm(d)), 144, g), HAAR, 'haar', .022, 4, wellen, 13000 if V3 != 'C' else 17000)
 dz = C+Vector((B.x*KR.x, B.y*KR.y, B.z*KR.z))*(1.07+Q.dutt*.80); Bn = (B+Vector((-.16 if V3 != 'B' else 0, .04, 0))).normalized(); q0 = Bn.to_track_quat('Z', 'Y'); M0 = np.array(q0.to_matrix())
 def schnecke(co): q = (co-np.array(dz)) @ M0; a = np.arctan2(q[:, 1], q[:, 0]); z = q[:, 2]/Q.dutt; f = np.arccos(np.clip(z/1.05, -1, 1)); r = np.abs(np.cos((a+f*(5.2 if V3 != 'B' else 2.6))*.5*(2 if V3 == 'C' else 1.0))); return (.075 if V3 != 'B' else .035)*(r**.6-.75)*sm(1.02, .7, z)
 knete(lambda g: kugel(1, HAAR, dz, (Q.dutt*1.04, Q.dutt, Q.dutt*.94), 5, q0.to_euler(), **g), HAAR, 'haar', .018, 2, schnecke, 4000)
 rb = Q.dutt*.86; schlauch([C+Vector((B.x*KR.x, B.y*KR.y, B.z*KR.z))*1.085+q0 @ Vector((rb*math.cos(a), rb*math.sin(a), 0)) for a in [i*2*PI/24 for i in range(24)]], .066, ORANGE, 14, True, 2, teil='haar', **K)
-# ---------------- Bart: eine Form samt Schnurrbart
-def bartform(g):
-    def r(d): u = wk(-.05, .085, bartm(d)); return .90+(.10+Q.bartD*(1-.45*wk(.55, .95, abs(d.x)))*(1+.55*wk(-.55, -.95, d.z)*wk(.4, -.4, d.y)))*u
-    ball(r, 168, g)
-    if V3 == 'B': [schlauch([gf(s*.00, -.312, .075), gf(s*.12, -.308, .105), gf(s*.25, -.338, .105), gf(s*.37, -.405, .080), gf(s*.45, -.475, .045)], .08, BART, 16, radien=[.058, .078, .076, .058, .032], **g) for s in (-1, 1)]
-    else: [schlauch([gf(s*.00, -.325, .085), gf(s*.12, -.325, .115), gf(s*.25, -.365, .115), gf(s*.37, -.445, .085), gf(s*.44, -.52, .05)], .08, BART, 16, radien=[.070, .092, .088, .068, .040], **g) for s in (-1, 1)]
+# ---------------- Haar und Bart samt Schnurrbart, in einem Stueck
+def haarform(g):
+    ball(lambda d: .90+(.10+haardicke(d))*wk(-.05, .09, haarm(d)), 168, g)
+    if V3 == 'B': [schlauch([gf(s*.00, -.312, .075), gf(s*.12, -.308, .105), gf(s*.25, -.338, .105), gf(s*.37, -.405, .080), gf(s*.45, -.475, .045)], .08, HAAR, 16, radien=[.058, .078, .076, .058, .032], **g) for s in (-1, 1)]
+    else: [schlauch([gf(s*.00, -.325, .085), gf(s*.12, -.325, .115), gf(s*.25, -.365, .115), gf(s*.37, -.445, .085), gf(s*.44, -.52, .05)], .08, HAAR, 16, radien=[.070, .092, .088, .068, .040], **g) for s in (-1, 1)]
 def kamm(co):                                # weiche Riefen, vom Mund nach aussen gekaemmt
-    q = (co-cC)/kR; q /= np.linalg.norm(q, axis=1, keepdims=True); a = np.arctan2(q[:, 2]+.38, q[:, 0]); a = a+.10*np.sin(q[:, 2]*9+q[:, 0]*3)+.03*np.sin(a*9); r = np.abs(np.cos(a*Q.bartN/2)); weg = np.hypot(q[:, 0], (q[:, 2]+.42)*1.15); return Q.bartA*(r**.7-.7)*sm(.30, .62, weg)*(.10+.90*sm(.02, .22, vec(bartm, q)))*(1-.55*sm(.6, .95, np.abs(q[:, 0])))
-knete(bartform, BART, 'haar', .021, 4, kamm if Q.bartA else None, 12000 if V3 != 'C' else 16000)
+    q = (co-cC)/kR; q /= np.linalg.norm(q, axis=1, keepdims=True); a = np.arctan2(q[:, 2]+.38, q[:, 0]); a = a+.10*np.sin(q[:, 2]*9+q[:, 0]*3)+.03*np.sin(a*9); r = np.abs(np.cos(a*Q.bartN/2)); weg = np.hypot(q[:, 0], (q[:, 2]+.42)*1.15); return Q.bartA*(r**.7-.7)*sm(.30, .62, weg)*(.10+.90*sm(.02, .22, vec(haarm, q)))*(1-.55*sm(.6, .95, np.abs(q[:, 0])))
+def relief(co):                              # oben Straehnen, unten Riefen
+    q = (co-cC)/kR; q /= np.linalg.norm(q, axis=1, keepdims=True); o = vec(oben, q); return wellen(co)*o+(kamm(co)*(1-o) if Q.bartA else 0)
+knete(haarform, HAAR, 'haar', .021, 4, relief, 25000 if V3 != 'C' else 33000)
 # ---------------- Mund, Augen, Brauen
 smile = lambda a: (math.cos(a), math.sin(a)*(1 if a > PI else (.42 if V3 != 'B' else .80))-.16*(1-math.cos(a)**2)*(a < PI)+.20*math.cos(a)**2)
 scheibe(gf, 0, MZ+.02, mx+.05, mz+.07, .020, MUND, 'mund', 6, 48, smile)
@@ -66,12 +70,11 @@ def auge3(s, x, z, rx, rz, nm):
     scheibe(g, x, z, rx, rz, .012, AUGW, 'gesicht', 8, 48); ix, iz = x-s*rx*.10, z-rz*.10; far = (('#0c3f8f', '#1f6fd0', '#58aaf2') if V3 != 'B' else ('#2f5d86', '#4f86b8', '#79acd6')); w = Q.iris
     for k_, h, c in ((1, .032, far[0]), (.86, .036, far[1])): scheibe(g, ix, iz, rx*w*k_, rx*w*k_*1.06, h, lack(c, .2, .045, .0), T, 6, 40)
     scheibe(g, ix, iz-rx*w*.42, rx*w*.52, rx*w*.30, .0395, lack(far[2], .2, .045, .0), T, 4, 28); scheibe(g, ix, iz, rx*w*.52, rx*w*.55, .044, SCHW, T, 5, 32); scheibe(g, ix-rx*.21, iz+rz*.25, rx*.20, rx*.20, .052, GLANZ, T, 3, 24); scheibe(g, ix+rx*.22, iz-rz*.22, rx*.09, rx*.09, .052, GLANZ, T, 2, 16)
-    lf = lambda x_, z_, h: gf(x_, z_, h+.072*ei((x_-x)/1.10, (z_-z)/1.09)); scheibe(lf, x, z, rx*1.11, rz*1.10, .060, HAUT, 'lid'+nm, 7, 40); naht([lf(x+rx*1.04*math.cos(a), z+rz*1.0*math.sin(a), .070) for a in [PI+i*PI/14 for i in range(15)]], .013, DUNKEL, 'lid'+nm)
+    lf = lambda x_, z_, h: gf(x_, z_, h+.072*ei((x_-x)/1.10, (z_-z)/1.09)); scheibe(lf, x, z, rx*1.11, rz*1.10, .060, HAUT, 'lid'+nm, 7, 40); naht([lf(x+rx*1.04*math.cos(a), z+rz*1.0*math.sin(a), .070) for a in [PI+i*PI/14 for i in range(15)]], .013, OHR, 'lid'+nm)
     # ruhendes Oberlid: nimmt dem Blick das Starre
     kante = lambda u: Q.lid*(1-u*u)**.5*1.0-.02+.16*u*u*(1 if u*s < 0 else .6); oben = lambda u: max(kante(u), 1.09*math.sqrt(max(0, 1-(u/1.02)**2))); n, m_ = 28, 8; bm = bmesh.new()
     V = [[bm.verts.new(gf(x+rx*1.07*u, z+rz*lerp(kante(u*.985), oben(u), j/m_), (.010+.030*(1-j/m_)**.5)+.074*ei(rx*.90*u, rz*.92*lerp(kante(u*.985), oben(u), j/m_)))) for j in range(m_+1)] for u in [-.985+1.97*i/n for i in range(n+1)]]
     [bm.faces.new((V[i][j], V[i+1][j], V[i+1][j+1], V[i][j+1])) for i in range(n) for j in range(m_)]; bm.normal_update(); setze(bm, HAUT, teil='gesicht', **K)
-    schlauch([V_ for V_ in [gf(x+rx*1.07*u, z+rz*kante(u*.985), .046+.074*ei(rx*.90*u, rz*.92*kante(u*.985))) for u in [-1.0+2.0*i/n for i in range(n+1)]]], .02, DUNKEL, 10, radien=[.008+.017*math.sin(PI*(i/n if s < 0 else 1-i/n)**.85)**.7 for i in range(n+1)], teil='gesicht', **K)
     return gf(x, z+rz*1.10, .03)
 A = {n: auge3(s, s*Q.ax, Q.az, *Q.auge, n) for n, s in (('L', 1), ('R', -1))}
 for s, n in ((1, 'L'), (-1, 'R')): h = Q.az+Q.auge[1]+.105; schlauch([gf(s*(Q.ax-.15), h+.005+Q.brau, .015), gf(s*(Q.ax-.03), h+.038+Q.brau*.5, .028), gf(s*(Q.ax+.10), h+.012, .028), gf(s*(Q.ax+.22), h-.075, .015)], .045, BRAUE, 14, radien=[.036, .052, .046, .020], teil='braue'+n, **K)
