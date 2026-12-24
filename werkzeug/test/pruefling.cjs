@@ -67,6 +67,18 @@ module.exports.richteEin = async () => {
         return !imBild(schlag[id], radius) || !imBild(schlag[id], -radius);
       });
     },
+    /** Wo ein Punkt im Raum gerade auf dem Bildschirm liegt, als Anteil von Breite und Höhe */
+    aufDemSchirm(x, y, z) {
+      const p = auge.clone().set(x, y, z).project(kamera);
+      return [(p.x + 1) / 2, (1 - p.y) / 2];
+    },
+    /** Wie weit Flix und Wirbel am Gast vorbeischauen, in Grad */
+    blickfehler: () =>
+      [spiel.flix, spiel.wirbel].map((f) => {
+        const augen = f.gr.augeL.getWorldPosition(auge.clone());
+        const zumGast = auge.clone().sub(augen).normalize();
+        return (f.kopf.getWorldDirection(augen).angleTo(zumGast) * 180) / Math.PI;
+      }),
     lage: () => ({
       ort: spiel.ort,
       beschaeftigt: spiel.beschaeftigt,

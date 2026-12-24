@@ -62,6 +62,18 @@ async function bereiteVor(browser, adresse, { name, format, gesperrt }) {
     },
     klick: (wo) => seite.evaluate((w) => document.querySelector(w).click(), wo),
     tippe: (x, y) => seite.mouse.click(width * x, height * y),
+    async tippeAufPunkt(...punkt) {
+      const [x, y] = await seite.evaluate((p) => window.pruefling.aufDemSchirm(...p), punkt);
+      t.pruefe('Punkt ist im Bild', x > 0 && x < 1 && y > 0 && y < 1);
+      await t.tippe(x, y);
+    },
+    async schauenDenGastAn() {
+      const grad = await seite.evaluate(() => window.pruefling.blickfehler());
+      t.pruefe(
+        `Flix und Wirbel schauen den Gast an (${grad.map(Math.round)} Grad daneben)`,
+        Math.max(...grad) < 12,
+      );
+    },
     benutze: (id) => seite.evaluate((i) => void window.pruefling.benutze(i), id),
     stand: () => seite.evaluate(() => ({ ...window.pruefling.auge })),
     pause: (sekunden) => seite.waitForTimeout(sekunden * 1000),

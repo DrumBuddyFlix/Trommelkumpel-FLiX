@@ -35,20 +35,26 @@ function male(leinwand) {
   schreibe(stift, sticking, height * 0.79, 52, '#1c6b5c');
 }
 
-/** oben = Mitte der Oberkante, an der die Ketten hängen; dreh = Blickrichtung des Schilds */
-export function baueSchild(oben, dreh) {
+/** Bild zum Aufkleben; zeichne bekommt die Leinwand */
+export function gemalt(breite, hoehe, zeichne) {
   const leinwand = document.createElement('canvas');
-  leinwand.width = BREIT * PUNKTE;
-  leinwand.height = HOCH * PUNKTE;
-  male(leinwand);
+  leinwand.width = breite;
+  leinwand.height = hoehe;
+  zeichne(leinwand);
   const bild = new THREE.CanvasTexture(leinwand);
+  bild.anisotropy = 8;
   const nochmal = () => {
-    male(leinwand);
+    zeichne(leinwand);
     bild.needsUpdate = true;
   };
   // auf die Schrift nicht warten: erst mit der Ersatzschrift, dann neu gemalt
   document.fonts.load('700 40px Fredoka').then(nochmal, () => {});
-  bild.anisotropy = 8;
+  return bild;
+}
+
+/** oben = Mitte der Oberkante, an der die Ketten hängen; dreh = Blickrichtung des Schilds */
+export function baueSchild(oben, dreh) {
+  const bild = gemalt(BREIT * PUNKTE, HOCH * PUNKTE, male);
   const holz = new THREE.MeshBasicMaterial({ color: HOLZ });
   const eisen = new THREE.MeshBasicMaterial({ color: '#2a1c14' });
   const obj = new THREE.Group();

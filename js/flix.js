@@ -1,7 +1,7 @@
 /** flix.js – Flix in 3D und seine Bewegungen: stehen, winken, gehen, reden, nicken */
 import { THREE } from './welt.js';
 import { misch } from './hilfen.js';
-import { ladeFigur, mienen } from './figur.js';
+import { baueGastblick, ladeFigur, mienen } from './figur.js';
 import { KIEFER_TEILE, kieferVersatz } from './kiefer.js';
 
 const GROESSE = 0.268; // damit ist Flix gut 1,2 m hoch
@@ -45,19 +45,19 @@ export async function baueFlix() {
     }),
     { obj, gr, st } = f,
     miene = mienen(gr),
-    bl = new THREE.Vector2();
+    gastblick = baueGastblick(f);
   haengeKieferEin(f);
   let t = 0,
     w = 0,
     mu = 0,
     gehn = 0;
-  f.bewege = (dt) => {
+  f.bewege = (dt, gast) => {
     t += dt;
     const k = 1 - Math.exp(-dt * 7);
     w = misch(w, st.modus === 'winkt' ? 1 : 0, k);
     gehn = misch(gehn, st.modus === 'geht' ? 1 : 0, k);
     mu = misch(mu, st.laut, 1 - Math.exp(-dt * 26));
-    bl.lerp(st.blick, k * 0.7);
+    const blick = gastblick(dt, gast, st.modus !== 'geht');
     const s = Math.sin(t * 7.6) * gehn,
       at = Math.sin(t * 1.9);
     obj.position.y = (obj.boden ?? 0) + Math.abs(Math.cos(t * 7.6)) * 0.028 * gehn;
@@ -73,11 +73,11 @@ export async function baueFlix() {
     );
     st.nick = misch(st.nick, 0, k * 0.4);
     gr.kopf.rotation.set(
-      -bl.y * 0.26 + mu * -0.04 + at * 0.012 + st.nick * Math.sin(t * 9) * 0.1,
-      bl.x * 0.5 - s * 0.04,
-      Math.sin(t * 0.9) * 0.03 + w * Math.sin(t * 3.7) * 0.03 + bl.x * 0.05,
+      -blick.neigung + mu * -0.04 + at * 0.012 + st.nick * Math.sin(t * 9) * 0.1,
+      blick.gier - s * 0.04,
+      Math.sin(t * 0.9) * 0.03 + w * Math.sin(t * 3.7) * 0.03,
     );
-    miene(dt, bl.x + Math.sin(t * 0.37) * 0.3, bl.y);
+    miene(dt, blick);
     f.schliesse(1 - mu);
     gr.zunge.visible = mu > 0.05; // nur beim Reden zu sehen
     gr.zunge.scale.setScalar(Math.max(0.05, mu));

@@ -1,6 +1,8 @@
 /** gehen.js – überall hinlaufen: Wegkarte je Raum, kürzester Weg um Möbel herum, weiche Linie, leuchtende Plätze am Boden */
 import { THREE, zeit, zusatz } from './welt.js';
 import { WEGE, RASTER } from './wege.js';
+import { ORTE } from './orte.js';
+const UM_DIE_TAFEL = 0.42; // Meter
 const karten = {};
 function karte(ort) {
   if (karten[ort] !== undefined) return karten[ort];
@@ -10,7 +12,18 @@ function karte(ort) {
     n = w.b * w.h,
     f = new Uint8Array(n);
   for (let i = 0; i < n; i++) f[i] = (b.charCodeAt(i >> 3) >> (i & 7)) & 1;
+  sperreTafeln(ort, w, f);
   return (karten[ort] = { ...w, f });
+}
+/** Um die Kreidetafeln läuft man herum; sie stehen nicht in den gebackenen Räumen */
+function sperreTafeln(ort, w, f) {
+  for (const { tafel } of ORTE[ort].plaetze ?? []) {
+    if (!tafel) continue;
+    for (let i = 0; i < f.length; i++) {
+      const [x, z] = mitte(w, i);
+      if (Math.hypot(x - tafel.x, z - tafel.z) < UM_DIE_TAFEL) f[i] = 0;
+    }
+  }
 }
 /** sperren = [[x, z, r], …]: Flix steht auch im Weg */
 export function frei(ort, x, z, sperren = []) {

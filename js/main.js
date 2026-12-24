@@ -63,8 +63,8 @@ function figurenWeiter(dt) {
     r.y += wickel(Math.atan2(auge.x - p.x, auge.z - p.z) - r.y) * (1 - Math.exp(-dt * 2.6)); // schaut einen an
   }
   flix.st.laut = lautstaerke();
-  flix.bewege(dt);
-  wirbel.bewege(dt);
+  flix.bewege(dt, auge);
+  wirbel.bewege(dt, auge);
   for (const f of [flix, wirbel]) f.zeige?.(kamera.position, dt);
 }
 

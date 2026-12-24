@@ -4,7 +4,7 @@ import { sanft, v3, wickel } from './hilfen.js';
 const RUNDE_ALLE = 15; // Sekunden
 const RUNDE_DAUER = 3.4;
 
-/** Hängt der Figur neben, sitz, folge() und sofort() an; weiter(dt) gibt zurück, wie eilig sie es hat (0–1) */
+/** Hängt der Figur neben, sitz, folge() und sofort() an; weiter(dt, gast) gibt zurück, wie eilig sie es hat (0–1) */
 export function baueFlug(figur) {
   const { obj } = figur;
   const ziel = v3();
@@ -13,9 +13,10 @@ export function baueFlug(figur) {
   let t = 0;
   let runde = 0; // Sekunden seit der letzten Runde
   let eil = 0;
+  let fliegt = false; // gerade auf der Runde
 
   figur.neben = [0, 0, 0]; // Platz neben Flix: seitlich, hoch, nach vorn; setzt figuren.js
-  figur.sitz = null; // { p: Ort, dreh: Blickrichtung }
+  figur.sitz = null; // { p: Ort, dreh: Blickrichtung am Anfang }
 
   function wohin() {
     if (figur.sitz) return ziel.set(...figur.sitz.p);
@@ -39,7 +40,7 @@ export function baueFlug(figur) {
     obj.position.copy(wohin());
     obj.rotation.y = figur.sitz?.dreh ?? flix.obj.rotation.y;
   };
-  function weiter(dt) {
+  function weiter(dt, gast) {
     t += dt;
     runde = flix.st.modus === 'steht' && runde < RUNDE_ALLE + RUNDE_DAUER ? runde + dt : 0;
     vorher.copy(obj.position);
@@ -47,12 +48,21 @@ export function baueFlug(figur) {
     const k = 1 - Math.exp(-dt * 7);
     const tempo = vorher.distanceTo(obj.position) / Math.max(dt, 0.001);
     eil += (Math.min(1, tempo / 1.2) - eil) * k;
-    // auf der Runde in Flugrichtung schauen, sonst wie Flix
-    const fliegt = !figur.sitz && runde > RUNDE_ALLE && tempo > 0.2;
+    // auf der Runde in Flugrichtung schauen, unterwegs wie Flix, sonst zum Gast
+    fliegt = !figur.sitz && runde > RUNDE_ALLE && tempo > 0.2;
     const flugrichtung = Math.atan2(obj.position.x - vorher.x, obj.position.z - vorher.z);
-    const soll = fliegt ? flugrichtung : (figur.sitz?.dreh ?? flix.obj.rotation.y);
+    const zumGast =
+      flix.st.modus === 'geht'
+        ? flix.obj.rotation.y
+        : Math.atan2(gast.x - obj.position.x, gast.z - obj.position.z);
+    const soll = fliegt ? flugrichtung : zumGast;
     obj.rotation.y += wickel(soll - obj.rotation.y) * k;
     return eil;
   }
-  return { weiter, sitzt: () => !!figur.sitz, flix: () => flix };
+  return {
+    weiter,
+    sitzt: () => !!figur.sitz,
+    hatZeit: () => !fliegt && flix.st.modus !== 'geht', // für einen Blick zum Gast
+    flix: () => flix,
+  };
 }

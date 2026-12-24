@@ -5,6 +5,7 @@ import { ferne, ladeOrt, ortsDateien } from './laden.js';
 import { feuer, schein, staub } from './lebendig.js';
 import { gras } from './gras.js';
 import { v3 } from './hilfen.js';
+import { baueKreidetafel } from './kreidetafel.js';
 import { baueSchild } from './schild.js';
 import { baueSpiegel } from './spiegel.js';
 import { baueMarken } from './gehen.js';
@@ -85,9 +86,18 @@ function statteAus(w, name) {
     const [x, y, z, ...achse] = pendel;
     w.pendel = { gruppe: anDrehpunkt(w, w.teil.pendel, [x, y, z]), achse: v3(...achse) };
   }
-  if (ORTE[name].plaetze) {
-    w.marken = baueMarken(ORTE[name].plaetze);
+  const plaetze = ORTE[name].plaetze ?? [];
+  const kreise = plaetze.filter((p) => !p.tafel);
+  if (kreise.length) {
+    w.marken = baueMarken(kreise);
     w.obj.add(w.marken);
+  }
+  for (const { ding, tafel } of plaetze) {
+    if (!tafel) continue;
+    const t = baueKreidetafel(tafel);
+    w.obj.add(t.obj);
+    w.teil[`tafel_${ding}`] = t.brett; // damit ein Tipp darauf nicht durch sie hindurchgeht
+    beimWegraeumen(w, t.weg);
   }
   for (const n of ['hat1', 'hat2', 'crash', 'ride']) {
     if (w.teil[n]) w.teil[n].ruhe = w.teil[n].quaternion.clone();

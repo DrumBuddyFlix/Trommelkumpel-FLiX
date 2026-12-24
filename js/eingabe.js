@@ -129,7 +129,7 @@ function triff(x, y) {
   strahl.setFromCamera({ x: (x / innerWidth) * 2 - 1, y: 1 - (y / innerHeight) * 2 }, kamera);
   const teile = [...new Set(Object.values(spiel.welt.teil))].filter((m) => !DURCHSICHTIG.includes(m.name));
   const [erster] = strahl.intersectObjects(teile, false);
-  return { punkt: erster?.point, weite: erster?.distance ?? 1e9 };
+  return { punkt: erster?.point, weite: erster?.distance ?? 1e9, teil: erster?.object };
 }
 /** Wer tippt, muss die Ansage nicht zu Ende hören */
 function ruhe() {
@@ -146,12 +146,16 @@ function getippt(x, y) {
     if (y < innerHeight * 0.72) geheInsHaus();
     return;
   }
-  const { punkt: p, weite } = triff(x, y);
+  const { punkt: p, weite, teil } = triff(x, y);
   const figur = getroffeneFigur(weite);
   if (figur) return winke(figur);
   if (!p) return;
   const boden = p.y < BODEN_BIS;
-  const platz = boden && ORTE[spiel.ort].plaetze?.find((q) => Math.hypot(q.x - p.x, q.z - p.z) < 0.4);
+  const platz = ORTE[spiel.ort].plaetze?.find(
+    (q) =>
+      (boden && Math.hypot(q.x - p.x, q.z - p.z) < (q.radius ?? 0.4)) ||
+      teil === spiel.welt.teil[`tafel_${q.ding}`],
+  );
   if (platz) return benutze(platz.ding);
   const ding = getroffenesDing(p, weite);
   if (ding) return benutze(ding);
@@ -209,10 +213,6 @@ bild.addEventListener('pointerdown', (e) => {
   }
 });
 bild.addEventListener('pointermove', (e) => {
-  spiel.flix?.st.blick.set(
-    klemm((e.clientX / innerWidth) * 2 - 1, -1, 1),
-    klemm(0.3 - e.clientY / innerHeight, -0.6, 0.6),
-  );
   const p = finger.get(e.pointerId);
   if (!p) return;
   const dx = e.clientX - p[0];

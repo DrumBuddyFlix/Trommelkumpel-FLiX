@@ -1,6 +1,6 @@
 /** figur.js – gemeinsamer Bau der 3D-Figuren: Teile an Gelenke hängen, Haut-, Stoff- und Haarlicht, Blick und Lidschlag */
 import { THREE, blick } from './welt.js';
-import { v3 } from './hilfen.js';
+import { klemm, v3, wickel } from './hilfen.js';
 import { form, netz } from './laden.js';
 import { SPIEGEL, TON } from './stoffe.js';
 
@@ -50,9 +50,18 @@ function baueGelenke(orte, eltern, wurzel) {
   return gelenke;
 }
 
+/** In blanken Pupillen spiegelt sich der Raum, das wirkt grau und leer. Ihr Glanzpunkt ist aufgemalt und bleibt */
+function beruhigeAugen(teile) {
+  for (const { n, geo } of teile) {
+    if (!n.startsWith('auge')) continue;
+    const { c } = geo.attributes;
+    for (let i = 0; i < c.count; i++) c.setW(i, 1);
+  }
+}
 /** Modell laden und zusammensetzen */
 export async function ladeFigur(datei, groesse, eltern) {
   const { kopf, teile } = await form(datei);
+  beruhigeAugen(teile);
   const U = lichtwerte();
   const stoff = figurStoff(U);
   const obj = new THREE.Group();
@@ -68,7 +77,7 @@ export async function ladeFigur(datei, groesse, eltern) {
   return {
     obj,
     gr,
-    st: { modus: 'steht', laut: 0, blick: new THREE.Vector2(), nick: 0 },
+    st: { modus: 'steht', laut: 0, nick: 0 },
     teile,
     gelenke: kopf.gelenke,
     kopf: gr.kopf ?? gr.rumpf,
@@ -90,12 +99,36 @@ export async function ladeFigur(datei, groesse, eltern) {
   };
 }
 
-/** Blick und Lidschlag, bei beiden gleich */
+const SEITLICH = 1.2; // so weit (Bogenmaß) dreht sich der Kopf höchstens zum Gast
+/**
+ * Den Gast anschauen: gibt gier und neigung von den Augen zu ihm zurück, weich nachgeführt.
+ * Ohne hinschauen (unterwegs) und wenn er weiter hinten steht, geht der Blick geradeaus.
+ */
+export function baueGastblick({ obj, gr, kopf }) {
+  kopf.rotation.order = 'YXZ'; // erst drehen, dann neigen
+  const augen = v3();
+  const richtung = { gier: 0, neigung: 0 };
+  return (dt, gast, hinschauen) => {
+    gr.augeL.getWorldPosition(augen);
+    const dx = gast.x - obj.position.x;
+    const dz = gast.z - obj.position.z;
+    const gier = wickel(Math.atan2(dx, dz) - obj.rotation.y);
+    const sieht = hinschauen && Math.abs(gier) < SEITLICH;
+    const neigung = klemm(Math.atan2(gast.y - augen.y, Math.hypot(dx, dz)), -0.4, 0.55);
+    const k = 1 - Math.exp(-dt * 5);
+    richtung.gier += ((sieht ? gier : 0) - richtung.gier) * k;
+    richtung.neigung += ((sieht ? neigung : 0) - richtung.neigung) * k;
+    return richtung;
+  };
+}
+const AUGEN = 0.03; // weiter rutscht die Iris nicht, sonst kommt der Schatten darunter hervor; den Rest dreht der Kopf
+/** Augen und Lidschlag, bei beiden gleich */
 export function mienen(gr) {
   let zu = 0,
     naechst = 1.2 + Math.random();
-  return (dt, bx, by) => {
-    for (const a of ['augeL', 'augeR']) gr[a].rotation.set(-by * 0.04, bx * 0.05, 0);
+  return (dt, { gier, neigung }) => {
+    for (const a of ['augeL', 'augeR'])
+      gr[a].rotation.set(klemm(-neigung, -AUGEN, AUGEN), klemm(gier, -AUGEN, AUGEN), 0);
     naechst -= dt;
     if (naechst < 0) {
       zu = 1;

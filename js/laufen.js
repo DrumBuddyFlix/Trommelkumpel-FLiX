@@ -104,6 +104,7 @@ export async function geheVor(d) {
   spiel.beschaeftigt = true;
   hinweis();
   spiel.nah = d;
+  spiel.platz = null;
   await laufeVor(d);
   spiel.beschaeftigt = false;
   if (d.satz) sage(d.satz, 4, !!d.stimme);
@@ -146,6 +147,7 @@ export async function geheZu(x, z, ziel) {
   hinweis();
   schweig();
   spiel.nah = { frei: 1 };
+  spiel.platz = null;
   const merke = (l) => {
     gang = l;
   };
@@ -215,7 +217,9 @@ export function tastenLauf(dt) {
     p.y += hoehe;
     p.z += b;
   }
-  const platz = ORTE[spiel.ort].plaetze?.find((q) => Math.hypot(q.x - stand.x, q.z - stand.z) < 0.5) ?? null;
+  const platz =
+    ORTE[spiel.ort].plaetze?.find((q) => Math.hypot(q.x - stand.x, q.z - stand.z) < (q.radius ?? 0.5)) ??
+    null;
   if (platz === spiel.platz) return;
   spiel.platz = platz;
   hinweis(platz ? 'Eingabetaste drücken' : '');

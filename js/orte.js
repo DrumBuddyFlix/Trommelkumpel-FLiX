@@ -28,7 +28,8 @@ const TROMMELN = {
  *                     flix = dort schaut Flix zu, rhythmusbox = elektronisches Metronom statt des großen
  *   station           Übungstafel zum Raum oder Übungsplatz; damit erscheinen unten die Knöpfe
  *   empfang           Begrüßung beim Betreten eines Nebenraums
- *   plaetze           leuchtende Kreise am Boden; ding = was beim Antippen passiert
+ *   plaetze           leuchtende Kreise am Boden; ding = was beim Antippen passiert.
+ *                     Mit tafel steht dort statt des Kreises eine Kreidetafel, und alles bis radius (der Teppich) ist antippbar
  */
 export const ORTE = {
   aussen: {
@@ -160,8 +161,20 @@ export const ORTE = {
       },
     },
     plaetze: [
-      { x: -1.05, z: 2.75, dreh: 0.9, ding: 'pad' },
-      { x: 0.55, z: 3.0, dreh: -0.6, ding: 'set' },
+      {
+        x: -1.775,
+        z: 2.288,
+        radius: 0.92,
+        ding: 'pad',
+        tafel: { zeilen: ['Übungs-', 'pad'], x: -1.0, z: 2.05, dreh: 0.35 },
+      },
+      {
+        x: 1.5,
+        z: 2.2,
+        radius: 1.16,
+        ding: 'set',
+        tafel: { zeilen: ['Schlag-', 'zeug'], x: 0.55, z: 2.45, dreh: -0.2 },
+      },
       { x: 2.6, z: -4.4, dreh: -1.57, ding: 'studio' },
       { x: -2.6, z: -4.2, dreh: 1.57, ding: 'noten' },
       { x: 1.05, z: -5.6, ding: 'hof' },

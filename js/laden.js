@@ -128,7 +128,7 @@ export async function ladeOrt(name, mitte, renderer, fertig = () => {}) {
   welt.weg = () => {
     welt.obj.traverse((m) => {
       m.geometry?.dispose();
-      m.material?.dispose?.();
+      for (const stoff of [m.material ?? []].flat()) stoff.dispose();
     });
     texturen.forEach((t) => t.dispose());
   };

@@ -70,8 +70,10 @@ const RUNDGAENGE = {
   },
   async schlagzeug(t) {
     await t.direktRein();
-    await t.benutze('set');
-    await t.bis('auf dem Hocker', (s) => s.nah && !s.beschaeftigt && s.leiste);
+    await t.pause(2);
+    await t.schauenDenGastAn();
+    await t.tippeAufPunkt(0.55, 0.2, 2.47); // Kreidetafel
+    await t.bis('Tipp auf die Tafel: auf dem Hocker', (s) => s.nah && !s.beschaeftigt && s.leiste);
     await t.bild('hocker');
     await t.allesImBild();
     await t.beideHaende('snare', 'tom1');
@@ -156,8 +158,8 @@ const RUNDGAENGE = {
   },
   async pad(t) {
     await t.direktRein();
-    await t.benutze('pad');
-    await t.bis('am Pad', (s) => s.nah && !s.beschaeftigt && s.leiste);
+    await t.tippeAufPunkt(-0.95, 0.01, 2.45); // Teppich
+    await t.bis('Tipp auf den Teppich: am Pad', (s) => s.nah && !s.beschaeftigt && s.leiste);
     await t.bild('sitzplatz');
     t.pruefe('Pad klingt', (await t.schlageAuf(['pad'])).length === 1);
     await t.klick('#uebKnopf');
@@ -186,6 +188,12 @@ const RUNDGAENGE = {
       await t.bild(ding);
       await t.escape(`${name} zu, noch im Studio`, 'studio');
     }
+    await t.laufeZu(1.5, 0.9); // Wirbel sitzt jetzt seitlich
+    await t.pause(3);
+    await t.schauenDenGastAn();
+    await t.bild('seitlich');
+    await t.klick('#zurueck');
+    await t.bis('in der Mitte', (s) => !s.nah && !s.beschaeftigt);
     await t.klick('#zurueck');
     await t.bis('zurück im Hauptraum', (s) => s.ort === 'diele' && !s.beschaeftigt);
   },

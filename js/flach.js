@@ -81,7 +81,7 @@ async function flach(name, fuss, gelenk, gross = 1) {
     blatt,
     seiten,
     kopf,
-    st: { modus: 'steht', laut: 0, blick: new THREE.Vector2(), nick: 0 },
+    st: { modus: 'steht', laut: 0, nick: 0 },
     /** je Teil auf beiden Seiten dasselbe tun */
     an(n, fn) {
       for (const s of ['v', 'r']) {
@@ -166,8 +166,7 @@ export async function flixFlach() {
       0.92,
     ),
     { obj, blatt, st, an } = f,
-    lid = lidschlag(),
-    bl = new THREE.Vector2();
+    lid = lidschlag();
   let t = 0,
     w = 0,
     gehn = 0,
@@ -182,7 +181,6 @@ export async function flixFlach() {
     wz = win ? wz + dt : 0;
     gehn = l(gehn, st.modus === 'geht' ? 1 : 0, k);
     mu = l(mu, st.laut, 1 - Math.exp(-dt * 26));
-    bl.lerp(st.blick, k * 0.7);
     st.nick = l(st.nick, 0, k * 0.4);
     const s = Math.sin(t * 7.6),
       at = Math.sin(t * 1.9),
@@ -214,7 +212,7 @@ export async function flixFlach() {
       g.visible = peace;
       g.rotation.z = Math.sin(t * 3.1) * 5 * G;
     });
-    const kz = Math.sin(t * 0.9) * 0.016 + w * Math.sin(t * 3.7) * 0.022 - bl.x * 0.035 + s * 0.02 * gehn,
+    const kz = Math.sin(t * 0.9) * 0.016 + w * Math.sin(t * 3.7) * 0.022 + s * 0.02 * gehn,
       ky = mu * 2.5 + Math.sin(t * 9) * st.nick * 6 - 0.5 * at;
     for (const n of ['kopf', 'augen', 'mund'])
       an(n, (g) => {
@@ -249,11 +247,11 @@ export async function wirbelFlach() {
   f.hops = () => {
     hops = 1;
   };
-  f.bewege = (dt) => {
+  f.bewege = (dt, gast) => {
     t += dt;
     const k = 1 - Math.exp(-dt * 7);
     w = l(w, st.modus === 'winkt' || flug.flix().st.modus === 'winkt' ? 1 : 0, k);
-    const eil = flug.weiter(dt);
+    const eil = flug.weiter(dt, gast);
     hops = Math.max(0, hops - dt * 2.6);
     const h = Math.sin(Math.PI * hops),
       at = Math.sin(t * 2.4);
