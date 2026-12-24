@@ -1,0 +1,1 @@
+import*as e from"three";export{e as THREE};export const klein=Math.min(innerWidth,innerHeight)<600,zeit={value:0},blick={value:new e.Vector2(1,1)},zusatz=t=>({transparent:!0,depthWrite:!1,blending:e.AdditiveBlending,...t});

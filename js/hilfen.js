@@ -1,0 +1,1 @@
+import{THREE as o}from"./welt.js";export const $=t=>document.getElementById(t),v3=(t=0,e=0,c=0)=>new o.Vector3(t,e,c),klemm=o.MathUtils.clamp,misch=o.MathUtils.lerp,sanft=t=>t*t*(3-2*t),wickel=t=>Math.atan2(Math.sin(t),Math.cos(t));

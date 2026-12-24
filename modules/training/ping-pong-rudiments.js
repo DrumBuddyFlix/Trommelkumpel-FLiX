@@ -1,0 +1,64 @@
+import{studio as l,loadCountVoice as y,playVoiceAt as w}from"../warmup/warmup-kit.js";import"../../js/symbole.js";import{notenSichern as E,SAVE_LABEL as S}from"../../js/notensichern.js";import{drumBarsSVG as T,drumSteps as L}from"./drum-notation.js";export const RUDIMENTS=[{id:"singles",name:"Singles",video:"videos/rudiment-singles-60.mp4",bpm:60,ersteEins:9.62,takte:12,box:[30,169,1344,162],takt1:[60,675],takt2:[675,1345],schlaege:[[122,262,402,542],[697,859,1020,1182]],ball:[188,140,13],noten:[{sn:"x.x.x.x.x.x.x.x.",bd:"x...x...x...x..."},{sn:".x.x.x.x.x.x.x.x",bd:"x...x...x...x..."}]},{id:"doubles",name:"Doubles",video:"videos/rudiment-doubles-60.mp4",bpm:60,ersteEins:8.92,takte:8,box:[59,56,1136,105],takt1:[80,640],takt2:[640,1180],schlaege:[[128,258,388,516],[658,788,918,1048]],ball:[70,26,12],noten:[{sn:"xx..xx..xx..xx..",bd:"x...x...x...x...",rest:"..r...r...r...r."},{sn:"..xx..xx..xx..xx",bd:"x...x...x...x..."}]},{id:"paradiddle",name:"Paradiddle",video:"videos/rudiment-paradiddle-60.mp4",bpm:60,ersteEins:9.49,takte:8,box:[20,18,1171,141],takt1:[40,620],takt2:[620,1165],schlaege:[[99,243,362,506],[638,756,902,1020]],ball:[42,22,10],noten:[{sn:"x.xx.x..x.xx.x..",bd:"x...x...x...x..."},{sn:".x..x.xx.x..x.xx",bd:"x...x...x...x..."}]}];const $=1920,A=1080,R=.07,h=b=>`${b/$*100}%`,c=b=>`${b/A*100}%`,z=`
+.tp small { font-size:.72em; font-weight:600; opacity:.8; }
+:host { display:block; font-family: var(--font, "Fredoka", system-ui, sans-serif); color:#2d3038; --du:#14c9bb; --dot:#ff2f86; }
+* { box-sizing:border-box; min-width:0; }
+button { font: inherit; }
+.wrap { width: 100%; margin: 0 auto; }
+.tempo { display:flex; gap:4px; padding:3px; border-radius:12px; background:rgba(255,255,255,.12); }
+.tempo .btn { min-width:0; padding:0 12px; box-shadow:none; }
+.tempo .btn[aria-pressed="true"] { background:#ffd43b; color:#2d3038; }
+.lab { color:#ffe8cc; font-size:.85rem; font-weight:700; margin: 0 2px 0 6px; }
+.title { margin: 0 auto 12px; width: fit-content; max-width: calc(100% - 120px); padding: 8px 26px; text-align:center; border-radius: 12px;
+  background: linear-gradient(#e6fcf5, #96f2d7); border: 3px solid #0ca678; box-shadow: 0 5px 0 #087f5b, 0 8px 18px rgba(0,0,0,.25); }
+.title b { display:block; font: 400 clamp(1.25rem, 3.8vw, 2rem)/1.1 "Permanent Marker", "Fredoka", sans-serif; color:#085f45; }
+.title small { display:block; font: 700 clamp(.66rem, 1.7vw, .85rem) var(--font, sans-serif); color:#0b7656; }
+.tabs { display:flex; gap:8px; justify-content:center; margin: 0 0 10px; flex-wrap:wrap; }
+.tab { min-height:46px; padding:0 20px; border:0; border-radius:14px; background:#fff3d6; font-weight:800; font-size:1.05rem; cursor:pointer; box-shadow:0 4px 0 rgba(0,0,0,.3); }
+.tab[aria-pressed="true"] { background:#0ca678; color:#fff; }
+.stage { position:relative; border-radius:18px; overflow:hidden; background:#000; aspect-ratio:16/9; box-shadow:0 12px 40px rgba(0,0,0,.35); }
+video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+/* Über den Noten im Video: Rahmen um deinen Takt, Schildchen, hüpfender Ball */
+.mark { position:absolute; border: 3px solid var(--du); border-radius: 10px; background: rgba(20,201,187,.13); box-shadow: 0 0 0 2px rgba(255,255,255,.7), 0 0 14px rgba(20,201,187,.6);
+  transition: left .18s ease, width .18s ease; pointer-events:none; }
+.mark[hidden], .tag[hidden], .ball[hidden] { display:none; }
+.tag { position:absolute; transform: translateY(6px); padding: 3px 10px 4px; border-radius: 999px; background: var(--du); color:#062925; font-weight:800; font-size: clamp(.62rem, 1.6vw, .95rem); white-space:nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.35); pointer-events:none; }
+.ball { position:absolute; border-radius:50%; background: radial-gradient(circle at 35% 35%, #ff8cc0, var(--dot) 60%, #c2185b); box-shadow: 0 2px 4px rgba(0,0,0,.35); translate: -50% -50%; pointer-events:none; }
+.pill { position:absolute; right:12px; bottom:12px; padding:7px 15px; border-radius:999px; font-weight:800; font-size:clamp(.85rem, 2.2vw, 1.2rem); color:#fff; background:rgba(20,16,12,.72); backdrop-filter:blur(6px); }
+.pill.du { background: var(--du); color:#062925; }
+.bigplay { position:absolute; inset:0; margin:auto; width:92px; height:92px; border-radius:50%; border:0; background:rgba(255,255,255,.92); color:#17130f; font-size:36px; cursor:pointer; box-shadow:0 6px 24px rgba(0,0,0,.35); }
+.bigplay[hidden] { display:none; }
+.timeline { position:relative; display:flex; gap:3px; margin-top:12px; height:38px; cursor:pointer; }
+.timeline div { flex:1; border-radius:8px; display:grid; place-items:center; font-size:.8rem; font-weight:800; color:#fff; background:#0ca678; }
+.timeline .ein { background:#7d6f62; }
+.timeline .t2 { background:#12b886; }
+.timeline div.now { outline: 3px solid #ffd43b; outline-offset: 1px; }
+.ctrl { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center; margin-top:12px; padding:12px; border-radius:16px; background:#3a2614; }
+.btn { min-height:44px; padding:0 14px; border:0; border-radius:12px; background:#fff3d6; color:#2d3038; font-weight:700; cursor:pointer; box-shadow:0 4px 0 rgba(0,0,0,.3); }
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.3); }
+.btn[aria-pressed="true"] { background:#1b7f73; color:#fff; }
+.btn.go { background:#2f9e44; color:#fff; min-width:140px; font-size:1.05rem; }
+.btn.go.on { background:#e03131; }
+.hint { text-align:center; font-weight:600; font-size:.9rem; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.6); margin: 10px 0 0; }
+@media (max-width: 600px) { .pill { right:8px; bottom:8px; padding:5px 11px; } .bigplay { width:70px; height:70px; font-size:28px; } .tab { padding: 0 14px; } }
+@media (prefers-reduced-motion: reduce) { .mark { transition:none; } }
+`;export class PingPongRudiments extends HTMLElement{constructor(){super(),this.attachShadow({mode:"open"}),this.opt={loop:!1,click:!1,count:!1,eye:!0},this.scheduled=new Set}connectedCallback(){if(this.shadowRoot.firstChild)return;this.shadowRoot.innerHTML=`<style>${z}</style><div class="wrap">
+      <div class="title"><b>Ping-Pong-Rudiments</b><small>Oben im Video steht, was du spielst – Takt 1 und Takt 2 im Wechsel</small></div>
+      <div class="tabs" role="group" aria-label="Rudiment wählen">${RUDIMENTS.map((t,i)=>`<button class="tab" data-i="${i}" aria-pressed="${i===0}">${t.name}</button>`).join("")}</div>
+      <div class="stage">
+        <video playsinline preload="auto"></video>
+        <div class="mark" hidden></div>
+        <span class="tag" hidden>⬆ Das spielst du</span>
+        <span class="ball" hidden></span>
+        <div class="pill">Bereit</div>
+        <button class="bigplay" aria-label="Abspielen">▶</button>
+      </div>
+      <div class="timeline" aria-label="Takte: antippen zum Springen"></div>
+      <div class="ctrl">
+        <button class="btn go">▶ Play</button>
+        <span class="lab">Tempo</span><span class="tempo" role="group" aria-label="Tempo">${[60,50,40].map((t,i)=>`<button class="btn tp" data-bpm="${t}" aria-pressed="${!i}">${t}${i?"":" <small>(Original)</small>"}</button>`).join("")}</span>
+        <button class="btn loop" aria-pressed="false">🔁 Wiederholen</button>
+        <flix-symbol kind="klick" class="click" size="50"></flix-symbol><flix-symbol kind="flix" class="along" size="50" pressed></flix-symbol><flix-symbol kind="wirbel" class="counting" size="50"></flix-symbol><flix-symbol kind="auge" class="eye" size="50" pressed></flix-symbol>
+        <button class="btn nsave">${S}</button>
+      </div>
+      <p class="hint">Der Rahmen zeigt deinen Takt, der Ball hüpft auf jedes Viertel. Flix spielt mit!</p>
+    </div>`;const e=t=>this.shadowRoot.querySelector(t);this.v=e("video"),this.el={mark:e(".mark"),tag:e(".tag"),ball:e(".ball"),pill:e(".pill"),big:e(".bigplay"),go:e(".go"),tl:e(".timeline")},this.shadowRoot.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>this.choose(+t.dataset.i))),this.el.big.addEventListener("click",()=>this.toggle()),this.el.go.addEventListener("click",()=>this.toggle()),e(".loop").addEventListener("click",t=>{this.opt.loop=!this.opt.loop,t.currentTarget.setAttribute("aria-pressed",String(this.opt.loop))}),e(".click").addEventListener("change",t=>{this.opt.click=t.currentTarget.pressed}),e(".along").addEventListener("change",t=>{this.v.muted=!t.currentTarget.pressed}),e(".counting").addEventListener("change",t=>{this.opt.count=t.currentTarget.pressed,this.opt.count&&y().then(i=>{this.voice=i})}),e(".eye").addEventListener("change",t=>{this.opt.eye=t.currentTarget.pressed}),this.el.tl.addEventListener("click",t=>{const i=t.target.closest("[data-k]");i&&(this.seek(this.barStart(Math.max(-1,+i.dataset.k-1))),this.play())}),this.v.addEventListener("seeking",()=>this.scheduled.clear()),this.shadowRoot.querySelectorAll(".tp").forEach(t=>t.addEventListener("click",()=>this.setTempo(+t.dataset.bpm))),e(".nsave").addEventListener("click",t=>{const{markup:i}=T(this.r.noten.map(L));E({markup:i,css:"",title:`${this.r.name} (Ping-Pong)`,from:"Ping-Pong-Rudiments",btn:t.currentTarget})}),this.rate=1,this.v.preservesPitch=!0,this.v.webkitPreservesPitch=!0,this.choose(0),this.raf=requestAnimationFrame(()=>this.frame())}disconnectedCallback(){cancelAnimationFrame(this.raf),this.stop()}choose(e){this.pause(),this.r=RUDIMENTS[e],this.shadowRoot.querySelectorAll(".tab").forEach(n=>n.setAttribute("aria-pressed",String(+n.dataset.i===e))),this.v.src=this.r.video,this.v.playbackRate=this.rate||1,this.v.defaultPlaybackRate=this.rate||1,this.beat=60/this.r.bpm,this.bar=4*this.beat;const[t,i,r,s]=this.r.box;Object.assign(this.el.mark.style,{top:c(i+4),height:c(s-8)}),Object.assign(this.el.tag.style,{left:h(t),top:c(i+s)});const o=this.r.ball[2]*2;Object.assign(this.el.ball.style,{width:h(o),height:c(o)}),this.el.tl.innerHTML=`<div class="ein" data-k="-1">Ein</div>${Array.from({length:this.r.takte},(n,a)=>`<div class="${a%2?"t2":""}" data-k="${a}">${a%2+1}</div>`).join("")}`,this.scheduled.clear()}setTempo(e){this.rate=e/this.r.bpm,this.v.playbackRate=this.rate,this.v.defaultPlaybackRate=this.rate,this.scheduled.clear(),this.shadowRoot.querySelectorAll(".tp").forEach(t=>t.setAttribute("aria-pressed",String(+t.dataset.bpm===e)))}barStart(e){return this.r.ersteEins+e*this.bar}end(){return this.barStart(this.r.takte)}stateAt(e){const t=(e-this.r.ersteEins)/this.bar;if(t<-1)return{ph:"vor"};if(t>=this.r.takte)return{ph:"ende"};const i=Math.floor(t);return{ph:i<0?"ein":"spiel",k:i,beat:(t-i)*4}}playing(){return!this.v.paused}toggle(){this.playing()?this.pause():this.play()}play(){l.unlock?.(),l.wake?.(),this.v.currentTime>=this.end()-.05&&this.seek(0),this.v.play().catch(()=>{})}pause(){this.v.pause()}stop(){this.pause()}seek(e){this.scheduled.clear(),this.v.currentTime=Math.max(0,e)}scheduleClicks(e){if(!(this.opt.click||this.opt.count)||!this.playing()||!l.ctx)return;const t=this.barStart(-1),i=Math.ceil((e-t)/this.beat-1e-6),r=Math.floor((e+.15*this.rate-t)/this.beat);for(let s=Math.max(0,i);s<=r;s++){if(this.scheduled.has(s))continue;this.scheduled.add(s);const o=t+s*this.beat;if(o>=this.end())continue;const n=this.opt.click,a=l.now+Math.max(0,o-e)/this.rate,x=s%4===0;this.opt.count&&this.voice&&["spiel"].includes(this.stateAt(o+.001).ph)&&w(this.voice[(s%4+4)%4],a),n&&(l.drum("cowbell",a,l.out,x?.85:.6),setTimeout(()=>this.shadowRoot.querySelector(".click")?.ping(),Math.max(0,(a-l.now)*1e3)))}}frame(){let e=this.v.currentTime;this.opt.loop&&this.playing()&&e>=this.end()&&(this.seek(this.barStart(-1)),e=this.v.currentTime);const t=this.stateAt(e+R*this.rate),i=this.playing(),r=this.r;this.scheduleClicks(e);const s=t.ph==="ein"||t.ph==="spiel",o=t.ph==="spiel"?t.k%2:0;if(this.el.mark.hidden=this.el.tag.hidden=!s||!this.opt.eye,this.el.ball.hidden=t.ph!=="spiel"||!this.opt.eye,s){const[a,x]=o?r.takt2:r.takt1;Object.assign(this.el.mark.style,{left:h(a),width:h(x-a)});const d=Math.floor(t.beat),p=t.beat-d,g=r.schlaege[o],m=d<3?g[d+1]:t.ph==="spiel"?r.schlaege[(o+1)%2][0]:r.schlaege[0][0],f=g[d]+(m-g[d])*(p<.5?2*p*p:1-(-2*p+2)**2/2),[u,k]=r.ball,v=u-(u-k)*Math.sin(Math.PI*p);Object.assign(this.el.ball.style,{left:h(f),top:c(v)})}const n={vor:i?"Gleich geht’s los":"Bereit",ein:`Einzählen ${Math.floor(t.beat??0)+1}`,spiel:`Du spielst Takt ${o+1}`,ende:"Geschafft!"}[t.ph];this.el.pill.textContent!==n&&(this.el.pill.textContent=n),this.el.pill.classList.toggle("du",t.ph==="spiel"),this.el.big.hidden=i,this.el.go.textContent=i?"■ Stop":"▶ Play",this.el.go.classList.toggle("on",i),this.el.tl.querySelectorAll("[data-k]").forEach(a=>a.classList.toggle("now",s&&+a.dataset.k===t.k)),this.raf=requestAnimationFrame(()=>this.frame())}}customElements.get("ping-pong-rudiments")||customElements.define("ping-pong-rudiments",PingPongRudiments);
