@@ -1,0 +1,25 @@
+/* Schriften liegen bei der App (von Google Fonts, freie Lizenzen: OFL, Permanent Marker Apache 2.0). Der Browser holt jede erst, wenn sie gebraucht wird */
+@font-face {
+  font-family: 'Fredoka';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('schriften/fredoka.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Caveat';
+  font-weight: 600 700;
+  font-display: swap;
+  src: url('schriften/caveat.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Gochi Hand';
+  font-weight: 400;
+  font-display: swap;
+  src: url('schriften/gochi-hand.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Permanent Marker';
+  font-weight: 400;
+  font-display: swap;
+  src: url('schriften/permanent-marker.woff2') format('woff2');
+}

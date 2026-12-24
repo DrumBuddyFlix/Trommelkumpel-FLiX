@@ -36,14 +36,10 @@ function stand() {
   $('popup').hidden = o !== 'tafel';
   $('modul').hidden = o !== 'modul';
 }
-/** Schriften und Stile der Übungen erst holen, wenn die erste Übung aufgeht */
+/** Stile der Übungen erst holen, wenn die erste Übung aufgeht */
 function stile() {
   return (bereit ??= Promise.all(
-    [
-      'css/uebungen.css',
-      'css/spiele.css',
-      'https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Gochi+Hand&family=Permanent+Marker&display=swap',
-    ].map(
+    ['css/uebungen.css', 'css/spiele.css'].map(
       (h) =>
         new Promise((ok) => {
           const l = document.createElement('link');

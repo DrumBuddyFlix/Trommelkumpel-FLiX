@@ -3,13 +3,15 @@ const fs = require('fs');
 const http = require('http');
 const path = require('path');
 
-const WURZEL = path.join(__dirname, '../..');
+/** APP=<Ordner> prüft die fertige Webseite statt der Quelldateien */
+const WURZEL = process.env.APP ?? path.join(__dirname, '../..');
 const ARTEN = {
   html: 'text/html',
   js: 'text/javascript',
   css: 'text/css',
   svg: 'image/svg+xml',
   webp: 'image/webp',
+  woff2: 'font/woff2',
 };
 const ARGUMENTE = [
   '--use-gl=angle',

@@ -43,6 +43,10 @@ Alle übrigen Dateien in `js/`, alles in `modules/` und die Stile in `css/uebung
 
 Ein neuer Raum braucht: Blender-Datei, Eintrag in `orte`, Tür in einem Nachbarraum (`geh`), Vorladen in `raeume` (`NACHBARN`), Startplatz in `werkzeug/wege.mjs`, Namen in `blender/packen.py`, Rundgang im Test.
 
+## Webseite
+
+`npm run webseite -- <Ordner>` schreibt die App ohne Kommentare, Werkzeuge und Baupläne in einen Ordner; der kommt in das öffentliche Projekt für den Link zum Verschicken. Dieses Projekt hier bleibt privat. Die vier Dateien in `videos/` liegen nicht hier und bleiben im Zielordner stehen.
+
 ## Räume bauen
 
 `blender/<raum>.py` baut und beleuchtet den Raum (Blender-Python `bpy`). Gemeinsames liegt in `lib` (Formen, Oberflächen, Backen), `moebel`, `pflanzen` und `raum` (Wände, Aussicht, Instrumente, fertiger Ablauf; Vorlage für neue Räume: `noten.py`). `python <raum>.py probe` macht Kontrollbilder, `backen` alles fürs Web, `blender/packen.py` macht daraus die Dateien in `welt/`, danach `npm run wege`. Boden, Wände, Möbel und Raumdatei immer im selben Lauf erzeugen, sonst passt das Licht nicht zu den Möbeln. Die Schrift (Fredoka) kommt über die Umgebungsvariable `FONT`.
