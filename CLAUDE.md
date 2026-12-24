@@ -45,7 +45,7 @@ Ein neuer Raum braucht: Blender-Datei, Eintrag in `orte`, Tür in einem Nachbarr
 
 ## Webseite
 
-`npm run webseite -- <Ordner>` schreibt die App ohne Kommentare, Werkzeuge und Baupläne in einen Ordner; der kommt in das öffentliche Projekt für den Link zum Verschicken. Dieses Projekt hier bleibt privat. Die vier Dateien in `videos/` liegen nicht hier und bleiben im Zielordner stehen.
+`npm run webseite -- <Ordner>` schreibt die App ohne Kommentare, Werkzeuge und Baupläne in einen Ordner; der kommt in den Zweig `gh-pages`. Von dort spielt GitHub die App aus: https://drumbuddyflix.github.io/Trommelkumpel-FLiX/ (nach dem Hochladen etwa eine Minute warten). Die vier Dateien in `videos/` liegen nicht hier und bleiben im Zielordner stehen.
 
 ## Räume bauen
 
