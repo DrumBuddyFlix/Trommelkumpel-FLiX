@@ -1,13 +1,24 @@
 /** laufen.js – sich im Raum bewegen: zu einem Punkt, zu einem Ding, zurück zur Mitte oder mit den Tasten */
 import { zeit } from './welt.js';
 import { klemm, misch, sanft, wickel } from './hilfen.js';
-import { ausblick, frei, linie, weg } from './gehen.js';
+import { ankunft, ausblick, frei, linie, weg } from './gehen.js';
 import { ORTE } from './orte.js';
-import { auge, grund, loesen, schau, sicht, stand, stelleStandpunkt, zoomZurueck } from './blickfeld.js';
+import {
+  auge,
+  grund,
+  loesen,
+  schwenke,
+  sicht,
+  sitzplatz,
+  stand,
+  stelleStandpunkt,
+  zoomZurueck,
+} from './blickfeld.js';
 import { brichAb, hinweis, lauf, sage, schweig } from './ablauf.js';
+import { vermesseWennNoetig } from './buehne.js';
 import { popOffen } from './popup.js';
 import { flixPlatz, schickeFlix } from './figuren.js';
-import { sprich } from './klang.js';
+import { sprich, still } from './klang.js';
 import { spiel } from './spiel.js';
 
 const AUGENHOEHE = 1.45;
@@ -30,6 +41,7 @@ export function laufe(
   { y = AUGENHOEHE, ziel = null, max = 4.6, genau = false, jeSchritt, merke } = {},
 ) {
   loesen();
+  zoomZurueck();
   const start = stand.clone();
   const blick = grund.clone().sub(stand);
   const punkte = weg(spiel.ort, [start.x, start.z], nach, sperren()) ?? [[start.x, start.z], nach];
@@ -82,29 +94,54 @@ export function laufe(
   );
 }
 
+/** Zum Platz vor dem Ding laufen; an einem Übungsplatz so weit weg, dass alles zum Draufhauen im Bild ist */
+function laufeVor(d) {
+  const [x, y, z] = d.schlag ? sitzplatz(d) : d.blick;
+  return laufe([x, z], { y, ziel: d.ziel, genau: d.genau });
+}
 /** Vor ein Ding treten und es anschauen */
 export async function geheVor(d) {
   spiel.beschaeftigt = true;
   hinweis();
-  zoomZurueck();
   spiel.nah = d;
-  await laufe([d.blick[0], d.blick[2]], { y: d.blick[1], ziel: d.ziel, genau: d.genau });
+  await laufeVor(d);
   spiel.beschaeftigt = false;
   if (d.satz) sage(d.satz, 4, !!d.stimme);
   if (d.stimme) sprich(d.stimme);
   if (d.flix) schickeFlix(d.flix); // erst wenn man sitzt, sonst läuft er einem vor die Füße
 }
+/** Gerät gedreht: am Übungsplatz neu zurechtrücken */
+addEventListener('resize', async () => {
+  if (!spiel.nah?.schlag || spiel.beschaeftigt) return;
+  vermesseWennNoetig();
+  spiel.beschaeftigt = true;
+  await laufeVor(spiel.nah);
+  spiel.beschaeftigt = false;
+});
 
+const AUF_DER_STELLE = 0.3; // Meter
+const KURZER_SCHRITT = 0.9;
+const NAH_DRAN = 0.9;
+/**
+ * Wohin man bei der Ankunft schaut. Nie aus nächster Nähe auf eine Wand; wer in einer Ecke steckt
+ * und nicht weiterkommt, dreht sich zum Raum um. Bei einem kurzen Schritt bleibt der Blick, wie er ist (null).
+ */
+function blickziel([x, z], ziel) {
+  if (ziel && Math.hypot(ziel[0] - x, ziel[2] - z) > NAH_DRAN) return ziel;
+  let dx = x - auge.x;
+  let dz = z - auge.z;
+  const strecke = Math.hypot(dx, dz);
+  if (!ziel && strecke > AUF_DER_STELLE && strecke < KURZER_SCHRITT) return null;
+  if (strecke < AUF_DER_STELLE) {
+    dx = sicht.x - auge.x;
+    dz = sicht.z - auge.z;
+  }
+  const [vx, vz] = ausblick(spiel.ort, x, z, Math.atan2(dx, -dz));
+  return [x + vx * 3, 1, z + vz * 3];
+}
 /** Irgendwohin auf dem Boden */
 export async function geheZu(x, z, ziel) {
-  if (!ziel) {
-    const dx = x - auge.x;
-    const dz = z - auge.z;
-    if (Math.hypot(dx, dz) > 0.9) {
-      const [vx, vz] = ausblick(spiel.ort, x, z, Math.atan2(dx, -dz));
-      ziel = [x + vx * 3, 1, z + vz * 3];
-    }
-  }
+  ziel = blickziel(ankunft(spiel.ort, [x, z], sperren()), ziel);
   spiel.beschaeftigt = true;
   hinweis();
   schweig();
@@ -129,6 +166,7 @@ export async function zurMitte() {
   spiel.beschaeftigt = true;
   spiel.platz = null;
   hinweis();
+  still();
   schweig();
   await laufe([o.steh[0], o.steh[2]], { y: o.steh[1], ziel: o.grund, max: 3 });
   stelleStandpunkt(o);
@@ -141,15 +179,22 @@ export async function zurMitte() {
 /** Gedrückte Richtungen: vor, zurueck, links, rechts */
 export const tasten = new Set();
 const richtung = (plus, minus) => (tasten.has(plus) ? 1 : 0) - (tasten.has(minus) ? 1 : 0);
+/** Vom Hocker zum nächsten freien Fleck, statt durch das Schlagzeug */
+function stehAuf() {
+  still();
+  geheZu(...ankunft(spiel.ort, [stand.x, stand.z], sperren()));
+}
 export function tastenLauf(dt) {
   if (!tasten.size || spiel.beschaeftigt || popOffen() || !ORTE[spiel.ort]?.steh) return;
   const vor = richtung('vor', 'zurueck');
   const drehen = richtung('rechts', 'links');
-  if (drehen) schau.gierZiel -= drehen * dt * 1.7;
+  if (drehen) schwenke(-drehen * dt * 1.7, 0);
   if (!vor) return;
+  if (!frei(spiel.ort, stand.x, stand.z)) return stehAuf();
   if (!spiel.nah?.frei) {
     loesen();
     spiel.nah = { frei: 1 };
+    still();
     schweig();
   }
   const g = Math.atan2(sicht.x - auge.x, -(sicht.z - auge.z));
@@ -157,8 +202,7 @@ export function tastenLauf(dt) {
   const dx = Math.sin(g) * strecke;
   const dz = -Math.cos(g) * strecke;
   const S = sperren();
-  const steckt = !frei(spiel.ort, stand.x, stand.z); // z. B. vom Hocker aufstehen
-  const geht = (a, b) => steckt || frei(spiel.ort, stand.x + a, stand.z + b, S);
+  const geht = (a, b) => frei(spiel.ort, stand.x + a, stand.z + b, S);
   const moeglich = [
     [dx, dz],
     [dx, 0],

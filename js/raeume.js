@@ -5,6 +5,7 @@ import { ferne, ladeOrt, ortsDateien } from './laden.js';
 import { feuer, schein, staub } from './lebendig.js';
 import { gras } from './gras.js';
 import { v3 } from './hilfen.js';
+import { baueSchild } from './schild.js';
 import { baueSpiegel } from './spiegel.js';
 import { baueMarken } from './gehen.js';
 import { ORTE, wegX } from './orte.js';
@@ -28,6 +29,15 @@ function anDrehpunkt(w, teil, [x, y, z]) {
   return g;
 }
 
+/** Vor dem Freigeben des Raums noch etwas erledigen */
+function beimWegraeumen(w, tu) {
+  const raumWeg = w.weg;
+  w.weg = () => {
+    tu();
+    raumWeg();
+  };
+}
+
 /** Was nur ein bestimmter Ort hat */
 const AUSSTATTUNG = {
   async aussen(w) {
@@ -42,6 +52,9 @@ const AUSSTATTUNG = {
       schein([w.kopf.feuer], 3.2, [1, 0.42, 0.12], 0.3),
       staub([-3, 0.3, 1], [2, 2.6, 5], 80),
     );
+    const schild = baueSchild([-3.14, 0.82, -0.85], Math.PI / 2);
+    w.obj.add(schild.obj);
+    beimWegraeumen(w, schild.weg);
   },
   studio(w) {
     w.obj.add(staub([-2.4, 0.4, -1.8], [2.4, 2.4, 2.6], 80, [1, 0.85, 0.65]));
@@ -56,11 +69,7 @@ function statteAus(w, name) {
   if (spiegel) {
     w.spiegel = baueSpiegel(spiegel);
     w.obj.add(w.spiegel.obj);
-    const raumWeg = w.weg;
-    w.weg = () => {
-      w.spiegel.weg();
-      raumWeg();
-    };
+    beimWegraeumen(w, () => w.spiegel.weg());
   }
   w.spulen = spulen?.map(([x, y, z, ...achse], i) => ({
     gruppe: anDrehpunkt(w, w.teil['spule' + (i + 1)], [x, y, z]),

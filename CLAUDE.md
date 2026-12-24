@@ -30,6 +30,7 @@ Begehbare Lern-App fürs Schlagzeug, läuft ohne Bauschritt direkt im Browser (t
 | `buehne`, `blickfeld`                  | Zeichnen und Bildschärfe; Kamera                                          |
 | `figuren`, `flach`                     | Umschalten und Aufstellen; 2D-Figuren                                     |
 | `flix`, `wirbelfigur`, `figur`, `flug` | 3D-Flix; 3D-Wirbel; gemeinsamer Bau der Figuren; wie Wirbel fliegt        |
+| `schild`                               | das Schild unter Rudi mit dem Rudiment der Woche                          |
 | `kiefer`                               | wie sich Flix’ Mund schließt                                              |
 | `ablauf`, `spiel`, `hilfen`            | Zeitabläufe und Sprechblase; gemeinsamer Zustand; Rechenhelfer            |
 | `popup`                                | Holztafel und Übungsfenster                                               |

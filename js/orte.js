@@ -102,11 +102,11 @@ export const ORTE = {
         satz: 'Schön warm hier! Der Ofen bollert.',
       },
       rudi: {
-        m: [-3.0, 1.62, -0.85],
-        h: [0.42, 0.85, 0.72],
+        m: [-3.0, 1.35, -0.85],
+        h: [0.42, 1.12, 0.72],
         blick: [-1.3, 1.6, -0.7],
-        ziel: [-3, 1.65, -0.85],
-        satz: 'Das ist Rudi. Der hört gern zu.',
+        ziel: [-3, 1.3, -0.85],
+        satz: 'Das ist Rudi. Er präsentiert das Rudiment der Woche!',
       },
       noten: {
         m: [-3.3, 1.08, -4.2],

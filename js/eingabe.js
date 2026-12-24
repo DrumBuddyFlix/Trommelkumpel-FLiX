@@ -6,7 +6,7 @@ import { baueTipp } from './gehen.js';
 import { oeffneKleines, oeffneMetronom, oeffneModul, oeffneUebungen, popOffen, schliesse } from './popup.js';
 import { ORTE } from './orte.js';
 import { kamera } from './buehne.js';
-import { schau } from './blickfeld.js';
+import { schau, schwenke } from './blickfeld.js';
 import { hinweis, schweig } from './ablauf.js';
 import { andereFiguren } from './figuren.js';
 import { gangBeenden, geheVor, geheZu, tasten } from './laufen.js';
@@ -130,6 +130,7 @@ function getippt(x, y) {
   if (platz) return benutze(platz.ding);
   const ding = getroffenesDing(p, weite);
   if (ding) return benutze(ding);
+  if (spiel.nah?.schlag) return; // knapp neben die Trommel getippt: sitzen bleiben
   if (boden) {
     tippRing.bei(p.x, p.z);
     geheZu(p.x, p.z);
@@ -171,13 +172,9 @@ function fingerAbstand() {
   const [a, b] = [...finger.values()];
   return Math.hypot(a[0] - b[0], a[1] - b[1]);
 }
-/** Wie weit man sich drehen darf: vor einem Ding nur ein Stück, im Raum ganz herum */
-function drehGrenze() {
-  if (spiel.ort === 'aussen') return 0.5;
-  return spiel.nah && !spiel.nah.frei && !spiel.nah.genau ? 1.1 : 99;
-}
 bild.addEventListener('pointerdown', (e) => {
   if (trommleMit(e.clientX, e.clientY)) return; // dieser Finger dreht und zoomt nicht
+  if (e.isPrimary) finger.clear(); // ein verlorener Finger (Anruf, Wischgeste vom Rand) würde sonst ewig zoomen
   bild.setPointerCapture(e.pointerId);
   finger.set(e.pointerId, [e.clientX, e.clientY]);
   if (finger.size === 1) gezogen = 0;
@@ -201,9 +198,7 @@ bild.addEventListener('pointermove', (e) => {
   if (finger.size === 2) return zoomeAuf(zoomBasis / fingerAbstand());
   if (spiel.beschaeftigt || spiel.ort === 'start') return;
   const k = ((kamera.fov * Math.PI) / 180 / innerHeight) * 1.5;
-  const g = drehGrenze();
-  schau.gierZiel = klemm(schau.gierZiel + dx * k, -g, g);
-  schau.neigungZiel = klemm(schau.neigungZiel + dy * k, -0.6, 0.55);
+  schwenke(dx * k, dy * k);
 });
 function fingerHoch(e) {
   if (e.type === 'pointerup' && spiel.ort !== 'start') wecke(); // nach einem Anruf erlaubt iOS den Ton erst beim Loslassen

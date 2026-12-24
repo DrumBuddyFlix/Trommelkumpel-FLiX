@@ -37,6 +37,13 @@ function naechster(k, x, z, ok) {
   }
   return best;
 }
+/** Wo man ankommt, wenn man dorthin will: dort selbst oder am nächsten freien Fleck */
+export function ankunft(ort, nach, sperren = []) {
+  const k = karte(ort);
+  if (!k || frei(ort, ...nach, sperren)) return nach;
+  const i = naechster(k, ...nach, (x, z) => frei(ort, x, z, sperren));
+  return i < 0 ? nach : mitte(k, i);
+}
 /** Weg als Punktliste [[x, z], …]; endet am nächsten freien Fleck, wenn das Ziel zugestellt ist */
 export function weg(ort, von, nach, sperren = []) {
   const k = karte(ort);
