@@ -267,12 +267,12 @@ def backe(L, name, px, spp, rand=6, typ='COMBINED'):
             for q in t.nodes: q.select = q == x
     s = bpy.context.scene; s.cycles.samples = spp; b = s.render.bake; b.use_pass_direct = b.use_pass_indirect = True; b.use_pass_glossy = False; b.use_pass_diffuse = True; b.use_pass_emit = True; b.use_pass_transmission = False; b.margin = rand
     auswahl(L); t = time.time(); bpy.ops.object.bake(type=typ, use_clear=True, margin=rand); log('gebacken', name, px, spp, f'{time.time()-t:.0f}s')
-    a = np.empty(px*px*4, 'f'); im.pixels.foreach_get(a); return a.reshape(px, px, 4)[::-1, :, :3].copy()
+    a = np.empty(px*px*4, 'f'); im.pixels.foreach_get(a); bpy.data.images.remove(im); return a.reshape(px, px, 4)[::-1, :, :3].copy()
 def entrausche(a):
     try:
         import oidn; d = oidn.NewDevice(); oidn.CommitDevice(d); f = oidn.NewFilter(d, 'RT'); a = np.ascontiguousarray(a, 'f'); r = np.zeros_like(a)
         oidn.SetSharedFilterImage(f, 'color', a, oidn.FORMAT_FLOAT3, a.shape[1], a.shape[0]); oidn.SetSharedFilterImage(f, 'output', r, oidn.FORMAT_FLOAT3, a.shape[1], a.shape[0]); oidn.SetFilter1b(f, 'hdr', True) if hasattr(oidn, 'SetFilter1b') else None
-        oidn.CommitFilter(f); oidn.ExecuteFilter(f); return r
+        oidn.CommitFilter(f); oidn.ExecuteFilter(f); oidn.ReleaseFilter(f); oidn.ReleaseDevice(d); return r   # ohne Freigabe laeuft der Speicher voll
     except Exception as e: log('kein Entrauschen:', e); return a
 REICH = 6.0     # hellster speicherbarer Wert
 def speicher(a, name, q=82, px=None):
