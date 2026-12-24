@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="170 -18 470 502" role="img">
+<title>Trommelkumpel Flix</title>
+<desc>Comicfigur nach Entwurf V3: großer Kopf, Dutt, Vollbart, türkiser Hoodie, Drumsticks. Wechselt zwischen Winken, Peace-Zeichen, Tanz, Nasebohren und Fußarbeit.</desc>
+<style>
+  .bob { animation: bob 3.4s ease-in-out infinite; }
+  .eyes { transform-box: fill-box; transform-origin: center; animation: blink 5.3s infinite; }
+  .armR { transform-origin: 400px 312px; }
+  .armL { transform-origin: 285px 322px; }
+  .legL { transform-origin: 318px 396px; } .legR { transform-origin: 362px 396px; }
+  .dance { transform-origin: 340px 462px; }
+  .armPeace { transform-origin: 400px 312px; opacity: 0; }
+  .armNose { opacity: 0; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  @keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+
+  .armR { opacity: 0; } .armPeace { opacity: 1; animation: peace 1s ease-in-out infinite; }
+  @keyframes peace { 0%, 100% { transform: rotate(5deg); } 50% { transform: rotate(-5deg); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<ellipse cx="340" cy="468" rx="100" ry="9" fill="#000" opacity="0.12"/>
+<g class="bob">
+<g class="dance">
+<!-- Beine: weite Hose, weiße Sneakers (einzeln beweglich) -->
+<g class="legL">
+<path d="M296,392 L338,392 L340,444 Q318,450 292,444 Z" fill="#2a2d35"/>
+<path d="M302,398 L310,398 L308,438 L300,438 Z" fill="#454a55"/>
+  <path d="M290,446 C290,438 318,436 330,440 C342,444 346,452 344,458 L290,458 Z" fill="#f8f9fa" stroke="#adb5bd" stroke-width="2"/>
+  <rect x="288" y="455" width="58" height="7" rx="3.5" fill="#dee2e6"/>
+  <path d="M302,446 L320,446" stroke="#2bb3a3" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g class="legR">
+<path d="M342,392 L384,392 L388,444 Q362,450 340,444 Z" fill="#2a2d35"/>
+<path d="M348,398 L356,398 L355,438 L347,438 Z" fill="#454a55"/>
+  <path d="M390,446 C390,438 362,436 350,440 C338,444 334,452 336,458 L390,458 Z" fill="#f8f9fa" stroke="#adb5bd" stroke-width="2"/>
+  <rect x="334" y="455" width="58" height="7" rx="3.5" fill="#dee2e6"/>
+  <path d="M378,446 L360,446" stroke="#2bb3a3" stroke-width="3" stroke-linecap="round"/>
+</g>
+<line x1="339" y1="396" x2="339" y2="420" stroke="#1d1f25" stroke-width="2"/>
+
+<path d="M288,302 C298,276 382,276 392,302 Z" fill="#ff8a3d"/>
+<rect x="324" y="266" width="32" height="40" fill="#e3a580"/>
+
+<g class="armL">
+<line x1="236" y1="432" x2="298" y2="366" stroke="#d9b47c" stroke-width="8" stroke-linecap="round"/>
+<line x1="240" y1="426" x2="294" y2="368" stroke="#f0d6a6" stroke-width="2" stroke-linecap="round"/>
+<path d="M272,318 C252,340 246,370 252,392 L276,392 C274,370 280,345 292,330 Z" fill="#2bb3a3"/>
+</g>
+<path d="M262,410 C258,360 270,318 300,300 L380,300 C410,318 422,360 418,410 Z" fill="#2bb3a3"/>
+<path d="M380,300 C410,318 422,360 418,410 L396,410 C400,362 392,326 370,304 Z" fill="#1f9283"/>
+<ellipse cx="285" cy="352" rx="7" ry="30" fill="#7fdcd0" opacity="0.7"/>
+<path d="M330,300 L350,300 L347,398 L333,398 Z" fill="#6b7075"/>
+<line x1="330" y1="300" x2="333" y2="398" stroke="#1f9283" stroke-width="2"/>
+<line x1="350" y1="300" x2="347" y2="398" stroke="#1f9283" stroke-width="2"/>
+<path d="M298,364 Q340,354 382,364 L376,392 L304,392 Z" fill="#24a596" stroke="#1f9283" stroke-width="2"/>
+<path d="M262,398 L418,398 L418,412 Q340,422 262,412 Z" fill="#ff8a3d"/>
+<line x1="322" y1="316" x2="318" y2="352" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+<line x1="358" y1="316" x2="362" y2="352" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+<rect x="314" y="350" width="7" height="9" rx="2" fill="#ffcf3d"/>
+<rect x="359" y="350" width="7" height="9" rx="2" fill="#ffcf3d"/>
+<g class="armL">
+<ellipse cx="264" cy="392" rx="13" ry="6" fill="#ff8a3d"/>
+<circle cx="264" cy="403" r="14" fill="#f6c6a2"/>
+<circle cx="259" cy="398" r="4" fill="#ffe0c8"/>
+</g>
+
+<defs><clipPath id="haarform"><path d="M250,188 C236,48 444,48 430,188 C426,152 404,134 376,130 Q340,140 304,130 C276,134 254,152 250,188 Z"/></clipPath></defs>
+<g transform="translate(340,196) scale(1.14) translate(-340,-190)">
+  <circle cx="340" cy="66" r="30" fill="#b5612c"/>
+  <path d="M370,66 A30,30 0 0 1 340,96 C356,88 366,78 370,66 Z" fill="#8a4520"/>
+  <circle cx="330" cy="56" r="9" fill="#d98447" opacity="0.85"/>
+  <path d="M322,52 Q332,44 346,48 M326,70 Q340,62 356,68" fill="none" stroke="#8a4520" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="248" cy="196" rx="14" ry="19" fill="#efb892"/>
+  <ellipse cx="432" cy="196" rx="14" ry="19" fill="#e3a580"/>
+  <ellipse cx="249" cy="197" rx="6" ry="10" fill="#e09b77"/>
+  <ellipse cx="431" cy="197" rx="6" ry="10" fill="#d48d6a"/>
+  <ellipse cx="340" cy="190" rx="92" ry="96" fill="#e9ad86"/>
+  <ellipse cx="333" cy="183" rx="86" ry="89" fill="#f6c6a2"/>
+  <ellipse cx="320" cy="150" rx="30" ry="10" fill="#ffdcc2" opacity="0.7"/>
+  <path d="M250,188 C236,48 444,48 430,188 C426,152 404,134 376,130 Q340,140 304,130 C276,134 254,152 250,188 Z" fill="#b5612c"/>
+  <g clip-path="url(#haarform)">
+  <path d="M440,200 C440,100 400,60 352,58 C396,84 414,124 412,200 Z" fill="#8a4520"/>
+  <path d="M266,164 Q284,110 330,90 M290,138 Q308,104 334,90 M318,132 Q326,104 338,90 M362,132 Q354,104 342,90 M390,138 Q372,104 346,90 M414,164 Q396,110 350,90" fill="none" stroke="#8a4520" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M278,150 Q294,112 326,96 M304,134 Q316,108 334,96" fill="none" stroke="#e0925a" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+  <rect x="324" y="84" width="32" height="10" rx="5" fill="#ff8a3d"/>
+  <rect x="330" y="86" width="10" height="3" rx="1.5" fill="#ffb27a"/>
+  <path d="M290,168 Q308,154 326,163" fill="none" stroke="#8a4520" stroke-width="7" stroke-linecap="round"/>
+  <path d="M354,163 Q372,154 390,168" fill="none" stroke="#8a4520" stroke-width="7" stroke-linecap="round"/>
+  <g class="eyes">
+    <ellipse cx="308" cy="195" rx="18" ry="20" fill="#ffffff"/>
+    <ellipse cx="372" cy="195" rx="18" ry="20" fill="#ffffff"/>
+    <circle cx="310" cy="198" r="12" fill="#4f86b8" stroke="#2f5d86" stroke-width="2"/>
+    <circle cx="370" cy="198" r="12" fill="#4f86b8" stroke="#2f5d86" stroke-width="2"/>
+    <circle cx="310" cy="198" r="5.5" fill="#151515"/>
+    <circle cx="370" cy="198" r="5.5" fill="#151515"/>
+    <circle cx="306" cy="193" r="3.5" fill="#ffffff"/>
+    <circle cx="366" cy="193" r="3.5" fill="#ffffff"/>
+    <circle cx="314" cy="202" r="1.6" fill="#ffffff"/>
+    <circle cx="374" cy="202" r="1.6" fill="#ffffff"/>
+  </g>
+  <ellipse cx="282" cy="224" rx="13" ry="7" fill="#f39a7d" opacity="0.55"/>
+  <ellipse cx="398" cy="224" rx="13" ry="7" fill="#f39a7d" opacity="0.55"/>
+  <ellipse cx="340" cy="215" rx="13" ry="11" fill="#eeb08b"/>
+  <ellipse cx="336" cy="210" rx="4.5" ry="3.5" fill="#ffe0c8"/>
+  <path d="M252,205 C256,270 300,292 340,292 C380,292 424,270 428,205 C420,235 405,245 390,246 C375,232 305,232 290,246 C275,245 260,235 252,205 Z" fill="#b5612c"/>
+  <path d="M428,205 C424,270 380,292 340,292 C372,282 404,258 418,222 Z" fill="#8a4520"/>
+  <path d="M266,232 Q274,252 286,262 M300,268 L304,279 M318,276 L320,286" fill="none" stroke="#d98447" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M308,240 Q340,224 372,240 Q356,250 340,243 Q324,250 308,240 Z" fill="#9c5225"/>
+  <path d="M318,251 Q340,278 362,251 Q340,259 318,251 Z" fill="#7a2e22"/>
+  <path d="M322,252 Q340,258 358,252 L355,257 Q340,262 325,257 Z" fill="#ffffff"/>
+  <ellipse cx="340" cy="267" rx="8" ry="4" fill="#e0675a"/>
+</g>
+
+
+<g class="armR">
+<g class="wave">
+  <circle cx="398" cy="313" r="15" fill="#1f9283"/>
+  <path d="M408,318 C438,306 462,282 472,254 L450,246 C444,272 422,294 396,306 Z" fill="#1f9283"/>
+  <ellipse cx="462" cy="251" rx="13" ry="6" fill="#ff8a3d"/>
+  <line x1="478" y1="236" x2="526" y2="154" stroke="#d9b47c" stroke-width="8" stroke-linecap="round"/>
+  <line x1="482" y1="226" x2="522" y2="158" stroke="#f0d6a6" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="474" cy="236" r="16" fill="#f6c6a2"/>
+  <ellipse cx="459" cy="232" rx="6" ry="9" fill="#efb892"/>
+  <circle cx="469" cy="230" r="4.5" fill="#ffe0c8"/>
+</g>
+<g class="swish">
+  <path d="M548,200 Q562,220 550,240" fill="none" stroke="#c98a4b" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M564,190 Q582,220 566,250" fill="none" stroke="#c98a4b" stroke-width="3.5" stroke-linecap="round"/>
+</g>
+</g>
+<!-- Peace-Zeichen (rechter Arm erhoben, der Stick bleibt in der Faust) -->
+<g class="armPeace">
+  <circle cx="398" cy="313" r="15" fill="#1f9283"/>
+  <path d="M408,318 C438,306 462,282 472,254 L450,246 C444,272 422,294 396,306 Z" fill="#1f9283"/>
+  <line x1="451" y1="247" x2="471" y2="254" stroke="#ff8a3d" stroke-width="7" stroke-linecap="round"/>
+  <line x1="470" y1="244" x2="528" y2="300" stroke="#d9b47c" stroke-width="8" stroke-linecap="round"/>
+  <line x1="476" y1="246" x2="522" y2="290" stroke="#f0d6a6" stroke-width="2" stroke-linecap="round"/>
+  <line x1="468" y1="230" x2="454" y2="186" stroke="#f6c6a2" stroke-width="11" stroke-linecap="round"/>
+  <line x1="480" y1="230" x2="500" y2="188" stroke="#f6c6a2" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="474" cy="236" r="16" fill="#f6c6a2"/>
+  <ellipse cx="462" cy="240" rx="6" ry="8" fill="#efb892"/>
+  <circle cx="469" cy="230" r="4.5" fill="#ffe0c8"/>
+</g>
+<!-- Nasebohren (linker Arm angewinkelt zur Nase) -->
+<g class="armNose">
+  <path d="M286,332 L266,288 L316,246" fill="none" stroke="#2bb3a3" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="314" cy="248" rx="10" ry="13" fill="#ff8a3d" transform="rotate(-50 314 248)"/>
+  <g class="pick">
+    <line x1="322" y1="246" x2="346" y2="330" stroke="#d9b47c" stroke-width="8" stroke-linecap="round"/>
+    <line x1="326" y1="254" x2="344" y2="320" stroke="#f0d6a6" stroke-width="2" stroke-linecap="round"/>
+    <line x1="330" y1="236" x2="337" y2="222" stroke="#f6c6a2" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="326" cy="240" r="13" fill="#f6c6a2"/>
+    <circle cx="322" cy="236" r="4" fill="#ffe0c8"/>
+  </g>
+</g>
+</g>
+</g>
+</svg>

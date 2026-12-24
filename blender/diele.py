@@ -141,7 +141,7 @@ kiste(1.5, .24, .045, holz('#8f5a30', '#4b2a14', .45), (2.38, H_-.22, 2.42), gr=
 rg = 2.32; kiste(1.3, .24, .045, holz('#8f5a30', '#4b2a14', .45), (-.62, H_-.24, 1.72), gr='moeb'); [kiste(.04, .2, .16, holz('#8f5a30', '#4b2a14', .45), (q, H_-.2, 1.62), gr='moeb') for q in (-1.1, -.14)]
 for q, s_ in ((-1.0, 1), (-.62, 1.25), (-.25, .9)): dreh([(0, 0), (.05*s_, 0), (.05*s_, .03*s_), (.014*s_, .05*s_), (.012*s_, .11*s_), (.05*s_, .15*s_), (.066*s_, .24*s_), (.06*s_, .24*s_), (.044*s_, .155*s_), (0, .14*s_)], GOLD(), (q, H_-.24, 1.745), seg=28, gr='moeb')
 schildchen('Home Sweet Groove', -.62, H_-.13, 2.38, 1.25, .34, holz('#ead9b8', '#c8ae82', .7, .1), lack('#8f3516', .6), s=.36)
-schildchen('NOTENWERKSTATT', -X+.13, 4.2, 2.45, 1.05, .2, holz('#ead9b8', '#c8ae82', .7, .1), lack('#1c6b5c', .6), L_, s=.48); schildchen('PLATTENLADEN', 1.05, H_-.13, 2.42, 1.0, .2, lack('#23713a', .5), lack('#f3e6c8', .6), 0, s=.5)
+schildchen('NOTENWERKSTATT', -X+.13, 4.2, 2.45, 1.05, .2, holz('#ead9b8', '#c8ae82', .7, .1), lack('#1c6b5c', .6), L_, s=.48); schildchen('PAUSENHOF', 1.05, H_-.13, 2.42, 1.0, .2, lack('#23713a', .5), lack('#f3e6c8', .6), 0, s=.5)
 schildchen('STUDIO', X-.13, 4.5, 2.45, .8, .24, lack('#2a123a', .3), gluehen('#ff5fb8', 5), R_, s=.62); lampe('POINT', (X-.4, 4.5, 2.35), '#ff5fb8', 5, .1)
 # Garderobe
 kiste(.9, .05, .12, holz('#8f5a30', '#4b2a14', .5), (X-.14, 2.75, 1.75), (0, 0, PI/2), gr='moeb'); [stab((X-.16, 2.75+q, 1.75), (X-.27, 2.75+q, 1.79), .012, MESSING(), 8, gr='moeb') for q in (-.32, 0, .32)]
@@ -164,9 +164,10 @@ for q in (-1, 1): kiste(.09, .06, 1.50, lack('#1f6b4a', .4), (q*.62, -.01, 0), *
 rudi(-X+.17, .85, 1.74, L_); schildchen('RUDI', -X+.17, .85, 1.10, .46, .17, lack('#e8a33a', .4), lack('#4a2410', .6), L_, tief=.02, s=.58)
 # Bilder / Plakate
 for x, y, rot, c, t in ((X-.13, -.55, R_, '#d99a1f', 'GROOVE'), (X-.13, -4.1, R_, '#1f8a7a', 'BEAT'), (-X+.13, -.9, L_, '#c9462a', 'ROCK')): schildchen(t, x, y, 1.65, .5, .68, lack(c, .55), lack('#fff0d2', .6), rot, tief=.02, s=.2)
-# Dachluke mit Schnur
-kiste(.9, .7, .05, br, (1.0, 3.1, TR-.06), b=.01, gr='moeb'); [kiste(.98, .06, .07, balken, (1.0, 3.1+q*.37, TR-.07), gr='moeb') for q in (-1, 1)]; [kiste(.06, .78, .07, balken, (1.0+q*.47, 3.1, TR-.07), gr='moeb') for q in (-1, 1)]
-stab((1.0, 2.85, TR-.1), (1.0, 2.85, 1.98), .005, stoff('#e9dcc2'), 6, gr='moeb'); dreh([(0, -.06), (.02, -.05), (.026, -.02), (.012, .02), (0, .025)], lack('#b3201c', .25), (1.0, 2.85, 1.96), seg=16, gr='moeb')
+# Dachluke mit Leiter ins Buero; die Leiter lehnt quer, damit der Weg zur Hoftuer frei bleibt
+kiste(.9, .7, .02, gluehen('#ffd9a0', 1.1), (1.0, 3.1, TR-.04), b=0, gr='moeb'); [kiste(.98, .06, .09, balken, (1.0, 3.1+q*.37, TR-.07), gr='moeb') for q in (-1, 1)]; [kiste(.06, .78, .09, balken, (1.0+q*.47, 3.1, TR-.07), gr='moeb') for q in (-1, 1)]
+lo, lu = Vector((1.28, 3.1, TR+.02)), Vector((2.10, 3.1, 0)); la = lu-lo; [kiste(la.length, .035, .075, balken, (lo+lu)/2+Vector((0, q*.23, 0)), (0, math.atan2(-la.z, la.x), 0), b=.01, gr='moeb') for q in (-1, 1)]; [stab(lo+la*t+Vector((0, -.23, 0)), lo+la*t+Vector((0, .23, 0)), .017, holz('#c79a63', '#8a5a34', .5), 10, gr='moeb') for t in [i/9 for i in range(1, 9)]]
+schildchen('BÜRO', 1.60, 2.82, 1.72, .56, .20, lack('#e8a33a', .4), lack('#4a2410', .6), 0, s=.62); lampe('POINT', (1.0, 3.1, TR-.25), '#ffd9a4', 12, .1)
 # ---- Lichterketten und Lampen
 lichterkette((-X+.1, -4.0, TR+.05), (X-.1, -1.8, TR+.05), 13, .35, lichter=4, W=2.6); lichterkette((X-.1, -4.0, TR+.05), (-X+.1, -1.8, TR+.05), 13, .35, lichter=4, W=2.6)
 lichterkette((-X+.1, .1, TR+.05), (X-.1, 2.1, TR+.05), 13, .32, lichter=4, W=2.6); lichterkette((X-.1, .1, TR+.05), (-X+.1, 2.1, TR+.05), 13, .32, lichter=4, W=2.6)

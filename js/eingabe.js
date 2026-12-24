@@ -3,17 +3,42 @@ import { THREE, zeit } from './welt.js';
 import { $, klemm, v3 } from './hilfen.js';
 import { still, trommel, wecke } from './klang.js';
 import { baueTipp } from './gehen.js';
-import { oeffneKleines, oeffneMetronom, oeffneModul, oeffneUebungen, popOffen, schliesse } from './popup.js';
+import {
+  oeffneKleines,
+  oeffneMetronom,
+  oeffneModul,
+  oeffneUebungen,
+  popOffen,
+  schliesse,
+  verwirf,
+} from './popup.js';
 import { ORTE } from './orte.js';
 import { kamera } from './buehne.js';
 import { schau, schwenke } from './blickfeld.js';
-import { hinweis, schweig } from './ablauf.js';
+import { fehler, hinweis, schweig } from './ablauf.js';
 import { andereFiguren } from './figuren.js';
 import { gangBeenden, geheVor, geheZu, tasten } from './laufen.js';
-import { begruesse, geheInRaum, geheInsHaus, weiter, zurueck } from './szenen.js';
+import { begruesse, geheDurch, geheInsHaus, weiter, zurueck } from './szenen.js';
 import { schwung, spiel } from './spiel.js';
 
 /* ---------- Was passiert bei einem Ding? ---------- */
+/** Zum Ding hingehen und aufmachen, was dazugehört */
+async function geheHinUndOeffne(d) {
+  vorhaben = d;
+  if (d.blick && d !== spiel.nah) await geheVor(d);
+  if (vorhaben !== d) return;
+  if (d.modul) oeffneModul(d.modul);
+  else oeffneKleines(d.klein).catch(fehler);
+}
+let vorhaben = null; // Ding, zu dem man gerade geht, um es zu öffnen
+function vergissVorhaben() {
+  vorhaben = null;
+  verwirf();
+}
+function geheZurueck() {
+  vergissVorhaben();
+  zurueck();
+}
 /** Übungsplatz, an dem man gerade sitzt, sonst der ganze Raum; leer = hier gibt es keine Übungen */
 const station = () => spiel.nah?.station ?? ORTE[spiel.ort]?.station;
 export function leisteWeiter() {
@@ -22,12 +47,11 @@ export function leisteWeiter() {
 export function benutze(id) {
   const o = ORTE[spiel.ort];
   const d = o.dinge[id] ?? o[id];
-  if (d.geh) return geheInRaum(d.geh);
+  if (d.geh) return geheDurch(d);
   if (id === 'metronom') return oeffneMetronom();
   if (d.ueb) return oeffneUebungen(station());
-  if (d.modul) return oeffneModul(d.modul);
-  if (d.klein) return oeffneKleines(d.klein);
   if (id === 'ofen') spiel.welt.feuer.material.uniforms.mehr.value = 1;
+  if (d.modul || d.klein) return geheHinUndOeffne(d);
   if (d !== spiel.nah) geheVor(d);
 }
 function schlage(id) {
@@ -117,6 +141,7 @@ function getippt(x, y) {
   gangBeenden();
   if (spiel.beschaeftigt) return doppelt ? undefined : weiter();
   ruhe();
+  vergissVorhaben();
   if (spiel.ort === 'aussen') {
     if (y < innerHeight * 0.72) geheInsHaus();
     return;
@@ -218,7 +243,7 @@ bild.addEventListener(
 
 /* ---------- Knöpfe ---------- */
 $('los').onclick = begruesse;
-$('zurueck').onclick = zurueck;
+$('zurueck').onclick = geheZurueck;
 $('uebKnopf').onclick = () => {
   still();
   oeffneUebungen(station());
@@ -241,7 +266,7 @@ const TASTE = {
   KeyD: 'rechts',
 };
 function tasteRunter(e) {
-  if (e.key === 'Escape' && !schliesse()) zurueck();
+  if (e.key === 'Escape' && !schliesse()) geheZurueck();
   if (popOffen() || e.metaKey || e.ctrlKey || e.altKey) return;
   const richtung = TASTE[e.code];
   if (richtung) {

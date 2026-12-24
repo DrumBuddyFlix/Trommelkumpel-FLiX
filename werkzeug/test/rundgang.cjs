@@ -10,6 +10,24 @@ const { AUSGABE, bereiteVor } = require('./schritte.cjs');
 const { ARGUMENTE, starteServer } = require('./server.cjs');
 
 /* ---------- Rundgänge ---------- */
+/** In einen Raum gehen, alles darin aufmachen und wieder schließen, durch seine Tür zurück in den Hauptraum */
+async function besuche(t, raum, dinge, tuer) {
+  await t.direktRein();
+  await t.benutze(raum);
+  await t.bis(`angekommen: ${raum}`, (s) => s.ort === raum && !s.beschaeftigt);
+  await t.bild(raum);
+  for (const ding of dinge) {
+    const vorher = await t.stand();
+    await t.benutze(ding);
+    await t.bis(`${ding} offen`, (s) => s.offen && !s.laedt && !s.beschaeftigt);
+    const jetzt = await t.stand();
+    t.pruefe(`${ding}: hingelaufen`, Math.hypot(jetzt.x - vorher.x, jetzt.z - vorher.z) > 0.3);
+    await t.bild(ding);
+    await t.escape(`${ding} zu, noch da`, raum);
+  }
+  await t.benutze(tuer);
+  await t.bis('zurück im Hauptraum', (s) => s.ort === 'diele' && !s.beschaeftigt);
+}
 const RUNDGAENGE = {
   async haustuer(t) {
     await t.klick('#los');
@@ -19,8 +37,8 @@ const RUNDGAENGE = {
     await t.tippe(0.45, 0.45);
     await t.bis('durch die Tür im Hauptraum', (s) => s.ort === 'diele' && !s.beschaeftigt);
     await t.bild('hauptraum');
-    await t.klick('#zurueck');
-    await t.bis('wieder im Garten', (s) => s.ort === 'aussen' && !s.beschaeftigt);
+    await t.benutze('haustuer');
+    await t.bis('durch die Haustür in den Garten', (s) => s.ort === 'aussen' && !s.beschaeftigt);
   },
   async weitertippen(t) {
     await t.klick('#los');
@@ -87,7 +105,8 @@ const RUNDGAENGE = {
   async ecken(t) {
     await t.direktRein();
     await t.benutze('ofen');
-    await t.bis('vor dem Ofen', (s) => s.nah && !s.beschaeftigt);
+    await t.bis('vor dem Ofen', (s) => s.nah && s.offen && !s.beschaeftigt);
+    await t.escape('Ofen zu, noch davor', 'diele');
     t.pruefe('dreht sich vor dem Ofen ganz herum', (await t.wische(-320, 0, 12)).gedreht > 2 * Math.PI);
     await t.zoomeHeran();
     for (const [x, z] of [
@@ -123,6 +142,10 @@ const RUNDGAENGE = {
       (s) => s.ort === 'diele' && !s.beschaeftigt && s.hinweis,
     );
     await t.ohneNetz('welt/aussen', false);
+    await t.ohneNetz('js/ofen.js', true);
+    await t.benutze('ofen');
+    await t.bis('Ofen lädt nicht: Hinweis', (s) => s.nah && !s.offen && !s.beschaeftigt && s.hinweis);
+    await t.ohneNetz('js/ofen.js', false);
     await t.ohneNetz('welt/studio', true);
     await t.benutze('studio');
     await t.bis('Studio lädt nicht: Hinweis', (s) => s.ort === 'diele' && !s.beschaeftigt && s.hinweis);
@@ -143,6 +166,10 @@ const RUNDGAENGE = {
     await t.uebung('sticking', 'diele');
     await t.rhythmusBox('diele');
   },
+  hof: (t) => besuche(t, 'hof', ['rutsche', 'enten', 'sand', 'holz'], 'raus'),
+  noten: (t) => besuche(t, 'noten', ['blatt', 'kueche', 'lego', 'staffelei'], 'raus'),
+  keller: (t) => besuche(t, 'keller', ['gehoer', 'pult', 'werkbank', 'lauscher'], 'treppe'),
+  buero: (t) => besuche(t, 'buero', ['computer', 'fernseher', 'platten', 'maschinen'], 'luke'),
   async studio(t) {
     await t.direktRein();
     await t.benutze('studio');
@@ -175,6 +202,10 @@ const FORMATE = {
   funkloch: [480, 340],
   pad: [390, 700],
   studio: [640, 460],
+  hof: [640, 460],
+  noten: [390, 700],
+  keller: [640, 460],
+  buero: [390, 700],
 };
 
 async function gehe(browser, adresse, name) {

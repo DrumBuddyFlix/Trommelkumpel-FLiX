@@ -72,6 +72,7 @@ module.exports.richteEin = async () => {
       beschaeftigt: spiel.beschaeftigt,
       nah: !!spiel.nah,
       offen: popup.popOffen(),
+      laedt: document.getElementById('modulHost').hasAttribute('aria-busy'),
       hinweis: !document.getElementById('hinweis').hidden,
       leiste: !document.getElementById('leiste').hidden,
       flix: spiel.flix.st.modus,

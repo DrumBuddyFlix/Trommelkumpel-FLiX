@@ -56,6 +56,12 @@ const AUSSTATTUNG = {
     w.obj.add(schild.obj);
     beimWegraeumen(w, schild.weg);
   },
+  noten(w) {
+    w.obj.add(staub([-3, 0.4, -2.8], [3, 2.6, 2.6], 80, [1, 0.8, 0.6]));
+  },
+  buero(w) {
+    w.obj.add(staub([-2.6, 0.4, -3], [2.6, 2.2, 2.4], 70, [1, 0.9, 0.7]));
+  },
   studio(w) {
     w.obj.add(staub([-2.4, 0.4, -1.8], [2.4, 2.4, 2.6], 80, [1, 0.85, 0.65]));
   },
@@ -154,13 +160,15 @@ export function betrete(name, nahtlos = false) {
   renderer.compile(szene, kamera);
 }
 
-/** Nachbarräume in Ruhe nacheinander in den Zwischenspeicher holen */
+/** Die drei Räume hinter Türen (Keller und Büro erst beim Hingehen, sonst lädt ein Handy zu viel) in Ruhe nacheinander in den Zwischenspeicher holen */
 const NACHBARN = {
   studio: ['boden', 'wand', 'moeb', 'inst'],
+  hof: ['boden', 'wand', 'moeb', 'himmel'],
+  noten: ['boden', 'wand', 'moeb', 'himmel'],
 };
 let vorgeladen = false;
 export async function ladeNachbarnVor() {
-  if (vorgeladen) return;
+  if (vorgeladen || navigator.connection?.saveData) return; // Datensparmodus
   vorgeladen = true;
   for (const [n, bilder] of Object.entries(NACHBARN)) {
     for (const d of ortsDateien(n, bilder)) {

@@ -5,7 +5,7 @@ const $ = (id) => document.getElementById(id),
   els = {};
 let stapel = [],
   quelle,
-  oeffnung = null, // Kennung der gerade offenen Übung
+  oeffnung = null, // Kennung dessen, was gerade aufgeht oder offen ist
   bereit;
 /** Reihenfolge der Gegenstände in welt/zeichen.webp (4 Spalten, 3 Zeilen, aus blender/zeichen.py) */
 const BILD = [
@@ -41,6 +41,7 @@ function stile() {
   return (bereit ??= Promise.all(
     [
       'css/uebungen.css',
+      'css/spiele.css',
       'https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Gochi+Hand&family=Permanent+Marker&display=swap',
     ].map(
       (h) =>
@@ -147,15 +148,28 @@ export async function oeffneMetronom() {
   }
   stand();
 }
-/** Kabel wickeln, Textblock und Studio-Metronom: Pop-ups aus der App, die sich selbst verwalten */
+/** Pop-ups aus der App, die sich selbst verwalten: Datei in js/ und die Funktion, die sie öffnet */
+const KLEINES = {
+  kabel: ['kabel', 'openKabel'],
+  block: ['vocalbooth', 'openTextblock'],
+  metro: ['vocalbooth', 'openBoothMetronom'],
+  ofen: ['ofen', 'openOfen'],
+  holz: ['ofen', 'openHolzhacken'],
+  rutsche: ['rutsche', 'openRutsche'],
+  enten: ['entenbrunnen', 'openEnten'],
+  sand: ['sandkasten', 'openSandkasten'],
+  computer: ['computer', 'openComputer'],
+  fernseher: ['fernseher', 'openFernseher'],
+  platten: ['plattenkiste', 'openPlattenkiste'],
+  maschinen: ['maschinenraum', 'openMaschinenraum'],
+};
 export async function oeffneKleines(was) {
   quelle = document.activeElement;
-  await stile();
-  if (was === 'kabel') (await import('./kabel.js')).openKabel();
-  else {
-    const b = await import('./vocalbooth.js');
-    was === 'block' ? b.openTextblock() : b.openBoothMetronom();
-  }
+  const dieses = (oeffnung = Symbol(was));
+  const [datei, oeffne] = KLEINES[was];
+  const [app] = await Promise.all([import(`./${datei}.js`), stile()]);
+  if (oeffnung !== dieses) return;
+  app[oeffne]();
   stand();
   const w = setInterval(() => {
     if (!document.querySelector(DARUEBER)) {
@@ -164,12 +178,26 @@ export async function oeffneKleines(was) {
     }
   }, 200);
 }
+/** Man geht weg: Was noch lädt, soll nicht später aufspringen */
+export function verwirf() {
+  oeffnung = null;
+}
+/** Übungen, die sich nicht anhalten lassen, werden ganz weggenommen; sonst klingen sie weiter */
+function halteAn() {
+  for (const [id, el] of Object.entries(els)) {
+    if (el.stop) el.stop();
+    else {
+      el.remove();
+      delete els[id];
+    }
+  }
+}
 /** Oberstes Pop-up zu; false, wenn keins offen war */
 export function schliesse() {
   if (!stapel.length) return !!document.querySelector(DARUEBER);
   if (stapel.pop() === 'modul') {
-    Object.values(els).forEach((e) => e.stop?.());
-    oeffnung = null;
+    halteAn();
+    verwirf();
     $('modulHost').removeAttribute('aria-busy');
     delete document.body.dataset.module;
   }

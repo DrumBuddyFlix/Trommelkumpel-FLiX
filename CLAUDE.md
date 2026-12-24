@@ -38,8 +38,10 @@ Begehbare Lern-App fürs Schlagzeug, läuft ohne Bauschritt direkt im Browser (t
 | `lebendig`, `gras`, `schatten`         | Staub, Feuer, Lichtschein; Wiese; Schatten der Figuren                    |
 | `welt`, `tor`, `spiegel`               | gemeinsame Grundwerte (Uhr, Bildgröße); Blick durch die Haustür; Spiegel  |
 
-Alle übrigen Dateien in `js/` und alles in `modules/` stammt unverändert aus der bisherigen App.
+Alle übrigen Dateien in `js/`, alles in `modules/` und die Stile in `css/uebungen.css` und `css/spiele.css` stammen unverändert aus der bisherigen App.
+
+Ein neuer Raum braucht: Blender-Datei, Eintrag in `orte`, Tür in einem Nachbarraum (`geh`), Vorladen in `raeume` (`NACHBARN`), Startplatz in `werkzeug/wege.mjs`, Namen in `blender/packen.py`, Rundgang im Test.
 
 ## Räume bauen
 
-`blender/<raum>.py` baut und beleuchtet den Raum (Blender-Python `bpy`), `blender/packen.py` macht daraus die Dateien in `welt/`, danach `npm run wege`. Boden, Wände, Möbel und Raumdatei immer im selben Lauf erzeugen, sonst passt das Licht nicht zu den Möbeln. Die Schrift (Fredoka) kommt über die Umgebungsvariable `FONT`.
+`blender/<raum>.py` baut und beleuchtet den Raum (Blender-Python `bpy`). Gemeinsames liegt in `lib` (Formen, Oberflächen, Backen), `moebel`, `pflanzen` und `raum` (Wände, Aussicht, Instrumente, fertiger Ablauf; Vorlage für neue Räume: `noten.py`). `python <raum>.py probe` macht Kontrollbilder, `backen` alles fürs Web, `blender/packen.py` macht daraus die Dateien in `welt/`, danach `npm run wege`. Boden, Wände, Möbel und Raumdatei immer im selben Lauf erzeugen, sonst passt das Licht nicht zu den Möbeln. Die Schrift (Fredoka) kommt über die Umgebungsvariable `FONT`.

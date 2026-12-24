@@ -4,26 +4,45 @@ import fs from 'fs';
 import zlib from 'zlib';
 const W = new URL('../', import.meta.url).pathname,
   S = 0.08,
-  ABSTAND = { diele: 0.24, studio: 0.2 };
-const STEH = { diele: [0, 4.72], studio: [0, 3.1] },
+  ABSTAND = { diele: 0.24, studio: 0.2, hof: 0.24, noten: 0.22, keller: 0.22, buero: 0.22 };
+// Bäume und Büsche liegen in einer eigenen Datei
+const DATEIEN = { hof: ['hof', 'hof_laub'] };
+// Startplätze wie `steh` in js/orte.js
+const STEH = {
+    diele: [0, 4.72],
+    studio: [0, 3.1],
+    hof: [0, 2.6],
+    noten: [0, 2.75],
+    keller: [0, 2.75],
+    buero: [0, 2.9],
+  },
   aus = {};
-for (const ort of Object.keys(STEH)) {
-  if (!fs.existsSync(`${W}welt/${ort}.bin`)) continue;
-  const roh = zlib.gunzipSync(fs.readFileSync(`${W}welt/${ort}.bin`)),
+/** Teile einer Raumdatei mit einer Funktion ecke(i), die einen Punkt in Metern liefert */
+function liesTeile(datei) {
+  const roh = zlib.gunzipSync(fs.readFileSync(`${W}welt/${datei}.bin`)),
     puf = roh.buffer.slice(roh.byteOffset, roh.byteOffset + roh.length),
     n = new DataView(puf).getUint32(0, true),
     k = JSON.parse(new TextDecoder().decode(new Uint8Array(puf, 4, n))),
     o = 4 + n;
+  return k.teile.map((t) => {
+    const P = new Int16Array(puf, o + t.p[0], t.p[1]);
+    return {
+      name: t.n,
+      gruppe: t.g,
+      I: new (t.k === 2 ? Uint16Array : Uint32Array)(puf, o + t.i[0], t.i[1]),
+      ecke: (i) => [0, 1, 2].map((a) => (P[i * 4 + a] / 32767) * t.s + t.m[a]),
+    };
+  });
+}
+for (const ort of Object.keys(STEH)) {
+  if (!fs.existsSync(`${W}welt/${ort}.bin`)) continue;
   let x0 = 1e9,
     x1 = -1e9,
     z0 = 1e9,
     z1 = -1e9;
   const drei = [];
-  for (const t of k.teile) {
-    const P = new Int16Array(puf, o + t.p[0], t.p[1]),
-      I = new (t.k === 2 ? Uint16Array : Uint32Array)(puf, o + t.i[0], t.i[1]),
-      Q = (i) => [0, 1, 2].map((a) => (P[i * 4 + a] / 32767) * t.s + t.m[a]);
-    if (t.n === 'haustuer') continue;
+  for (const { name, gruppe, I, ecke: Q } of (DATEIEN[ort] ?? [ort]).flatMap(liesTeile)) {
+    if (name === 'haustuer' || gruppe === 'himmel') continue;
     for (let i = 0; i < I.length; i += 3) {
       const a = Q(I[i]),
         b = Q(I[i + 1]),
@@ -84,7 +103,7 @@ for (const ort of Object.keys(STEH)) {
   const [sx, sz] = STEH[ort],
     st = Math.floor((sz - z0) / S) * b + Math.floor((sx - x0) / S),
     an = new Uint8Array(b * h);
-  if (!frei[st]) console.log('ACHTUNG', ort, 'Startplatz nicht frei');
+  if (!frei[st]) throw new Error(`${ort}: Startplatz nicht frei`);
   const Q = [st];
   an[st] = 1;
   while (Q.length) {

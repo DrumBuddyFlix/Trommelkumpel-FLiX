@@ -103,3 +103,5 @@ body[data-module="groovehaus"] .module-flix { width: clamp(120px, 27vw, 250px); 
 .kabel-again { position: absolute; right: 4%; bottom: 4%; z-index: 4; }
 @media (prefers-reduced-motion: reduce) { .kabel-top .hint { animation: none; } }
 .overlay { z-index: 75; }
+/* Das Notenblatt geht über dem Computer auf */
+.overlay.nb-overlay { z-index: 76; }

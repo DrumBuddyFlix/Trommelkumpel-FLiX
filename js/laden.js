@@ -57,12 +57,15 @@ export function netz(t, stoff) {
   return m;
 }
 
-const MATT = new Set(['decke']); // Bilder ohne Spiegelglanz
+const MATT = new Set(['decke', 'himmel']); // Bilder ohne Spiegelglanz
+/** Orte mit Pflanzen: Deren Farbe steckt in den Punkten statt in einem Bild (blender/pflanzen.py) */
+const LAUB = { aussen: 'welt/laub.bin', hof: 'welt/hof_laub.bin' };
 const kartenPfad = (ort, karte) => `welt/${klein ? 'k_' : ''}${ort}_${karte}.webp`;
 export const ortsDateien = (ort, karten) => [
   `welt/${ort}.bin`,
   `welt/${ort}_env.webp`,
   ...karten.map((k) => kartenPfad(ort, k)),
+  ...(LAUB[ort] ? [LAUB[ort]] : []),
 ];
 async function ladeKarten(ort, namen, fertig) {
   const bilder = {};
@@ -114,8 +117,8 @@ export async function ladeOrt(name, mitte, renderer, fertig = () => {}) {
   welt.U = umgebung(welt);
   if (draussen) welt.U.tor = { value: 0 };
   setzeZusammen(welt, teile, draussen);
-  if (draussen) {
-    const laub = await form('welt/laub.bin');
+  if (LAUB[name]) {
+    const laub = await form(LAUB[name]);
     const stoff = laubStoff(welt.U);
     for (const t of laub.teile) welt.obj.add(netz(t, stoff));
     fertig();

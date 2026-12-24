@@ -196,19 +196,39 @@ function willkommen() {
   ladeNachbarnVor();
 }
 
-export async function geheInRaum(name) {
-  if (spiel.beschaeftigt) return;
+/** Zur Tür laufen, zum Schluss wird es hell; an Leiter und Rutschstange geht es dabei hinauf oder hinunter */
+async function geheZurTuer(d) {
   spiel.beschaeftigt = true;
   schweig();
   still();
-  const d = ORTE.diele.dinge[name];
-  const laedt = hole(name);
-  laedt.catch(() => {}); // wird unten behandelt, wenn man angekommen ist
   const blendeZu = (t) => {
     if (t > 0.72) $('blende').classList.add('zu');
   };
-  await laufe([d.blick[0], d.blick[2]], { y: d.blick[1], ziel: d.ziel, max: 3, jeSchritt: blendeZu });
+  const [x, y, z] = d.blick;
+  await laufe([x, z], { y, ziel: d.ziel, max: 3, jeSchritt: d.steigt ? undefined : blendeZu });
+  if (d.steigt) {
+    const blickHoehe = grund.y;
+    await lauf(0.9, (t) => {
+      stand.y = y + d.steigt * t * t;
+      if (d.steigt > 0) grund.y = blickHoehe + d.steigt * t * t; // hinunter schaut man weiter nach unten
+      blendeZu(t);
+    });
+  }
   await warte(0.2);
+}
+/** Durch eine Tür gehen: d.geh sagt, wohin */
+export async function geheDurch(d) {
+  if (spiel.beschaeftigt) return;
+  if (d.geh !== 'diele' && d.geh !== 'aussen') return geheInRaum(d);
+  await geheZurTuer(d);
+  return d.geh === 'diele' ? zurueckInDiele() : rausInDenGarten();
+}
+async function geheInRaum(d) {
+  const name = d.geh;
+  const laedt = hole(name);
+  laedt.catch(() => {}); // wird unten behandelt, wenn man angekommen ist
+  await geheZurTuer(d);
+  hinweis('Einen Moment …');
   try {
     await laedt;
   } catch (e) {
