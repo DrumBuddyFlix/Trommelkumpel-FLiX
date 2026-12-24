@@ -66,6 +66,7 @@ def fertig(name, karten, sichten, env, raum):
     if MODUS == 'probe':
         wahl = os.environ.get('SICHT', ''); [probe(f'{name}{n}', von, nach, w, h, 10, wi) for n, (von, nach, w, h, wi) in sichten.items() if not wahl or str(n) in wahl]; return
     G = fuege(); laub = G.pop('laub', None); extra = {}
+    for o in G.get('himmel', []): o.visible_shadow = False   # geht beim Zusammenfuegen verloren, wenn noch anderes in der Gruppe liegt
     if glas: auswahl(glas); len(glas) > 1 and bpy.ops.object.join(); o = bpy.context.view_layer.objects.active; o.name = 'wand.glas'; o.hide_render = True; extra = {'glas': [o]}
     log('Flaechen', {k: sum(len(o.data.polygons) for o in L) for k, L in G.items()}); panorama(name+'_env', env, 256, 64); [abwickeln(L) for L in G.values()]; x0, y0, x1, y1, h = raum
     ausgabe({**G, **extra}, name, {'birnen': [[round(a, 3), round(c, 3), round(-b, 3), *[round(v, 2) for v in rgb(f)[:3]]] for a, b, c, f in BIRNEN], 'raum': [x0, 0, -y1, x1, h, -y0], 'karten': list(G)})
