@@ -63,9 +63,6 @@ button {
 #blende.zu {
   opacity: 1;
 }
-#blende.dunkel {
-  background: radial-gradient(circle at 50% 55%, #5a3b6e, #1a1024 70%);
-}
 
 /* ---- Werkstoffe ---- */
 .nagel {

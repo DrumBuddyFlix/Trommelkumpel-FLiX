@@ -35,9 +35,9 @@ const RUNDGAENGE = {
     await t.benutze('pad');
     await t.pause(1);
     await t.tippe(0.5, 0.5);
-    await t.bis('Tipp unterwegs: sofort in der Pad-Stube', (s) => s.ort === 'stube' && !s.beschaeftigt, 12);
+    await t.bis('Tipp unterwegs: sofort am Pad', (s) => s.nah && !s.beschaeftigt, 12);
     await t.klick('#zurueck');
-    await t.bis('zurück im Hauptraum', (s) => s.ort === 'diele' && !s.beschaeftigt);
+    await t.bis('zurück in der Mitte', (s) => !s.nah && !s.beschaeftigt);
     await t.wirbelRunde();
   },
   async hauptraum(t) {
@@ -56,31 +56,30 @@ const RUNDGAENGE = {
   async schlagzeug(t) {
     await t.direktRein();
     await t.benutze('set');
-    await t.bis('im Trommelraum', (s) => s.ort === 'trommel' && !s.beschaeftigt);
-    await t.bild('trommelraum');
-    await t.alleTrommeln('stehend');
-    await t.benutze('spiel');
-    await t.bis('auf dem Hocker', (s) => s.nah && !s.beschaeftigt);
+    await t.bis('auf dem Hocker', (s) => s.nah && !s.beschaeftigt && s.leiste);
     await t.bild('hocker');
     await t.beideHaende('snare', 'tom1');
     await t.alleTrommeln('auf dem Hocker');
+    await t.bis('Flix ist gekommen und schaut zu', (s) => s.flix === 'steht' && s.flixAmPlatz);
+    await t.bild('flix-schaut-zu');
     await t.klick('#uebKnopf');
     await t.bis('Übungstafel offen', (s) => s.karten > 0);
     await t.bild('tafel');
-    await t.escape('Tafel zu, noch im Raum', 'trommel');
-    await t.uebung('groovehaus', 'trommel');
-    await t.rhythmusBox('trommel');
+    await t.escape('Tafel zu, noch am Schlagzeug', 'diele');
+    await t.uebung('groovehaus', 'diele');
+    await t.rhythmusBox('diele');
+    await t.klick('#zurueck');
+    await t.bis('aufgestanden, Knöpfe weg', (s) => !s.nah && !s.beschaeftigt && !s.leiste);
   },
   async hochkant(t) {
     await t.direktRein();
     await t.benutze('set');
-    await t.bis('im Trommelraum', (s) => s.ort === 'trommel' && !s.beschaeftigt);
-    await t.bild('trommelraum');
-    await t.alleTrommeln('stehend', 'hat');
-    await t.benutze('spiel');
     await t.bis('auf dem Hocker', (s) => s.nah && !s.beschaeftigt);
     await t.bild('hocker');
     await t.alleTrommeln('auf dem Hocker');
+    await t.benutze('pad');
+    await t.bis('direkt weiter ans Pad', (s) => s.nah && !s.beschaeftigt);
+    await t.bild('pad');
   },
   async funkloch(t) {
     await t.klick('#los');
@@ -101,21 +100,25 @@ const RUNDGAENGE = {
       (s) => s.ort === 'diele' && !s.beschaeftigt && s.hinweis,
     );
     await t.ohneNetz('welt/aussen', false);
-    await t.ohneNetz('welt/trommel', true);
-    await t.benutze('set');
-    await t.bis('Trommelraum lädt nicht: Hinweis', (s) => s.ort === 'diele' && !s.beschaeftigt && s.hinweis);
-    await t.ohneNetz('welt/trommel', false);
-    await t.benutze('set');
-    await t.bis('zweiter Versuch klappt', (s) => s.ort === 'trommel' && !s.beschaeftigt);
+    await t.ohneNetz('welt/studio', true);
+    await t.benutze('studio');
+    await t.bis('Studio lädt nicht: Hinweis', (s) => s.ort === 'diele' && !s.beschaeftigt && s.hinweis);
+    await t.ohneNetz('welt/studio', false);
+    await t.benutze('studio');
+    await t.bis('zweiter Versuch klappt', (s) => s.ort === 'studio' && !s.beschaeftigt);
     t.fehler.length = 0; // die Ladefehler waren gewollt
   },
   async pad(t) {
     await t.direktRein();
     await t.benutze('pad');
-    await t.bis('in der Pad-Stube', (s) => s.ort === 'stube' && !s.beschaeftigt);
-    await t.bild('pad-stube');
-    await t.uebung('sticking', 'stube');
-    await t.rhythmusBox('stube');
+    await t.bis('am Pad', (s) => s.nah && !s.beschaeftigt && s.leiste);
+    await t.bild('sitzplatz');
+    t.pruefe('Pad klingt', (await t.schlageAuf(['pad'])).length === 1);
+    await t.klick('#uebKnopf');
+    await t.bis('Übungstafel offen', (s) => s.karten > 0);
+    await t.escape('Tafel zu, noch am Pad', 'diele');
+    await t.uebung('sticking', 'diele');
+    await t.rhythmusBox('diele');
   },
   async studio(t) {
     await t.direktRein();
@@ -172,11 +175,12 @@ async function bereiteVor(browser, adresse, name) {
   await seite.waitForFunction(() => !document.getElementById('los').disabled);
   await seite.evaluate(async () => {
     const holt = (n) => import(new URL(`js/${n}.js`, document.baseURI).href);
-    const [{ takt }, { spiel, schwung }, { benutze }, { geheZu }, { auge }, popup, { TROMMELN }, { kamera }] =
+    const [{ takt }, { spiel, schwung }, { benutze }, { geheZu }, { auge }, popup, { ORTE }, { kamera }] =
       await Promise.all(
         ['main', 'spiel', 'eingabe', 'laufen', 'blickfeld', 'popup', 'orte', 'buehne'].map(holt),
       );
     takt.laengster = 0.4; // ohne Grafikkarte langsam: größere Zeitschritte
+    const abstandZu = ([x, , z]) => Math.hypot(spiel.flix.obj.position.x - x, spiel.flix.obj.position.z - z);
     window.pruefling = {
       benutze,
       geheZu,
@@ -187,7 +191,8 @@ async function bereiteVor(browser, adresse, name) {
       schrittweite: (s) => (takt.laengster = s),
       /** Bildpunkt, an dem eine Trommel zu sehen ist */
       trommelBei(id) {
-        const [x, y, z] = TROMMELN[id];
+        const { pad, set } = ORTE.diele.dinge;
+        const [x, y, z] = { ...pad.schlag, ...set.schlag }[id];
         const oben = id === 'kick' ? 0.2 : 0; // unten steht der Hocker davor
         const p = auge
           .clone()
@@ -201,7 +206,9 @@ async function bereiteVor(browser, adresse, name) {
         nah: !!spiel.nah,
         offen: popup.popOffen(),
         hinweis: !document.getElementById('hinweis').hidden,
+        leiste: !document.getElementById('leiste').hidden,
         flix: spiel.flix.st.modus,
+        flixAmPlatz: !!spiel.nah?.flix && abstandZu(spiel.nah.flix) < 0.15,
         knopf: document.getElementById('figKnopf').textContent,
         karten: document.querySelectorAll('#popup:not([hidden]) .karte').length,
       }),
@@ -229,6 +236,7 @@ async function bereiteVor(browser, adresse, name) {
     fehler,
     ergebnisse,
     lage,
+    schlageAuf: setzeAuf,
     pruefe: (was, ok) => ergebnisse.push([was, !!ok]),
     async bis(was, bedingung, sekunden = 45) {
       const ende = Date.now() + sekunden * 1000;
@@ -280,11 +288,11 @@ async function bereiteVor(browser, adresse, name) {
       if (an) await seite.route(`**/${text}*`, (r) => r.abort());
       else await seite.unroute(`**/${text}*`);
     },
-    /** Jede Trommel für sich antippen; verdeckt = steht hinter Flix */
-    async alleTrommeln(wo, verdeckt) {
+    /** Jede Trommel für sich antippen */
+    async alleTrommeln(wo) {
       const stumm = [];
       for (const id of ['kick', 'snare', 'tom1', 'tom2', 'tom3', 'hat', 'crash', 'ride'])
-        if (id !== verdeckt && !(await setzeAuf([id])).length) stumm.push(id);
+        if (!(await setzeAuf([id])).length) stumm.push(id);
       t.pruefe(`alle Trommeln klingen ${wo}, stumm: ${stumm.join(', ') || 'keine'}`, !stumm.length);
     },
     /** Zwei Finger setzen gleichzeitig auf: beide Trommeln müssen klingen, noch vor dem Loslassen */

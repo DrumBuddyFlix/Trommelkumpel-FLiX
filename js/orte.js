@@ -1,19 +1,33 @@
 /** orte.js – Beschreibung aller Räume: wo man steht, wo die Figuren stehen, was man antippen kann. Nur Daten, kein Ablauf. */
 import { klemm, sanft } from './hilfen.js';
 
+/** Trommeln und Becken im Hauptraum zum Anschlagen: Mitte x, y, z und Radius */
+const TROMMELN = {
+  kick: [1.463, 0.3, 2.293, 0.38],
+  snare: [1.957, 0.57, 2.027, 0.25],
+  tom1: [1.664, 0.74, 2.287, 0.2],
+  tom2: [1.321, 0.74, 2.15, 0.2],
+  tom3: [1.113, 0.42, 1.658, 0.32],
+  hat: [2.25, 0.85, 2.317, 0.24],
+  crash: [1.979, 1.18, 2.671, 0.28],
+  ride: [0.776, 1.07, 2.018, 0.32],
+};
+
 /**
  * Felder je Ort
  *   steh, grund       Standpunkt der Kamera und Punkt, auf den sie schaut
  *   hinten            Kamera-Tiefe, wenn man sich ganz umdreht
  *   flix              Platz von Flix; flixHoch gilt im schmalen Hochformat. Wirbel fliegt neben ihm
- *   wirbel            anderer Platz neben Flix als üblich: seitlich, hoch, nach vorn
  *   sitz              Wirbel sitzt hier, statt zu fliegen: p = Ort, dreh = Blickrichtung
  *   mitte             von hier ist das Spiegelbild des Raums aufgenommen (wie in blender/<raum>.py)
  *   licht, umf, hell  Lichtrichtung und -farbe, Umgebungslicht, Gesamthelligkeit
  *   dinge             Antippbares: m = Mitte, h = halbe Größe, tuer = leuchtet am Rand, griff = leicht zu treffen,
- *                     geh = Raum, ueb = Übungstafel, modul = Übung, klein = kleines Pop-up,
- *                     blick + ziel = dorthin gehen und dorthin schauen, satz = was dann dasteht
- *   rhythmusbox       Metronom ist hier das elektronische mit Unterteilungen und Lücke, sonst das große
+ *                     geh = Raum, ueb = Übungstafel des Raums, modul = Übung, klein = kleines Pop-up,
+ *                     blick + ziel = dorthin gehen und dorthin schauen, satz = was dann dasteht, stimme = Aufnahme dazu
+ *   Übungsplatz       ein Ding, an das man sich setzt: genau = exakt auf blick, schlag = Flächen zum Draufhauen,
+ *                     flix = dort schaut Flix zu, rhythmusbox = elektronisches Metronom statt des großen
+ *   station           Übungstafel zum Raum oder Übungsplatz; damit erscheinen unten die Knöpfe
+ *   empfang           Begrüßung beim Betreten eines Nebenraums
  *   plaetze           leuchtende Kreise am Boden; ding = was beim Antippen passiert
  */
 export const ORTE = {
@@ -44,16 +58,28 @@ export const ORTE = {
       pad: {
         m: [-1.85, 0.95, 2.15],
         h: [0.95, 0.98, 0.82],
-        blick: [-0.75, 1.4, 3.5],
-        ziel: [-1.95, 0.95, 2.1],
-        geh: 'stube',
+        blick: [-1.1, 1.3, 2.6],
+        ziel: [-1.9, 0.78, 2.23],
+        genau: 1,
+        satz: 'Tipp aufs Pad, dann geht’s los!',
+        stimme: 'stimme/pad',
+        station: 'pad',
+        rhythmusbox: 1,
+        flix: [-2.85, 0, 2.85],
+        schlag: { pad: [-1.775, 0.76, 2.288, 0.2] },
       },
       set: {
         m: [1.5, 0.6, 2.2],
         h: [1.05, 0.85, 1.0],
-        blick: [0.8, 1.4, 3.9],
-        ziel: [1.5, 0.62, 2.1],
-        geh: 'trommel',
+        blick: [1.953, 1.36, 1.067],
+        ziel: [1.53, 0.6, 2.126],
+        genau: 1,
+        satz: 'Hau auf die Trommeln! Übungen findest du unten.',
+        stimme: 'stimme/set',
+        station: 'set',
+        rhythmusbox: 1,
+        flix: [1.3, 0, 3.45],
+        schlag: TROMMELN,
       },
       metronom: {
         m: [2.55, 0.85, -5.55],
@@ -120,61 +146,9 @@ export const ORTE = {
       { x: 2.6, z: -4.4, dreh: -1.57, ding: 'studio' },
     ],
   },
-  stube: {
-    rhythmusbox: 1,
-    mitte: [0, 1.4, 0.3],
-    hell: 1.08,
-    steh: [0.08, 1.45, 2.75],
-    grund: [0.02, 0.92, -0.4],
-    hinten: 1.0,
-    flix: [0.66, 0, -0.25],
-    licht: [
-      [-0.45, 0.7, 0.75],
-      [0.95, 0.74, 0.5],
-    ],
-    umf: 2.0,
-    dinge: {
-      pad: { m: [-0.35, 0.72, 0.3], h: [0.42, 0.74, 0.42], ueb: 1 },
-      noten: { m: [-0.3, 1.2, -0.32], h: [0.34, 0.32, 0.28], ueb: 1 },
-      metronom: { m: [2.34, 1.08, -0.1], h: [0.3, 0.3, 0.26] },
-      tafel: {
-        m: [2.66, 1.72, -1.35],
-        h: [0.14, 0.66, 0.56],
-        tuer: 1,
-        blick: [1.0, 1.65, -1.2],
-        ziel: [2.7, 1.7, -1.35],
-        satz: 'Dein Rudiment der Woche: Paradiddle!',
-      },
-    },
-    plaetze: [{ x: -0.35, z: 1.22, ding: 'spiel' }],
-    spiel: { blick: [-0.35, 1.42, 1.22], ziel: [-0.35, 0.62, 0.1], satz: 'Tipp aufs Pad, dann geht’s los!' },
-  },
-  trommel: {
-    rhythmusbox: 1,
-    mitte: [0, 1.3, 0.5],
-    hell: 1.7,
-    dunkel: 1,
-    steh: [0.05, 1.58, 2.85],
-    grund: [0.1, 0.74, -0.4],
-    hinten: 1.7,
-    flix: [-1.05, 0, 0.42],
-    flixHoch: [-0.4, 0, 0.55],
-    wirbel: [0.5, 0.1, -0.25], // dicht überm Teppich, sonst fängt er Schläge auf die Trommeln ab
-    licht: [
-      [0.1, 0.8, 0.6],
-      [1.15, 0.88, 0.66],
-    ],
-    umf: 1.6,
-    dinge: { noten: { m: [1.55, 1.22, -0.1], h: [0.34, 0.34, 0.3], ueb: 1 } },
-    plaetze: [{ x: 0.2, z: 0.9, ding: 'spiel' }],
-    spiel: {
-      blick: [0.2, 1.36, 0.52],
-      ziel: [0.2, 0.6, -0.62],
-      genau: 1,
-      satz: 'Du sitzt am Schlagzeug. Hau rein!',
-    },
-  },
   studio: {
+    station: 'studio',
+    empfang: 'Willkommen im Studio! Tipp aufs Mischpult.',
     mitte: [0, 1.35, 0.6],
     hell: 1.12,
     steh: [0.1, 1.5, 3.1],
@@ -211,32 +185,6 @@ export const ORTE = {
       satz: 'Hier wird gesungen. Tipp aufs Mikrofon!',
     },
   },
-};
-
-/** Trommeln und Becken zum Anschlagen: Mitte x, y, z und Radius */
-export const TROMMELN = {
-  kick: [0.2, 0.3, -0.8, 0.38],
-  snare: [-0.16, 0.57, -0.37, 0.25],
-  tom1: [0.015, 0.74, -0.72, 0.2],
-  tom2: [0.385, 0.74, -0.72, 0.2],
-  tom3: [0.76, 0.42, -0.34, 0.32],
-  hat: [-0.54, 0.85, -0.53, 0.24],
-  crash: [-0.42, 1.18, -0.96, 0.28],
-  ride: [0.94, 1.07, -0.8, 0.32],
-};
-
-/** Welche Übungstafel zu welchem Raum gehört */
-export const STATION = { stube: 'pad', trommel: 'set', studio: 'studio' };
-
-/** Betreten eines Raums: Gegenstand im Hauptraum, Begrüßung, Aufnahme dazu */
-export const EINGANG = {
-  stube: { ding: 'pad', text: 'Tipp aufs Pad, dann geht’s los!', stimme: 'stimme/pad' },
-  trommel: {
-    ding: 'set',
-    text: 'Hau auf die Trommeln! Übungen gibt’s am Notenständer.',
-    stimme: 'stimme/set',
-  },
-  studio: { ding: 'studio', text: 'Willkommen im Studio! Tipp aufs Mischpult.', stimme: null },
 };
 
 /** Verlauf des Gartenwegs: seitliche Lage je Abstand zum Haus */

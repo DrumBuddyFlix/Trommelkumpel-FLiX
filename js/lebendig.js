@@ -1,4 +1,4 @@
-/** lebendig.js – was sich im Raum von selbst bewegt oder leuchtet: Lichtschein, Staub, Feuer, Scheinwerferkegel */
+/** lebendig.js – was sich im Raum von selbst bewegt oder leuchtet: Lichtschein, Staub, Feuer */
 import { THREE, blick, zeit, zusatz } from './welt.js';
 
 /** Lichtschein um jede Birne, funkelt leise */
@@ -58,27 +58,5 @@ export function feuer(p) {
   m.position.set(...p);
   m.rotation.y = -0.62;
   m.renderOrder = 4;
-  return m;
-}
-/** Scheinwerferkegel */
-export function strahl(a, b, f) {
-  const A = new THREE.Vector3(...a),
-    B = new THREE.Vector3(...b),
-    l = A.distanceTo(B) * 1.12,
-    g = new THREE.CylinderGeometry(0.09, l * 0.33, l, 40, 1, true).translate(0, -l / 2, 0);
-  const m = new THREE.Mesh(
-    g,
-    new THREE.ShaderMaterial(
-      zusatz({
-        side: THREE.DoubleSide,
-        uniforms: { f: { value: new THREE.Vector3(...f) }, l: { value: l } },
-        vertexShader: `uniform float l; varying float t; varying vec3 vN, vV; void main(){ t = -position.y / l; vec4 v = modelViewMatrix * vec4(position, 1.); vV = -v.xyz; vN = normalMatrix * normal; gl_Position = projectionMatrix * v; }`,
-        fragmentShader: `uniform vec3 f; varying float t; varying vec3 vN, vV; void main(){ float k = pow(abs(dot(normalize(vN), normalize(vV))), 2.2); gl_FragColor = vec4(f * k * pow(1. - t, 1.6) * .17, 1.); }`,
-      }),
-    ),
-  );
-  m.position.copy(A);
-  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), B.sub(A).normalize());
-  m.renderOrder = 7;
   return m;
 }

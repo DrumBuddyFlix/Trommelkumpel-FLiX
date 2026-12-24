@@ -218,7 +218,7 @@ else:
         if '.lid' in o.name: o.hide_render = True
     s.render.bake.target = 'VERTEX_COLORS'; b = s.render.bake; b.use_pass_direct = b.use_pass_indirect = b.use_pass_diffuse = b.use_pass_emit = True; b.use_pass_glossy = b.use_pass_transmission = False; s.cycles.samples = max(8, 96//QT)
     glied = lambda o: o.name.split('.')[1][:3] in ('arm', 'flu')
-    mimik = lambda o: o.name.split('.')[1][:4] in ('gesi', 'auge', 'mund', 'brau')     # liegt das Gesicht beim Backen auf dem Kessel, bleiben rundherum dunkle Flecken
+    mimik = lambda o: o.name.split('.')[1][:4] in ('gesi', 'auge', 'mund', 'zung', 'brau')     # liegt das Gesicht beim Backen auf dem Kessel, bleiben rundherum dunkle Flecken
     for o in G['f']:                     # Arme und Rumpf ohne einander, sonst wandern gebackene Schatten mit
         for q in G['f']: q.hide_render = '.lid' in q.name or (glied(q) != glied(o)) or (WER == 'wirbel' and mimik(q) and not mimik(o))
         o.hide_render = False; auswahl([o]); bpy.ops.object.bake(type='COMBINED', use_clear=True); o.hide_render = '.lid' in o.name

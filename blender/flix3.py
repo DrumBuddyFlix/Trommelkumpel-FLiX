@@ -64,17 +64,13 @@ knete(haarform, HAAR, 'haar', .021, 4, relief, 25000 if V3 != 'C' else 33000)
 smile = lambda a: (math.cos(a), math.sin(a)*(1 if a > PI else (.42 if V3 != 'B' else .80))-.16*(1-math.cos(a)**2)*(a < PI)+.20*math.cos(a)**2)
 scheibe(gf, 0, MZ+.02, mx+.05, mz+.07, .020, MUND, 'mund', 6, 48, smile)
 zah = lambda a: (math.cos(a), (math.sin(a) if a > PI else math.sin(a)*.5)-.30*(1-math.cos(a)**2)*(a < PI)+.30*math.cos(a)**2)
-(scheibe(gf, 0, MZ+mz*.62, mx*.80, mz*.30, .050, ZAHN, 'mund', 4, 40, zah) if V3 != 'B' else scheibe(gf, 0, MZ+mz*.78, mx*.92, mz*.52, .050, ZAHN, 'mund', 5, 44, zah)); scheibe(gf, 0, MZ-mz*.52, mx*.55, mz*.40, .052, ZUNGE, 'mund', 5, 30)
+(scheibe(gf, 0, MZ+mz*.62, mx*.80, mz*.30, .050, ZAHN, 'mund', 4, 40, zah) if V3 != 'B' else scheibe(gf, 0, MZ+mz*.78, mx*.92, mz*.52, .050, ZAHN, 'mund', 5, 44, zah)); scheibe(gf, 0, MZ-mz*.52, mx*.55, mz*.40, .052, ZUNGE, 'zunge', 5, 30)
 def auge3(s, x, z, rx, rz, nm):
     ei = lambda dx, dz: math.sqrt(max(0, 1-(dx/rx)**2-(dz/rz)**2)); g = lambda x_, z_, h: gf(x_, z_, h+.060*ei(x_-x, z_-z)); T = 'auge'+nm
     scheibe(g, x, z, rx, rz, .012, AUGW, 'gesicht', 8, 48); ix, iz = x-s*rx*.10, z-rz*.10; far = (('#0c3f8f', '#1f6fd0', '#58aaf2') if V3 != 'B' else ('#2f5d86', '#4f86b8', '#79acd6')); w = Q.iris
     for k_, h, c in ((1, .032, far[0]), (.86, .036, far[1])): scheibe(g, ix, iz, rx*w*k_, rx*w*k_*1.06, h, lack(c, .2, .045, .0), T, 6, 40)
     scheibe(g, ix, iz-rx*w*.42, rx*w*.52, rx*w*.30, .0395, lack(far[2], .2, .045, .0), T, 4, 28); scheibe(g, ix, iz, rx*w*.52, rx*w*.55, .044, SCHW, T, 5, 32); scheibe(g, ix-rx*.21, iz+rz*.25, rx*.20, rx*.20, .052, GLANZ, T, 3, 24); scheibe(g, ix+rx*.22, iz-rz*.22, rx*.09, rx*.09, .052, GLANZ, T, 2, 16)
     lf = lambda x_, z_, h: gf(x_, z_, h+.072*ei((x_-x)/1.10, (z_-z)/1.09)); scheibe(lf, x, z, rx*1.11, rz*1.10, .060, HAUT, 'lid'+nm, 7, 40); naht([lf(x+rx*1.04*math.cos(a), z+rz*1.0*math.sin(a), .070) for a in [PI+i*PI/14 for i in range(15)]], .013, OHR, 'lid'+nm)
-    # ruhendes Oberlid: nimmt dem Blick das Starre
-    kante = lambda u: Q.lid*(1-u*u)**.5*1.0-.02+.16*u*u*(1 if u*s < 0 else .6); oben = lambda u: max(kante(u), 1.09*math.sqrt(max(0, 1-(u/1.02)**2))); n, m_ = 28, 8; bm = bmesh.new()
-    V = [[bm.verts.new(gf(x+rx*1.07*u, z+rz*lerp(kante(u*.985), oben(u), j/m_), (.010+.030*(1-j/m_)**.5)+.074*ei(rx*.90*u, rz*.92*lerp(kante(u*.985), oben(u), j/m_)))) for j in range(m_+1)] for u in [-.985+1.97*i/n for i in range(n+1)]]
-    [bm.faces.new((V[i][j], V[i+1][j], V[i+1][j+1], V[i][j+1])) for i in range(n) for j in range(m_)]; bm.normal_update(); setze(bm, HAUT, teil='gesicht', **K)
     return gf(x, z+rz*1.10, .03)
 A = {n: auge3(s, s*Q.ax, Q.az, *Q.auge, n) for n, s in (('L', 1), ('R', -1))}
 for s, n in ((1, 'L'), (-1, 'R')): h = Q.az+Q.auge[1]+.105; schlauch([gf(s*(Q.ax-.15), h+.005+Q.brau, .015), gf(s*(Q.ax-.03), h+.038+Q.brau*.5, .028), gf(s*(Q.ax+.10), h+.012, .028), gf(s*(Q.ax+.22), h-.075, .015)], .045, BRAUE, 14, radien=[.036, .052, .046, .020], teil='braue'+n, **K)
@@ -124,8 +120,8 @@ for s, nm in ((-1, 'R'), (1, 'L')):
     dreh([(0, -.66-al), (.165, -.66-al), (.200, -.60-al), (.192, -.52-al), (.200, -.42), (.196, -.30), (.202, -.16), (.200, .0), (.13, .11), (0, .14)], TUERK, seg=36, winkel=180, **g); dreh([(0, -.735-al), (.13, -.74-al), (.180, -.73-al), (.206, -.69-al), (.206, -.62-al), (.18, -.585-al)], ORANGE, seg=36, winkel=180, **g); hand(W @ Matrix.Translation((0, -.01, -.85-al)), T, s, nm == 'R')
     T = 'bein'+nm; x = s*.36*Q.breit; AUS = Matrix.Translation((x, 0, 0)) @ Matrix.Rotation(s*.26, 4, 'Z') @ Matrix.Translation((-x, 0, 0)); dreh([(0, .22), (.215, .22), (.240, .30), (.225, .40), (.235, .50+BL*.4), (.228, .62+BL*.6), (.255, .84+BL), (.26, .95+BL), (0, 1.02+BL)], GRAU, (x, 0, 0), seg=40, winkel=180, teil=T, **K)
     alt = set(teile[('f', T)]); schuh(x, T, .94); [o.data.transform(AUS @ Matrix.Translation((x, 0, 0)) @ Matrix.Diagonal((1.08, 1, 1.02, 1)) @ Matrix.Translation((-x, 0, 0))) for o in teile[('f', T)] if o not in alt]
-KOPF = C-Vector((0, 0, .85)); GEL = {'kopf': KOPF, 'haar': KOPF, 'gesicht': KOPF, 'augeL': C, 'augeR': C, 'lidL': A['L'], 'lidR': A['R'], 'mund': gf(0, MZ+.10), 'braueL': gf(.4, .4), 'braueR': gf(-.4, .4), 'armL': SCH['L'], 'armR': SCH['R'], 'beinL': (.36*Q.breit, 0, .88+BL), 'beinR': (-.36*Q.breit, 0, .88+BL), 'rumpf': (0, 0, .80)}
-KS = Matrix.Translation((0, 0, HZ0)) @ Matrix.Scale(Q.kopf, 4) @ Matrix.Translation((0, 0, -HZ0)); am = lambda n: n[:4] in ('kopf', 'haar', 'gesi', 'auge', 'mund', 'brau') or n[:3] == 'lid'; HO = Matrix.Translation((0, 0, BL))
+KOPF = C-Vector((0, 0, .85)); GEL = {'kopf': KOPF, 'haar': KOPF, 'gesicht': KOPF, 'augeL': C, 'augeR': C, 'lidL': A['L'], 'lidR': A['R'], 'mund': gf(0, MZ+.10), 'zunge': gf(0, MZ-mz*.9), 'braueL': gf(.4, .4), 'braueR': gf(-.4, .4), 'armL': SCH['L'], 'armR': SCH['R'], 'beinL': (.36*Q.breit, 0, .88+BL), 'beinR': (-.36*Q.breit, 0, .88+BL), 'rumpf': (0, 0, .80)}
+KS = Matrix.Translation((0, 0, HZ0)) @ Matrix.Scale(Q.kopf, 4) @ Matrix.Translation((0, 0, -HZ0)); am = lambda n: n[:4] in ('kopf', 'haar', 'gesi', 'auge', 'mund', 'zung', 'brau') or n[:3] == 'lid'; HO = Matrix.Translation((0, 0, BL))
 GEL = {k: (Vector(v) if k[:4] == 'bein' else HO @ (KS @ Vector(v) if am(k) else Vector(v))) for k, v in GEL.items()}
 for (g_, t_), L_ in teile.items():
     if g_ == 'f' and t_[:4] != 'bein': [o.data.transform(HO @ KS if am(t_) else HO) for o in L_]

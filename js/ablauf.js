@@ -48,10 +48,8 @@ export function laeufeWeiter(dtEcht) {
 }
 
 /* ---------- Überblenden und Hinweis ---------- */
-export async function blende(zu, dunkel) {
-  const b = $('blende');
-  if (zu) b.classList.toggle('dunkel', !!dunkel);
-  b.classList.toggle('zu', zu);
+export async function blende(zu) {
+  $('blende').classList.toggle('zu', zu);
   await warte(0.45);
 }
 export function hinweis(text) {
@@ -85,7 +83,7 @@ export function blaseFolgt() {
   let imBild = false;
   if (blase.vonFlix) {
     spiel.flix.kopf.getWorldPosition(punkt);
-    punkt.y += 0.72;
+    punkt.y += 0.66;
     punkt.project(kamera);
     imBild = punkt.z < 1 && Math.abs(punkt.x) < 0.95 && Math.abs(punkt.y) < 1.1;
     if (imBild) {

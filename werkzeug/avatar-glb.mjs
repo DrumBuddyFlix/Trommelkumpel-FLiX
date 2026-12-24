@@ -3,9 +3,10 @@
  *  Die Bewegungen entsprechen js/flix.js, aber mit Takten, die sauber von vorn beginnen. */
 import fs from 'node:fs';
 import zlib from 'node:zlib';
+import { KIEFER_TEILE, kieferVersatz } from '../js/kiefer.js';
 
 const WURZEL = new URL('../', import.meta.url).pathname;
-const GROESSE = 0.292; // wie in js/flix.js: Flix ist gut 1,3 m hoch
+const GROESSE = 0.292; // als eigene Datei gut 1,3 m hoch; in der App etwas kleiner
 const BILDER_JE_SEKUNDE = 30;
 const FLOAT = 5126;
 const USHORT = 5123;
@@ -23,6 +24,7 @@ const ELTERN = {
   lidL: 'kopf',
   lidR: 'kopf',
   mund: 'kopf',
+  zunge: 'kopf',
   braueL: 'kopf',
   braueR: 'kopf',
 };
@@ -34,7 +36,7 @@ const STOFFE = {
   auge: { roughnessFactor: 0.18 },
   glanzpunkt: { roughnessFactor: 1, leuchtet: 0.9 },
 };
-const LID_OFFEN = 0.001; // offene Lider sind praktisch unsichtbar klein
+const WEG = 0.001; // offene Lider und die Zunge bei geschlossenem Mund: praktisch unsichtbar klein
 
 /* ---------- Raumdatei lesen ---------- */
 function leseFigur(pfad) {
@@ -125,6 +127,7 @@ const spanne = (feld, breite) => {
 
 /** Ein Teil der Figur als Netz, getrennt nach Stoffen, Ursprung im Gelenk */
 function baueNetz(glb, t, gelenk, stoffNummer) {
+  const mitKiefer = KIEFER_TEILE.includes(t.name);
   const gruppen = {};
   for (let i = 0; i < t.dreiecke.length; i += 3)
     (gruppen[stoffVon(t, t.dreiecke[i])] ??= []).push(...t.dreiecke.subarray(i, i + 3));
@@ -133,12 +136,16 @@ function baueNetz(glb, t, gelenk, stoffNummer) {
     const nummern = Uint16Array.from(ecken, (e) => neu.get(e) ?? (neu.set(e, neu.size), neu.size - 1));
     const orte = new Float32Array(neu.size * 3);
     const normalen = new Float32Array(neu.size * 3);
+    const auf = new Float32Array(neu.size * 3); // Versatz bei offenem Mund
     const farben = new Uint16Array(neu.size * 4).fill(65535);
     for (const [alt, i] of neu) {
       const n = [0, 1, 2].map((a) => t.normalen[alt * 4 + a]);
       const l = Math.hypot(...n) || 1;
+      const ort = [0, 1, 2].map((a) => (t.orte[alt * 4 + a] / 32767) * t.mass + t.mitte[a]);
+      const zu = mitKiefer ? kieferVersatz(ort, gelenke.augeL) : [0, 0, 0];
       for (let a = 0; a < 3; a++) {
-        orte[i * 3 + a] = (t.orte[alt * 4 + a] / 32767) * t.mass + t.mitte[a] - gelenk[a];
+        orte[i * 3 + a] = ort[a] + zu[a] - gelenk[a];
+        auf[i * 3 + a] = -zu[a];
         normalen[i * 3 + a] = n[a] / l;
         farben[i * 4 + a] = Math.round((t.farben[alt * 4 + a] / 255) ** 2 * 65535); // in der App als Wurzel gespeichert
       }
@@ -151,9 +158,14 @@ function baueNetz(glb, t, gelenk, stoffNummer) {
       },
       indices: glb.lege(nummern, 'SCALAR', {}, 34963),
       material: stoffNummer[stoff],
+      ...(mitKiefer && { targets: [{ POSITION: glb.lege(auf, 'VEC3', spanne(auf, 3), 34962) }] }),
     };
   });
-  return { name: t.name, primitives };
+  return {
+    name: t.name,
+    primitives,
+    ...(mitKiefer && { weights: [0], extras: { targetNames: ['mundAuf'] } }),
+  };
 }
 
 /* ---------- Bewegungen ---------- */
@@ -163,12 +175,12 @@ const welle = (t, dauer, n, versatz = 0) => Math.sin((t / dauer) * Math.PI * 2 *
 const blinzeln = (t, zeiten) =>
   Math.max(0, ...zeiten.map((z) => (Math.abs(t - z) < 0.1 ? Math.cos(((t - z) / 0.2) * Math.PI) : 0)));
 function lider(zu) {
-  const mass = zu > 0.06 ? [1, zu, 1] : [LID_OFFEN, LID_OFFEN, LID_OFFEN];
+  const mass = zu > 0.06 ? [1, zu, 1] : [WEG, WEG, WEG];
   return { lidL: { mass }, lidR: { mass } };
 }
 const atmen = (a) => [1 + a * 0.005, 1 + a * 0.008, 1 + a * 0.008];
 
-/** Je Bewegung: Dauer in Sekunden und Haltung zum Zeitpunkt t (dreh = Winkel um x, y, z; schieb = Versatz zum Gelenk) */
+/** Je Bewegung: Dauer in Sekunden und Haltung zum Zeitpunkt t (dreh = Winkel um x, y, z; schieb = Versatz zum Gelenk, auf = Mund) */
 const BEWEGUNGEN = {
   stehen: {
     dauer: 6.6,
@@ -228,7 +240,8 @@ const BEWEGUNGEN = {
     dauer: 1.6,
     haltung(t) {
       const laut = 0.5 + 0.28 * welle(t, 1.6, 5) + 0.22 * welle(t, 1.6, 3, 1);
-      return { mund: { mass: [1 - laut * 0.1, 1 + laut * 0.28, 1] } };
+      const auf = Object.fromEntries(KIEFER_TEILE.map((n) => [n, { auf: [laut] }]));
+      return { ...auf, zunge: { ...auf.zunge, mass: [laut, laut, laut] } };
     },
   },
   nicken: {
@@ -247,6 +260,7 @@ function quaternion([x, y, z]) {
 const SPUREN = {
   dreh: { path: 'rotation', type: 'VEC4', wert: (w) => quaternion(w) },
   mass: { path: 'scale', type: 'VEC3', wert: (w) => w },
+  auf: { path: 'weights', type: 'SCALAR', wert: (w) => w },
   schieb: { path: 'translation', type: 'VEC3', wert: (w, ruhe) => w.map((x, i) => x + ruhe[i]) },
 };
 function baueBewegung(glb, name, { dauer, haltung }, knoten) {
@@ -285,7 +299,7 @@ const knoten = [
     const k = { name, translation: gelenke[name].map((x, i) => x - eltern[i]) };
     const t = teile.findIndex((x) => x.name === name);
     if (t >= 0) k.mesh = t;
-    if (name.startsWith('lid')) k.scale = [LID_OFFEN, LID_OFFEN, LID_OFFEN];
+    if (name.startsWith('lid') || name === 'zunge') k.scale = [WEG, WEG, WEG];
     if (kinder(name).length) k.children = kinder(name);
     return k;
   }),

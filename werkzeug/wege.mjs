@@ -4,8 +4,8 @@ import fs from 'fs';
 import zlib from 'zlib';
 const W = new URL('../', import.meta.url).pathname,
   S = 0.08,
-  ABSTAND = { diele: 0.24, stube: 0.22, trommel: 0.2, studio: 0.2 };
-const STEH = { diele: [0, 4.72], stube: [0.08, 2.75], trommel: [0, 3.1], studio: [0, 3.1] },
+  ABSTAND = { diele: 0.24, studio: 0.2 };
+const STEH = { diele: [0, 4.72], studio: [0, 3.1] },
   aus = {};
 for (const ort of Object.keys(STEH)) {
   if (!fs.existsSync(`${W}welt/${ort}.bin`)) continue;

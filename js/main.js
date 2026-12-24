@@ -22,7 +22,7 @@ import { holeFigur } from './figuren.js';
 import { betrete, hole } from './raeume.js';
 import { tastenLauf } from './laufen.js';
 import { vorDemHaus } from './szenen.js';
-import { tippRing } from './eingabe.js';
+import { leisteWeiter, tippRing } from './eingabe.js';
 import { schwung, spiel } from './spiel.js';
 
 /* ---------- Bewegliches im Raum ---------- */
@@ -81,6 +81,7 @@ function schritt(dt) {
   figurenWeiter(dt);
   raumWeiter(dt, zeit.value);
   blaseFolgt();
+  leisteWeiter();
 }
 let vorher = 0;
 function tick(jetzt) {

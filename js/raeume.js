@@ -2,7 +2,7 @@
 import { THREE, klein } from './welt.js';
 import { leuchtplaetze } from './stoffe.js';
 import { ferne, ladeOrt, ortsDateien } from './laden.js';
-import { feuer, schein, staub, strahl } from './lebendig.js';
+import { feuer, schein, staub } from './lebendig.js';
 import { gras } from './gras.js';
 import { v3 } from './hilfen.js';
 import { baueSpiegel } from './spiegel.js';
@@ -10,7 +10,7 @@ import { baueMarken } from './gehen.js';
 import { ORTE, wegX } from './orte.js';
 import { kamera, renderer, szene } from './buehne.js';
 import { geradeaus, stand, stelleStandpunkt, winkelNeu, zoomZurueck } from './blickfeld.js';
-import { beleuchte, flixPlatz, stelleWirbel } from './figuren.js';
+import { beleuchte, flixBleibt, flixPlatz, stelleWirbel } from './figuren.js';
 import { hinweis } from './ablauf.js';
 import { spiel } from './spiel.js';
 
@@ -43,16 +43,13 @@ const AUSSTATTUNG = {
       staub([-3, 0.3, 1], [2, 2.6, 5], 80),
     );
   },
-  stube(w) {
-    w.obj.add(staub([-1.6, 0.3, -3], [1.8, 2.2, 1.5], 90, [1, 0.72, 0.4]));
-  },
   studio(w) {
     w.obj.add(staub([-2.4, 0.4, -1.8], [2.4, 2.4, 2.6], 80, [1, 0.85, 0.65]));
   },
 };
 /** Was jeder Ort haben kann; steht in den Raumdaten aus Blender (kopf) */
 function statteAus(w, name) {
-  const { birnen, glimm, spiegel, strahlen, spulen, pendel } = w.kopf;
+  const { birnen, glimm, spiegel, spulen, pendel } = w.kopf;
   const draussen = name === 'aussen';
   if (birnen?.length) w.obj.add(schein(birnen, draussen ? 0.8 : 0.42, undefined, draussen ? 0.5 : 0.34));
   if (glimm?.length) w.obj.add(schein(glimm, 1.5, [1, 0.66, 0.32], 0.22));
@@ -64,10 +61,6 @@ function statteAus(w, name) {
       w.spiegel.weg();
       raumWeg();
     };
-  }
-  if (strahlen) {
-    for (const s of strahlen) w.obj.add(strahl(s.slice(0, 3), s.slice(3, 6), s.slice(6)));
-    w.obj.add(staub([-1.8, 0.4, -1.2], [1.8, 2.5, 1.4], 80, [1, 0.9, 0.75]));
   }
   w.spulen = spulen?.map(([x, y, z, ...achse], i) => ({
     gruppe: anDrehpunkt(w, w.teil['spule' + (i + 1)], [x, y, z]),
@@ -127,6 +120,7 @@ export function betrete(name, nahtlos = false) {
   raeumeAuf(name);
   Object.assign(spiel, { welt, ort: name, nah: null, platz: null });
   hinweis();
+  flixBleibt();
   szene.add(welt.obj);
   document.body.dataset.ort = name;
   beleuchte();
@@ -153,8 +147,6 @@ export function betrete(name, nahtlos = false) {
 
 /** Nachbarräume in Ruhe nacheinander in den Zwischenspeicher holen */
 const NACHBARN = {
-  trommel: ['boden', 'wand', 'moeb', 'inst'],
-  stube: ['boden', 'wand', 'moeb'],
   studio: ['boden', 'wand', 'moeb', 'inst'],
 };
 let vorgeladen = false;

@@ -14,7 +14,11 @@ export async function ladeFlix(datei = new URL('./flix.glb', import.meta.url).hr
   const { scene: objekt, animations } = await new GLTFLoader().loadAsync(datei);
   const mischer = new THREE.AnimationMixer(objekt);
   const bewegungen = Object.fromEntries(animations.map((a) => [a.name, mischer.clipAction(a)]));
-  const mund = objekt.getObjectByName('mund');
+  const zunge = objekt.getObjectByName('zunge');
+  const kiefer = [];
+  objekt.traverse((o) => {
+    if (o.morphTargetInfluences) kiefer.push(o);
+  });
   let laufend = null;
 
   /** Bewegung in Dauerschleife, weich aus der vorigen heraus */
@@ -40,7 +44,8 @@ export async function ladeFlix(datei = new URL('./flix.glb', import.meta.url).hr
   }
   /** Mund nach echter Lautstärke einer Aufnahme öffnen, 0 bis 1 (statt rede) */
   function mundAuf(laut) {
-    mund.scale.set(1 - laut * 0.1, 1 + laut * 0.28, 1);
+    for (const o of kiefer) o.morphTargetInfluences[0] = laut;
+    zunge.scale.setScalar(Math.max(0.001, laut));
   }
   spiele('stehen');
   return { objekt, spiele, nicke, rede, mundAuf, bewegungen, weiter: (dt) => mischer.update(dt) };

@@ -14,13 +14,14 @@ const lichtwerte = () => ({
   licht: { value: v3(0, 1, 0) },
   lichtF: { value: v3(1, 1, 1) },
   umf: { value: 1 },
+  zu: { value: 0 },
 });
-/** Eckpunkte tragen Farbe und Rauheit (c) und die Art der Oberfläche (u): Haut, Haar, Stoff oder glatt */
+/** Eckpunkte tragen Farbe und Rauheit (c) und die Art der Oberfläche (u): Haut, Haar, Stoff oder glatt; kiefer = Versatz bei geschlossenem Mund (nur Flix) */
 function figurStoff(U) {
   return new THREE.ShaderMaterial({
     uniforms: U,
     side: THREE.DoubleSide,
-    vertexShader: `attribute vec4 c; attribute vec2 u; varying vec3 vP, vN, vO; varying vec2 vU; varying vec4 vC; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vO = position; vN = normalize(mat3(modelMatrix) * normal); vU = u; vC = c; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    vertexShader: `attribute vec4 c; attribute vec2 u; attribute vec3 kiefer; uniform float zu; varying vec3 vP, vN, vO; varying vec2 vU; varying vec4 vC; void main(){ vec4 w = modelMatrix * vec4(position + kiefer * zu, 1.); vP = w.xyz; vO = position; vN = normalize(mat3(modelMatrix) * normal); vU = u; vC = c; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: `uniform vec3 licht, lichtF; uniform float umf; varying vec3 vP, vN, vO; varying vec2 vU; varying vec4 vC; ${TON} ${SPIEGEL}
     void main(){ vec3 a = vC.rgb * vC.rgb, V = normalize(cameraPosition - vP), N = normalize(vN); if(dot(N, V) < 0.) N = -N; float haut = vU.x * (1. - vU.y), haar = vU.x * vU.y, st = (1. - vU.x) * vU.y, r = vC.a;
       if(st > .5){ vec3 q = vO * 210.; float f = 1. - smoothstep(.25, 1.1, fwidth(q.y)); float w = sin(q.x + q.z) * sin(q.y); a *= 1. + w * .10 * f; }
@@ -68,7 +69,13 @@ export async function ladeFigur(datei, groesse, eltern) {
     obj,
     gr,
     st: { modus: 'steht', laut: 0, blick: new THREE.Vector2(), nick: 0 },
+    teile,
+    gelenke: kopf.gelenke,
     kopf: gr.kopf ?? gr.rumpf,
+    /** 0 = Mund offen, 1 = zu */
+    schliesse(zu) {
+      U.zu.value = zu;
+    },
     /** Licht und Spiegelbild des Raums übernehmen */
     ort(welt, licht, farbe, umf = 1) {
       U.env.value = welt.env;

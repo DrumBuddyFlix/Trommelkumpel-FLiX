@@ -4,7 +4,7 @@ import { $, klemm, v3 } from './hilfen.js';
 import { still, trommel, wecke } from './klang.js';
 import { baueTipp } from './gehen.js';
 import { oeffneKleines, oeffneMetronom, oeffneModul, oeffneUebungen, popOffen, schliesse } from './popup.js';
-import { ORTE, STATION, TROMMELN } from './orte.js';
+import { ORTE } from './orte.js';
 import { kamera } from './buehne.js';
 import { schau } from './blickfeld.js';
 import { hinweis, schweig } from './ablauf.js';
@@ -14,13 +14,17 @@ import { begruesse, geheInRaum, geheInsHaus, weiter, zurueck } from './szenen.js
 import { schwung, spiel } from './spiel.js';
 
 /* ---------- Was passiert bei einem Ding? ---------- */
-const metronomAuf = () => (ORTE[spiel.ort].rhythmusbox ? oeffneModul('metronom') : oeffneMetronom());
+/** Übungsplatz, an dem man gerade sitzt, sonst der ganze Raum; leer = hier gibt es keine Übungen */
+const station = () => spiel.nah?.station ?? ORTE[spiel.ort]?.station;
+export function leisteWeiter() {
+  $('leiste').hidden = spiel.beschaeftigt || !station();
+}
 export function benutze(id) {
   const o = ORTE[spiel.ort];
   const d = o.dinge[id] ?? o[id];
   if (d.geh) return geheInRaum(d.geh);
-  if (id === 'metronom') return metronomAuf();
-  if (d.ueb) return oeffneUebungen(STATION[spiel.ort]);
+  if (id === 'metronom') return oeffneMetronom();
+  if (d.ueb) return oeffneUebungen(station());
   if (d.modul) return oeffneModul(d.modul);
   if (d.klein) return oeffneKleines(d.klein);
   if (id === 'ofen') spiel.welt.feuer.material.uniforms.mehr.value = 1;
@@ -54,8 +58,8 @@ const trifftVor = (weite) =>
   strahl.ray.intersectBox(kasten, treffer) && treffer.distanceTo(strahl.ray.origin) < weite;
 function getroffeneFigur(weite) {
   for (const [figur, hoehe, breit] of [
-    [spiel.flix, 1.3, 0.27],
-    [spiel.wirbel, 0.45, 0.2],
+    [spiel.flix, 1.2, 0.25],
+    [spiel.wirbel, 0.4, 0.18],
   ]) {
     const { x, y, z } = figur.obj.position;
     kasten.min.set(x - breit, y, z - breit);
@@ -65,15 +69,16 @@ function getroffeneFigur(weite) {
   return null;
 }
 /** Der Kessel der Bassdrum ist hinten offen: Wer hineintippt, trifft sonst den Teppich dahinter */
-function inDieBassdrum(weite) {
-  const [x, y, z, radius] = TROMMELN.kick;
+function inDieBassdrum(kick, weite) {
+  if (!kick) return false;
+  const [x, y, z, radius] = kick;
   treffer.set(x, y, z);
   return strahl.ray.distanceToPoint(treffer) < radius * 0.8 && strahl.ray.origin.distanceTo(treffer) < weite;
 }
-function getroffeneTrommel(p) {
+function getroffeneFlaeche(flaechen, p) {
   let naechste = 1.12;
   let id = null;
-  for (const [name, [x, y, z, radius]] of Object.entries(TROMMELN)) {
+  for (const [name, [x, y, z, radius]] of Object.entries(flaechen)) {
     const abstand = Math.hypot(p.x - x, p.y - y, p.z - z) / radius;
     if (abstand < naechste) {
       naechste = abstand;
@@ -130,14 +135,17 @@ function getippt(x, y) {
     geheZu(p.x, p.z);
   } else if (p.y < 2.3) geheZu(p.x, p.z, [p.x, klemm(p.y, 0.4, 1.6), p.z]);
 }
-/** Trommeln klingen sofort beim Aufsetzen, jeder Finger für sich; true, wenn eine getroffen wurde */
+/** Pad und Trommeln klingen sofort beim Aufsetzen, jeder Finger für sich; true, wenn etwas getroffen wurde */
 function trommleMit(x, y) {
-  if (spiel.ort !== 'trommel' || popOffen()) return false;
+  const flaechen = spiel.nah?.schlag;
+  if (!flaechen || spiel.beschaeftigt || popOffen()) return false;
   const { punkt, weite } = triff(x, y);
-  if (!punkt || getroffeneFigur(weite)) return false;
-  const id = (punkt.y >= BODEN_BIS && getroffeneTrommel(punkt)) || (inDieBassdrum(weite) && 'kick');
+  if (!punkt) return false;
+  const id =
+    (punkt.y >= BODEN_BIS && getroffeneFlaeche(flaechen, punkt)) ||
+    (inDieBassdrum(flaechen.kick, weite) && 'kick');
   if (!id) return false;
-  if (!spiel.beschaeftigt) ruhe();
+  ruhe();
   schlage(id);
   return true;
 }
@@ -218,11 +226,11 @@ $('los').onclick = begruesse;
 $('zurueck').onclick = zurueck;
 $('uebKnopf').onclick = () => {
   still();
-  oeffneUebungen(STATION[spiel.ort]);
+  oeffneUebungen(station());
 };
 $('metKnopf').onclick = () => {
   still();
-  metronomAuf();
+  spiel.nah?.rhythmusbox ? oeffneModul('metronom') : oeffneMetronom();
 };
 $('figKnopf').onclick = andereFiguren;
 

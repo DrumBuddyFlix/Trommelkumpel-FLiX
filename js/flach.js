@@ -123,7 +123,7 @@ async function flach(name, fuss, gelenk, gross = 1) {
     },
     ort(welt, licht, farbe) {
       const m = Math.max(...farbe),
-        h = welt.name === 'trommel' ? 0.8 : welt.name === 'aussen' ? 0.95 : 0.93;
+        h = welt.name === 'aussen' ? 0.95 : 0.93;
       U.ton.value.set(h, h * l(1, farbe[1] / m, 0.22), h * l(1, farbe[2] / m, 0.3));
     },
     weg() {
@@ -149,17 +149,22 @@ function lidschlag() {
 }
 
 export async function flixFlach() {
-  const f = await flach('flix2d', [340, 462], {
-      beinL: [318, 396],
-      beinR: [362, 396],
-      armL: [285, 322],
-      handL: [285, 322],
-      armR: [400, 312],
-      peace: [400, 312],
-      kopf: [340, 300],
-      augen: [340, 201.7],
-      mund: [340, 266],
-    }),
+  const f = await flach(
+      'flix2d',
+      [340, 462],
+      {
+        beinL: [318, 396],
+        beinR: [362, 396],
+        armL: [285, 322],
+        handL: [285, 322],
+        armR: [400, 312],
+        peace: [400, 312],
+        kopf: [340, 300],
+        augen: [340, 201.7],
+        mund: [340, 266],
+      },
+      0.92,
+    ),
     { obj, blatt, st, an } = f,
     lid = lidschlag(),
     bl = new THREE.Vector2();
@@ -232,7 +237,7 @@ export async function wirbelFlach() {
       'wirbel2d',
       [150, 345],
       { fluegelL: [84, 165], fluegelR: [216, 165], locke: [150, 110], armR: [226, 206], lider: [150, 192] },
-      0.47,
+      0.41,
     ),
     { blatt, st, an } = f,
     lid = lidschlag(),

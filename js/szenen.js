@@ -2,7 +2,7 @@
 import { $, klemm, misch, sanft, v3 } from './hilfen.js';
 import { baueTor, TOR } from './tor.js';
 import { sprich, still, wecke } from './klang.js';
-import { EINGANG, ORTE, wegX } from './orte.js';
+import { ORTE, wegX } from './orte.js';
 import { kamera } from './buehne.js';
 import { grund, stand } from './blickfeld.js';
 import { blende, brichAllesAb, fehler, hinweis, lauf, sage, schweig, springe, warte } from './ablauf.js';
@@ -201,14 +201,11 @@ export async function geheInRaum(name) {
   spiel.beschaeftigt = true;
   schweig();
   still();
-  const { ding, text, stimme } = EINGANG[name];
-  const d = ORTE.diele.dinge[ding];
+  const d = ORTE.diele.dinge[name];
   const laedt = hole(name);
   laedt.catch(() => {}); // wird unten behandelt, wenn man angekommen ist
   const blendeZu = (t) => {
-    if (t <= 0.72) return;
-    $('blende').classList.toggle('dunkel', !!ORTE[name].dunkel);
-    $('blende').classList.add('zu');
+    if (t > 0.72) $('blende').classList.add('zu');
   };
   await laufe([d.blick[0], d.blick[2]], { y: d.blick[1], ziel: d.ziel, max: 3, jeSchritt: blendeZu });
   await warte(0.2);
@@ -220,13 +217,12 @@ export async function geheInRaum(name) {
   }
   betrete(name);
   spiel.flix.st.modus = 'winkt';
-  $('leiste').hidden = false;
   await warte(0.2);
   blende(false);
   await trittVor(0.5, 1.7);
   spiel.beschaeftigt = false;
-  sage(text, 6);
-  (stimme ? sprich(stimme) : warte(2.4)).then(() => {
+  sage(ORTE[name].empfang, 6);
+  warte(2.4).then(() => {
     spiel.flix.st.modus = 'steht';
   });
 }
@@ -234,8 +230,7 @@ async function zurueckInDiele() {
   spiel.beschaeftigt = true;
   still();
   schweig();
-  $('leiste').hidden = true;
-  await blende(true, ORTE[spiel.ort].dunkel);
+  await blende(true);
   betrete('diele');
   spiel.flix.st.modus = 'steht';
   await warte(0.1);

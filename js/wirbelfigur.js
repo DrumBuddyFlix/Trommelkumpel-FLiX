@@ -4,7 +4,7 @@ import { misch } from './hilfen.js';
 import { ladeFigur, mienen } from './figur.js';
 import { baueFlug } from './flug.js';
 
-const GROESSE = 0.15;
+const GROESSE = 0.13;
 
 export async function baueWirbel() {
   const f = await ladeFigur('welt/wirbel.bin', GROESSE, {

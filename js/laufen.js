@@ -6,6 +6,8 @@ import { ORTE } from './orte.js';
 import { auge, grund, loesen, schau, sicht, stand, stelleStandpunkt, zoomZurueck } from './blickfeld.js';
 import { brichAb, hinweis, lauf, sage, schweig } from './ablauf.js';
 import { popOffen } from './popup.js';
+import { flixPlatz, schickeFlix } from './figuren.js';
+import { sprich } from './klang.js';
 import { spiel } from './spiel.js';
 
 const AUGENHOEHE = 1.45;
@@ -88,7 +90,9 @@ export async function geheVor(d) {
   spiel.nah = d;
   await laufe([d.blick[0], d.blick[2]], { y: d.blick[1], ziel: d.ziel, genau: d.genau });
   spiel.beschaeftigt = false;
-  if (d.satz) sage(d.satz, 4, false);
+  if (d.satz) sage(d.satz, 4, !!d.stimme);
+  if (d.stimme) sprich(d.stimme);
+  if (d.flix) schickeFlix(d.flix); // erst wenn man sitzt, sonst läuft er einem vor die Füße
 }
 
 /** Irgendwohin auf dem Boden */
@@ -130,6 +134,7 @@ export async function zurMitte() {
   stelleStandpunkt(o);
   spiel.nah = null;
   spiel.beschaeftigt = false;
+  schickeFlix(flixPlatz(o));
 }
 
 /* ---------- Tasten: gehalten = laufen ---------- */

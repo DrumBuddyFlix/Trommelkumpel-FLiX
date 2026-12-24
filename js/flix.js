@@ -2,9 +2,27 @@
 import { THREE } from './welt.js';
 import { misch } from './hilfen.js';
 import { ladeFigur, mienen } from './figur.js';
+import { KIEFER_TEILE, kieferVersatz } from './kiefer.js';
 
-const GROESSE = 0.292; // damit ist Flix gut 1,3 m hoch
+const GROESSE = 0.268; // damit ist Flix gut 1,2 m hoch
 const WINKEN = 1.5; // Winkel des winkenden Arms
+
+/** Jedem Punkt mitgeben, wohin er rückt, wenn der Mund zugeht */
+function haengeKieferEin({ teile, gelenke }) {
+  for (const { n, geo, m, s } of teile) {
+    if (!KIEFER_TEILE.includes(n)) continue;
+    const ort = geo.attributes.position;
+    const versatz = new Float32Array(ort.count * 3);
+    for (let i = 0; i < ort.count; i++) {
+      const punkt = [ort.getX(i) * s + m[0], ort.getY(i) * s + m[1], ort.getZ(i) * s + m[2]];
+      versatz.set(
+        kieferVersatz(punkt, gelenke.augeL).map((w) => w / s),
+        i * 3,
+      );
+    }
+    geo.setAttribute('kiefer', new THREE.BufferAttribute(versatz, 3));
+  }
+}
 
 export async function baueFlix() {
   const f = await ladeFigur('welt/flixB.bin', GROESSE, {
@@ -21,12 +39,14 @@ export async function baueFlix() {
       lidL: 'kopf',
       lidR: 'kopf',
       mund: 'kopf',
+      zunge: 'kopf',
       braueL: 'kopf',
       braueR: 'kopf',
     }),
     { obj, gr, st } = f,
     miene = mienen(gr),
     bl = new THREE.Vector2();
+  haengeKieferEin(f);
   let t = 0,
     w = 0,
     mu = 0,
@@ -58,7 +78,9 @@ export async function baueFlix() {
       Math.sin(t * 0.9) * 0.03 + w * Math.sin(t * 3.7) * 0.03 + bl.x * 0.05,
     );
     miene(dt, bl.x + Math.sin(t * 0.37) * 0.3, bl.y);
-    gr.mund.scale.set(1 - mu * 0.1, 1.12 + mu * 0.16, 1);
+    f.schliesse(1 - mu);
+    gr.zunge.visible = mu > 0.05; // nur beim Reden zu sehen
+    gr.zunge.scale.setScalar(Math.max(0.05, mu));
     const br = mu * 0.05 + w * 0.045 + Math.max(0, Math.sin(t * 0.53)) * 0.02;
     gr.braueL.position.y = gr.braueL.ruhe.y + br;
     gr.braueR.position.y = gr.braueR.ruhe.y + br * 0.8;
