@@ -108,7 +108,7 @@ const RUNDGAENGE = {
     await t.bis('aufgewacht', (s) => s.katze !== 'schlaeft');
     await t.bis('fragt nach Futter', (s) => s.katze === 'fragt' && s.hinweis);
     await t.bild('fragt');
-    await t.schauHinunter();
+    await t.schau(0, -0.35);
     await t.tippeAufPunkt(1.3, 0, -4.3);
     await t.bis('läuft zum Napf', (s) => s.katze === 'laeuft' && !s.hinweis);
     await t.bis('frisst', (s) => s.katze === 'frisst');
@@ -208,7 +208,9 @@ const RUNDGAENGE = {
   },
   async pad(t) {
     await t.direktRein();
-    await t.tippeAufPunkt(-1.4, 0.01, 2.45); // Teppich
+    await t.klick('#wahlUmgucken');
+    await t.schau(0.4, 0); // hochkant liegt der Teppich neben dem Bild
+    await t.tippeAufPunkt(-1.4, 0.01, 2.45);
     await t.bis('Tipp auf den Teppich: am Pad', (s) => s.nah && !s.beschaeftigt && s.leiste);
     await t.bild('sitzplatz');
     t.pruefe('Pad klingt', (await t.schlageAuf(['pad'])).length === 1);

@@ -181,8 +181,9 @@ async function bereiteVor(browser, adresse, { name, format, gesperrt }) {
         const echt = performance.now.bind(performance);
         performance.now = () => echt() + m * 60000;
       }, minuten),
-    async schauHinunter() {
-      await seite.evaluate(() => window.pruefling.schwenke(0, -0.35));
+    /** Umschauen im Bogenmaß: links und hinauf sind positiv */
+    async schau(links, hinauf) {
+      await seite.evaluate((w) => window.pruefling.schwenke(...w), [links, hinauf]);
       await seite.waitForTimeout(1500);
     },
     async starteRhythmusBox() {
