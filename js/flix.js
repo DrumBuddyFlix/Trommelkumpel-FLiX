@@ -6,6 +6,7 @@ import { KIEFER_TEILE, kieferVersatz } from './kiefer.js';
 
 const GROESSE = 0.268; // damit ist Flix gut 1,2 m hoch
 const WINKEN = 1.5; // Winkel des winkenden Arms
+const ZEIGEN = [0.8, 0.15]; // Winkel des Arms mit dem Stock: auf die obere und die untere Sprechblase
 
 /** Jedem Punkt mitgeben, wohin er rückt, wenn der Mund zugeht */
 function haengeKieferEin({ teile, gelenke }) {
@@ -50,12 +51,16 @@ export async function baueFlix() {
   let t = 0,
     w = 0,
     mu = 0,
-    gehn = 0;
+    gehn = 0,
+    zeigt = 0,
+    zeigArm = ZEIGEN[0];
   f.bewege = (dt, gast) => {
     t += dt;
     const k = 1 - Math.exp(-dt * 7);
     w = misch(w, st.modus === 'winkt' ? 1 : 0, k);
     gehn = misch(gehn, st.modus === 'geht' ? 1 : 0, k);
+    zeigt = misch(zeigt, st.modus === 'zeigt' ? 1 : 0, k);
+    zeigArm = misch(zeigArm, ZEIGEN[st.zeigtAuf ?? 0], k);
     mu = misch(mu, st.laut, 1 - Math.exp(-dt * 26));
     const blick = gastblick(dt, gast, st.modus !== 'geht');
     const s = Math.sin(t * 7.6) * gehn,
@@ -67,9 +72,9 @@ export async function baueFlix() {
     gr.rumpf.scale.set(1 + at * 0.005, 1 + at * 0.008, 1 + at * 0.008);
     gr.armL.rotation.set(-s * 0.62 - w * 0.15, 0, 0.04 + at * 0.02 + w * 0.14);
     gr.armR.rotation.set(
-      misch(s * 0.62, -0.3, w),
+      misch(misch(s * 0.62, -0.3, w), -0.55, zeigt),
       0,
-      misch(-0.04 - at * 0.02, -WINKEN + Math.sin(t * 7.4) * 0.2, w),
+      misch(misch(-0.04 - at * 0.02, -WINKEN + Math.sin(t * 7.4) * 0.2, w), -zeigArm, zeigt),
     );
     st.nick = misch(st.nick, 0, k * 0.4);
     gr.kopf.rotation.set(

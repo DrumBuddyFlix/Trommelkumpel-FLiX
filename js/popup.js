@@ -23,14 +23,18 @@ const BILD = [
   'loopstation',
 ];
 const DARUEBER = '.mbig:not([hidden]), .overlay:not([hidden]), .vb-pop'; // Pop-ups, die die App selbst öffnet und schließt
-export const popOffen = () => stapel.length > 0 || !!document.querySelector(DARUEBER);
+/** Ein Pop-up verdeckt den Raum */
+export const verdeckt = () => stapel.length > 0 || !!document.querySelector(DARUEBER);
+/** Irgendein Fenster ist offen, auch die Stoppuhr, hinter der der Raum weiterläuft */
+export const popOffen = () => verdeckt() || !!document.querySelector('.fenster:not([hidden])');
+export const uebungOffen = () => stapel.at(-1) === 'modul';
 const TAFEL = {
   pad: ['Übungen am Pad', 'uebungen'],
   set: ['Übungen am Schlagzeug', 'uebungen'],
   studio: ['Am Mischpult', 'werkstatt'],
 };
 function stand() {
-  document.body.classList.toggle('offen', popOffen());
+  document.body.classList.toggle('offen', verdeckt());
   $('popZu').hidden = !stapel.length;
   const o = stapel.at(-1);
   $('popup').hidden = o !== 'tafel';
@@ -200,6 +204,9 @@ export function schliesse() {
   stand();
   if (!stapel.length) quelle?.focus?.({ preventScroll: true });
   return true;
+}
+export function schliesseAlles() {
+  while (stapel.length) schliesse();
 }
 $('popZu').onclick = schliesse;
 $('popup').addEventListener('click', (e) => {

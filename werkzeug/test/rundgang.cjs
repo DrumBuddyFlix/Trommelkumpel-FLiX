@@ -36,7 +36,10 @@ const RUNDGAENGE = {
     await t.escape('Escape bleibt im Garten', 'aussen');
     await t.tippe(0.45, 0.45);
     await t.bis('durch die Tür im Hauptraum', (s) => s.ort === 'diele' && !s.beschaeftigt);
+    await t.bis('Sprechblasen offen, Flix zeigt darauf', (s) => s.auswahl && s.flix === 'zeigt');
     await t.bild('hauptraum');
+    await t.klick('#wahlUmgucken');
+    await t.bis('umgucken: Blasen zu', (s) => !s.auswahl && s.flix === 'steht' && !s.beschaeftigt);
     await t.benutze('haustuer');
     await t.bis('durch die Haustür in den Garten', (s) => s.ort === 'aussen' && !s.beschaeftigt);
   },
@@ -68,11 +71,58 @@ const RUNDGAENGE = {
     await t.bis('2D-Figuren da', (s) => s.knopf === '2D');
     await t.bild('2d-figuren');
   },
+  /** Übezeit einstellen: Die Uhr läuft nur beim Üben und meldet sich, wenn sie um ist */
+  async uebezeit(t) {
+    await t.direktRein();
+    await t.klick('#wahlZeit');
+    await t.bis('Stoppuhr offen, Blasen zu', (s) => s.zeitwahl && !s.auswahl);
+    await t.klick('#minuten .chip');
+    await t.klick('#stufen .chip:nth-child(2)');
+    await t.bild('stoppuhr');
+    await t.druecke('.hint-start');
+    await t.bis('START: Fenster schrumpft weg', (s) => !s.zeitwahl);
+    await t.pause(1);
+    t.pruefe('wartet noch', (await t.lage()).uhr === '05:00');
+    await t.benutze('pad');
+    await t.bis('am Pad', (s) => s.nah && !s.beschaeftigt);
+    t.pruefe('Hinsetzen allein zählt nicht', (await t.lage()).uhr === '05:00');
+    await t.schlageAuf(['pad']);
+    await t.bis('läuft beim Trommeln', (s) => s.uhrLaeuft && s.uhr < '05:00');
+    await t.bis('bleibt nach einer Pause stehen', (s) => !s.uhrLaeuft);
+    await t.klick('#metKnopf');
+    await t.bis('Metronom offen', (s) => s.offen && !s.laedt);
+    await t.starteRhythmusBox();
+    await t.bis('läuft auch mit dem Metronom', (s) => s.uhrLaeuft);
+    await t.bild('uhr-in-der-uebung');
+    await t.zeitSprung(5);
+    await t.bis('Zeit um: Übung zu, Geschafft!', (s) => s.geschafft && !s.modul);
+    await t.bild('geschafft');
+    await t.klick('#feierabend');
+    await t.bis('Feierabend: Flix winkt vor dem Haus', (s) => s.ort === 'aussen' && s.flix === 'winkt');
+  },
+  /** Die Katze: wecken, füttern, herumlaufen lassen */
+  async katze(t) {
+    await t.direktRein();
+    await t.laufeZu(0.5, -2.9);
+    await t.tippeAufPunkt(-0.15, 0.52, -4.55);
+    await t.bis('aufgewacht', (s) => s.katze !== 'schlaeft');
+    await t.bis('fragt nach Futter', (s) => s.katze === 'fragt' && s.hinweis);
+    await t.bild('fragt');
+    await t.schauHinunter();
+    await t.tippeAufPunkt(1.3, 0, -4.3);
+    await t.bis('läuft zum Napf', (s) => s.katze === 'laeuft' && !s.hinweis);
+    await t.bis('frisst', (s) => s.katze === 'frisst');
+    await t.pause(1);
+    await t.bild('frisst');
+    await t.bis('streunt danach herum', (s) => ['laeuft', 'ruht', 'schmust'].includes(s.katze));
+    await t.benutze('haustuer');
+    await t.bis('im Garten', (s) => s.ort === 'aussen' && !s.beschaeftigt);
+  },
   async schlagzeug(t) {
     await t.direktRein();
     await t.pause(2);
     await t.schauenDenGastAn();
-    await t.tippeAufPunkt(0.55, 0.2, 2.47); // Kreidetafel
+    await t.tippeAufPunkt(1.0, 0.2, 2.47); // Kreidetafel
     await t.bis('Tipp auf die Tafel: auf dem Hocker', (s) => s.nah && !s.beschaeftigt && s.leiste);
     await t.bild('hocker');
     await t.allesImBild();
@@ -112,9 +162,9 @@ const RUNDGAENGE = {
     t.pruefe('dreht sich vor dem Ofen ganz herum', (await t.wische(-320, 0, 12)).gedreht > 2 * Math.PI);
     await t.zoomeHeran();
     for (const [x, z] of [
-      [-3.3, 3.2],
-      [3.2, 2.9],
-      [-3.2, -2.2],
+      [-3.9, 3.2],
+      [3.8, 2.9],
+      [-3.8, -2.4],
     ]) {
       await t.geheAn(x, z);
       const nah = await t.wische(0, -320, 6);
@@ -158,7 +208,7 @@ const RUNDGAENGE = {
   },
   async pad(t) {
     await t.direktRein();
-    await t.tippeAufPunkt(-0.95, 0.01, 2.45); // Teppich
+    await t.tippeAufPunkt(-1.4, 0.01, 2.45); // Teppich
     await t.bis('Tipp auf den Teppich: am Pad', (s) => s.nah && !s.beschaeftigt && s.leiste);
     await t.bild('sitzplatz');
     t.pruefe('Pad klingt', (await t.schlageAuf(['pad'])).length === 1);
@@ -203,6 +253,8 @@ const GESPERRT = { funkloch: 'welt/diele' };
 const FORMATE = {
   haustuer: [700, 480],
   weitertippen: [480, 340],
+  uebezeit: [700, 480],
+  katze: [640, 460],
   hauptraum: [700, 480],
   schlagzeug: [640, 460],
   ecken: [390, 600],

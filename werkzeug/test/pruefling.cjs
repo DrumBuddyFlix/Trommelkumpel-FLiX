@@ -6,7 +6,7 @@ module.exports.richteEin = async () => {
     { spiel, schwung },
     { benutze },
     { geheZu },
-    { auge, grund, schau, stand },
+    { auge, grund, schau, schwenke, stand },
     popup,
     { ORTE },
     { kamera },
@@ -39,6 +39,7 @@ module.exports.richteEin = async () => {
       const vor = grund.clone().sub(stand).setY(0).normalize();
       return frei(spiel.ort, stand.x + vor.x, stand.z + vor.z);
     },
+    schwenke,
     wirbel: () => spiel.wirbel.obj.position.clone().sub(spiel.flix.obj.position),
     oeffneModul: popup.oeffneModul,
     schwung,
@@ -81,6 +82,13 @@ module.exports.richteEin = async () => {
       }),
     lage: () => ({
       ort: spiel.ort,
+      auswahl: !document.getElementById('auswahl').hidden,
+      zeitwahl: !document.getElementById('zeitwahl').hidden,
+      geschafft: !document.getElementById('geschafft').hidden,
+      modul: !document.getElementById('modul').hidden,
+      uhr: document.getElementById('miniZiffern').textContent,
+      uhrLaeuft: document.getElementById('miniuhr').classList.contains('laeuft'),
+      katze: spiel.welt.katze?.tut,
       beschaeftigt: spiel.beschaeftigt,
       nah: !!spiel.nah,
       offen: popup.popOffen(),

@@ -19,25 +19,28 @@ Begehbare Lern-App fürs Schlagzeug, läuft ohne Bauschritt direkt im Browser (t
 
 ## Wo was liegt
 
-| Datei in `js/`                         | Aufgabe                                                                   |
-| -------------------------------------- | ------------------------------------------------------------------------- |
-| `main`                                 | Start und Takt je Bild                                                    |
-| `orte`                                 | Räume als Daten: Plätze, Antippbares, Licht. **Neue Räume beginnen hier** |
-| `raeume`                               | Räume laden, ausstatten, betreten, freigeben                              |
-| `szenen`                               | erzählte Abläufe: Begrüßung, Haustür, Raumwechsel                         |
-| `laufen`, `gehen`, `wege`              | Laufen; Wegsuche; Wegkarten (erzeugt, nicht von Hand ändern)              |
-| `eingabe`                              | Antippen, Finger, Tasten                                                  |
-| `buehne`, `blickfeld`                  | Zeichnen und Bildschärfe; Kamera                                          |
-| `figuren`, `flach`                     | Umschalten und Aufstellen; 2D-Figuren                                     |
-| `flix`, `wirbelfigur`, `figur`, `flug` | 3D-Flix; 3D-Wirbel; gemeinsamer Bau der Figuren; wie Wirbel fliegt        |
-| `schild`                               | das Schild unter Rudi mit dem Rudiment der Woche                          |
-| `kreidetafel`                          | Aufsteller auf den Teppichen am Übungspad und Schlagzeug                  |
-| `kiefer`                               | wie sich Flix’ Mund schließt                                              |
-| `ablauf`, `spiel`, `hilfen`            | Zeitabläufe und Sprechblase; gemeinsamer Zustand; Rechenhelfer            |
-| `popup`                                | Holztafel und Übungsfenster                                               |
-| `laden`, `stoffe`                      | Räume und Bilder holen; Oberflächen                                       |
-| `lebendig`, `gras`, `schatten`         | Staub, Feuer, Lichtschein; Wiese; Schatten der Figuren                    |
-| `welt`, `tor`, `spiegel`               | gemeinsame Grundwerte (Uhr, Bildgröße); Blick durch die Haustür; Spiegel  |
+| Datei in `js/`                          | Aufgabe                                                                   |
+| --------------------------------------- | ------------------------------------------------------------------------- |
+| `main`                                  | Start und Takt je Bild                                                    |
+| `orte`                                  | Räume als Daten: Plätze, Antippbares, Licht. **Neue Räume beginnen hier** |
+| `raeume`                                | Räume laden, ausstatten, betreten, freigeben                              |
+| `szenen`                                | erzählte Abläufe: Begrüßung, Haustür, Raumwechsel                         |
+| `laufen`, `gehen`, `wege`               | Laufen; Wegsuche; Wegkarten (erzeugt, nicht von Hand ändern)              |
+| `eingabe`                               | Antippen, Finger, Tasten                                                  |
+| `buehne`, `blickfeld`                   | Zeichnen und Bildschärfe; Kamera                                          |
+| `figuren`, `flach`                      | Umschalten und Aufstellen; 2D-Figuren                                     |
+| `flix`, `wirbelfigur`, `figur`, `flug`  | 3D-Flix; 3D-Wirbel; gemeinsamer Bau der Figuren; wie Wirbel fliegt        |
+| `schild`                                | das Schild unter Rudi mit dem Rudiment der Woche                          |
+| `kreidetafel`                           | Aufsteller auf den Teppichen am Übungspad und Schlagzeug                  |
+| `kiefer`                                | wie sich Flix’ Mund schließt                                              |
+| `ablauf`, `spiel`, `hilfen`             | Zeitabläufe und Sprechblase; gemeinsamer Zustand; Rechenhelfer            |
+| `popup`                                 | Holztafel und Übungsfenster                                               |
+| `auswahl`                               | Sprechblasen zum Antippen, auf die Flix nach dem Reinkommen zeigt         |
+| `uebezeit`                              | Stoppuhr-Fenster, kleine Uhr; zählt nur, solange geübt wird               |
+| `katze`, `katzenkoerper`, `katzenlaute` | was die Katze tut; wie sie aussieht und sich hält; Miau und Schnurren     |
+| `laden`, `stoffe`                       | Räume und Bilder holen; Oberflächen                                       |
+| `lebendig`, `gras`, `schatten`          | Staub, Feuer, Lichtschein; Wiese; Schatten der Figuren                    |
+| `welt`, `tor`, `spiegel`                | gemeinsame Grundwerte (Uhr, Bildgröße); Blick durch die Haustür; Spiegel  |
 
 Alle übrigen Dateien in `js/`, alles in `modules/` und die Stile in `css/uebungen.css` und `css/spiele.css` stammen unverändert aus der bisherigen App.
 
@@ -49,4 +52,4 @@ Ein neuer Raum braucht: Blender-Datei, Eintrag in `orte`, Tür in einem Nachbarr
 
 ## Räume bauen
 
-`blender/<raum>.py` baut und beleuchtet den Raum (Blender-Python `bpy`). Gemeinsames liegt in `lib` (Formen, Oberflächen, Backen), `moebel`, `pflanzen` und `raum` (Wände, Aussicht, Instrumente, fertiger Ablauf; Vorlage für neue Räume: `noten.py`). `python <raum>.py probe` macht Kontrollbilder, `backen` alles fürs Web, `blender/packen.py` macht daraus die Dateien in `welt/`, danach `npm run wege`. Boden, Wände, Möbel und Raumdatei immer im selben Lauf erzeugen, sonst passt das Licht nicht zu den Möbeln. Die Schrift (Fredoka) kommt über die Umgebungsvariable `FONT`.
+`blender/<raum>.py` baut und beleuchtet den Raum (Blender-Python `bpy`). Gemeinsames liegt in `lib` (Formen, Oberflächen, Backen), `moebel`, `pflanzen`, `durchblick` (was man durch Treppe und Luken vom anderen Stockwerk sieht), `punkte` (Figuren) und `raum` (Wände, Aussicht, Instrumente, fertiger Ablauf; Vorlage für neue Räume: `noten.py`). `python <raum>.py probe` macht Kontrollbilder, `backen` alles fürs Web, `blender/packen.py` macht daraus die Dateien in `welt/`, danach `npm run wege`. Boden, Wände, Möbel und Raumdatei immer im selben Lauf erzeugen, sonst passt das Licht nicht zu den Möbeln. Die Schrift (Fredoka) kommt über die Umgebungsvariable `FONT`.

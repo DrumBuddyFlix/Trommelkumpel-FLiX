@@ -8,13 +8,18 @@ L_, R_, V0, H0 = PI/2, -PI/2, PI, 0
 def platz(x, y, z=0, rot=0, gr='moeb', kipp=(0, 0), sc=1):
     """Koordinaten eines Moebels: danach baut man es um (0, 0, 0) herum, vorn ist -y"""
     return dict(gr=gr, weit=Matrix.LocRotScale(Vector((x, y, z)), Euler((*kipp, rot)), Vector((sc,)*3)))
-def dielen(x0, x1, y0, y1, m, b=.19):
-    n = round((x1-x0)/b); w = (x1-x0)/n; flaeche(x1-x0, y1-y0, lack('#150d08', .95, .01), ((x0+x1)/2, (y0+y1)/2, -.012), gr='boden')
+def dielen(x0, x1, y0, y1, m, b=.19, loch=None):
+    """loch = (x0, x1, y0, y1) bleibt offen"""
+    n = round((x1-x0)/b); w = (x1-x0)/n; L = loch or (x0, x0, y0, y0); fuge = lack('#150d08', .95, .01)
+    for a, e, c, d in ((x0, x1, y0, L[2]), (x0, x1, L[3], y1), (x0, L[0], L[2], L[3]), (L[1], x1, L[2], L[3])):
+        if e-a > .001 and d-c > .001: flaeche(e-a, d-c, fuge, ((a+e)/2, (c+d)/2, -.012), gr='boden')
     for i in range(n):
         y = y0-R.random()*1.4
         while y < y1:
             l = 1.4+R.random()*1.5; a, e = max(y, y0), min(y+l, y1); y += l
-            if e-a > .06: ohne_unten(kiste(e-a-.005, w-.006, .03, m, (x0+w*(i+.5), (a+e)/2, -.015), (0, 0, PI/2), b=.004, gr='boden'))
+            q = x0+w*(i+.5); frei_ = not loch or not L[0] < q < L[1] or e < L[2] or a > L[3]
+            for a_, e_ in ((a, e),) if frei_ else ((a, min(e, L[2])), (max(a, L[3]), e)):
+                if e_-a_ > .06: ohne_unten(kiste(e_-a_-.005, w-.006, .03, m, (q, (a_+e_)/2, -.015), (0, 0, PI/2), b=.004, gr='boden'))
 def fliesen(x0, x1, y0, y1, m, fuge, b=.5):
     nx, ny = round((x1-x0)/b), round((y1-y0)/b); w, t = (x1-x0)/nx, (y1-y0)/ny; flaeche(x1-x0, y1-y0, fuge, ((x0+x1)/2, (y0+y1)/2, -.004), gr='boden')
     for i in range(nx):
@@ -45,8 +50,8 @@ def tisch(w, t, h, platte, bein, g, dick=.045, r=.03):
     kiste(w, t, dick, platte, (0, 0, h-dick/2), b=.012, **g); [kiste(r*2, r*2, h-dick, bein, (q*(w/2-.07), p*(t/2-.07), (h-dick)/2), b=.008, **g) for q in (-1, 1) for p in (-1, 1)]; [kiste(w-.2, .025, .08, bein, (0, p*(t/2-.07), h-dick-.05), b=.006, **g) for p in (-1, 1)]
 def hocker(g, m, h=.62, r=.17):
     rohr(r, .05, m, (0, 0, h), **g); [stab((r*.6*math.cos(a), r*.6*math.sin(a), h-.02), (r*1.15*math.cos(a), r*1.15*math.sin(a), 0), .016, m, 8, **g) for a in (.8, 2.37, 3.94, 5.5)]; schlauch([(r*.95*math.cos(a), r*.95*math.sin(a), h*.35) for a in [i*PI/8 for i in range(16)]], .008, m, 6, True, 1, **g)
-def haengelampe(x, y, z, decke, farbe, W=30):
-    stab((x, y, z), (x, y, decke), .005, SCHWARZ(), 6, gr='moeb'); dreh([(.03, .13), (.06, .11), (.19, 0), (.185, -.005)], farbe, (x, y, z), seg=32, gr='moeb'); kugel(.05, gluehen(GLUT, 9), (x, y, z+.02), sub=2, gr='moeb'); BIRNEN.append((x, y, z, GLUT)); lampe('POINT', (x, y, z-.07), '#ffd9a4', W, .06)
+def haengelampe(x, y, z, decke, farbe, W=30, gr='moeb'):
+    stab((x, y, z), (x, y, decke), .005, SCHWARZ(), 6, gr=gr); dreh([(.03, .13), (.06, .11), (.19, 0), (.185, -.005)], farbe, (x, y, z), seg=32, gr=gr); kugel(.05, gluehen(GLUT, 9), (x, y, z+.02), sub=2, gr=gr); BIRNEN.append((x, y, z, GLUT)); lampe('POINT', (x, y, z-.07), '#ffd9a4', W, .06)
 def topf(r, h, m, g, pos=(0, 0, 0)): dreh([(0, 0), (r*.9, 0), (r, h*.12), (r, h), (r*.92, h), (r*.9, h*.2), (0, h*.18)], m, pos, seg=28, **g)
 def gitarre(g, farbe, art='akustik'):
     """steht auf dem Gurtpin, Saiten nach -y"""

@@ -3,7 +3,7 @@
   "private": true,
   "description": "Begehbare 3D-Fassung von Trommelkumpel Flix",
   "scripts": {
-    "pruefe": "eslint js werkzeug && prettier --check \"js/{main,orte,hilfen,spiel,ablauf,buehne,blickfeld,figuren,schild,raeume,laufen,szenen,eingabe,welt,stoffe,laden,lebendig,gras,schatten,figur,kiefer,kreidetafel,flix,wirbelfigur,flug,flach,gehen,tor,spiegel,popup,klang}.js\" \"werkzeug/**/*.{mjs,cjs}\"",
+    "pruefe": "eslint js werkzeug && prettier --check \"js/{main,orte,hilfen,spiel,ablauf,buehne,blickfeld,figuren,schild,raeume,laufen,szenen,eingabe,welt,stoffe,laden,lebendig,gras,schatten}.js\" \"js/{figur,kiefer,kreidetafel,flix,wirbelfigur,flug,flach,gehen,tor,spiegel,popup,klang,uebezeit,auswahl,katze,katzenkoerper,katzenlaute}.js\" \"werkzeug/**/*.{mjs,cjs}\"",
     "test": "node werkzeug/test/rundgang.cjs",
     "startbild": "node werkzeug/startbild.cjs",
     "webseite": "node werkzeug/webseite.mjs",

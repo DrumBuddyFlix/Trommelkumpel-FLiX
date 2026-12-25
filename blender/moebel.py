@@ -184,13 +184,3 @@ def tuer(x, y, rot, b, h, m, gr='wand', glas=False, rund=False, rahmen=None, kna
 def schildchen(txt, x, y, z, w, h, grund, schrift, rot=0, gr='moeb', unter=None, kipp=0, tief=.03, s=.5):
     M = Matrix.Translation((x, y, z)) @ Euler((0, kipp, rot)).to_matrix().to_4x4(); g = dict(gr=gr, weit=M); kiste(w, tief, h, grund, (0, 0, 0), b=.008, **g); text(txt, h*s, schrift, (0, -tief/2-.001, .12*h if unter else 0), font=FETT, tief=.002, **g)
     if unter: text(unter, h*.24, schrift, (0, -tief/2-.001, -.28*h), font=FETT, tief=.002, **g)
-def katze(x, y, z, rot, gr='moeb'):
-    def f():
-        k = N('katze'); w = k.n('TexWave'); k.l(k.loc(), w.inputs['Vector']); w.inputs['Scale'].default_value = 5.5; w.inputs['Distortion'].default_value = 2.5; fa = k.noise(k.loc((1, 1, 1)), 120, 3, .8)
-        c = k.mix(k.ramp(w.outputs[1], [(.45, 0.), (.7, 1.)]), '#e8963e', '#b85d1b'); c = k.mix(k.ramp(fa, [(.35, .5), (.6, 0.)]), c, '#8d4413'); return k.fertig(c, .95, fa, .8, .008, (.015,)*3, **{'Sheen Weight': .5})
-    m = frei('katze', f); weiss = stoff('#f5e6cf', web=120); M = Matrix.Translation((x, y, z)) @ Matrix.Rotation(rot, 4, 'Z'); g = dict(gr=gr, weit=M, fix=True)
-    def fellk(r, p, sc, mm=m, amp=.012, sub=4):
-        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=r); bm.normal_update(); beule(bm, amp, 9, p[0]*9); setze(bm, mm, p, sc=sc, **g)
-    fellk(.17, (0, .03, .10), (1.25, .95, .68)); fellk(.12, (.12, .0, .10), (1, 1, .8)); fellk(.088, (-.15, -.09, .085), (1.08, 1, .92)); fellk(.036, (-.18, -.16, .066), (1.3, .9, .8), weiss, .003, 3)
-    for q in (-1, 1): dreh([(.034, 0), (.02, .03), (.003, .06)], m, (-.15+q*.05, -.075, .15), (.1, q*.3, 0), seg=10, **g); schlauch([(-.17+q*.04-.018, -.165+q*.0, .095), (-.17+q*.04, -.17, .089), (-.17+q*.04+.018, -.165, .095)], .003, lack('#4a2410', .6), 6, **g)
-    kugel(.009, lack('#e2807c', .5), (-.18, -.193, .075), sub=2, **g); schlauch([(.22, .04, .08), (.24, -.10, .05), (.12, -.20, .04), (-.04, -.215, .04), (-.12, -.21, .035)], .03, m, 10, radien=[.034, .035, .034, .03, .018], **g)

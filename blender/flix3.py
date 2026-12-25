@@ -3,7 +3,6 @@ A = rund wie im Film, B = die 2D-Zeichnung als Figur, C = etwas gestreckter mit 
 import sys, os
 V3, MODUS3 = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else 'probe'); sys.argv = ['figuren.py', 'flix', 'probe' if MODUS3 != 'backen' else 'backen']
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'figuren.py')).read(); exec(src[:src.index('# =============================================================== Flix')].replace("bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y > -L*.20 or v.co.z > .30], context='VERTS')", '[bmesh.ops.bisect_plane(bm, geom=bm.verts[:]+bm.edges[:]+bm.faces[:], plane_co=c_, plane_no=n_, clear_outer=True) for c_, n_ in (((0, -L*.20, 0), (0, 1, 0)), ((0, 0, .30), (0, 0, 1)))]'))
-import numpy as np
 P_ = {'A': dict(KR=(1.0, .94, .96), kopf=1.0, bein=0., breit=1., nase=(.150, .135, .125), nz=-.185, auge=(.215, .240), ax=.360, az=.045, lid=.80, iris=.82, brau=.0, haut='#f8b28a', haar='#7d4728', bart='#7d4728', tuerk='#14a3b8', kordel='#f07c1c', hand='#fbf4ea', haarA=.050, haarN=22, bartA=.030, bartN=26, bartD=.135, mund=(.265, .185), dutt=.37),
       'B': dict(KR=(1.0, .92, 1.0), kopf=1.0, bein=.10, breit=.94, nase=(.165, .13, .135), nz=-.20, auge=(.195, .215), ax=.350, az=.02, lid=.92, iris=.61, brau=.02, haut='#f3ae88', haar='#8a4f30', bart='#8a4f30', tuerk='#2aa392', kordel='#fbf8f2', hand='#f3ae88', haarA=.028, haarN=16, bartA=.0, bartN=20, bartD=.105, mund=(.255, .160), dutt=.34),
       'C': dict(KR=(.95, .90, .99), kopf=.86, bein=.34, breit=.90, nase=(.175, .165, .140), nz=-.19, auge=(.190, .225), ax=.340, az=.055, lid=.66, iris=.78, brau=-.02, haut='#efab80', haar='#6f3e22', bart='#7a4526', tuerk='#1597ad', kordel='#f07c1c', hand='#efab80', haarA=.075, haarN=30, bartA=.055, bartN=34, bartD=.15, mund=(.275, .175), dutt=.35)}[V3]; Q = type('Q', (), P_)
@@ -40,7 +39,13 @@ def schaedel(g):
     ball(lambda d: 1, 96, g); a, b, c = Q.nase; n = gf(0, Q.nz, .055); kugel(1, HAUT, n, (a, b, c), 4, **g); V3 != 'B' and kugel(1, HAUT, gf(0, Q.nz+.15, -.02), (.062, .07, .15), 3, **g)
     if V3 != 'B': [kugel(1, HAUT, gf(s*a*.80, Q.nz-.022, .018), (.066, .07, .060), 3, **g) for s in (-1, 1)]
     for s in (-1, 1): kugel(1, HAUT, C+Vector((s*(KR.x+.07), -.12, -.06)), (.125, .175, .235), 4, (0, s*.10, s*-.38), **g)
-knete(schaedel, HAUT, 'kopf', .024, 7, None, 9000)
+def unterm_bart(o):
+    """Haut am Mund und unter dem Bart in Bartfarbe, sonst blitzt sie zwischen Zaehnen und Bart hervor"""
+    o.data.materials.append(HAAR)
+    for f in o.data.polygons:
+        d = f.center-C; d = Vector((d.x/KR.x, d.y/KR.y, d.z/KR.z)).normalized()
+        if d.y < 0 and d.z < -.36 and abs(d.x) < .8 and (mundm(d) < .08 or haarm(d) > .02): f.material_index = 1
+unterm_bart(knete(schaedel, HAUT, 'kopf', .024, 7, None, 9000))
 for s in (-1, 1): polster((.05, .095, .135), OHR, C+Vector((s*(KR.x+.115), -.235, -.06)), 'kopf', (0, s*.10, s*-.38), 3)
 B = Vector((-.20, .16, 1)).normalized() if V3 != 'B' else Vector((0, .14, 1)).normalized(); e1 = B.cross(Vector((0, 1, 0))).normalized(); e2 = B.cross(e1); aB, a1, a2 = map(np.array, (B, e1, e2)); cC, kR = np.array(C), np.array(KR)
 vec = lambda f, q: np.array([f(Vector(x)) for x in q.tolist()])
@@ -138,4 +143,8 @@ if MODUS3 in ('probe', 'bild'):
     zH = 2.30+BL*.55
     if MODUS3 == 'probe': MODUS3 == 'probe' and probe(V3+'1', (0, -13, 2.5), (0, 0, zH), 330, 450, 12, 21) if not os.environ.get('HINTEN') else [probe('h1', (0, 12, 5.2), (0, 0, 1.75), 560, 640, 14, 14), probe('h2', (7, 10, 4.0), (0, 0, 1.75), 560, 640, 14, 14), os._exit(0)]; probe(V3+'2', (0, -13, 2.9), (0, 0, C.z+BL-.02), 520, 520, 12, 10.5); probe(V3+'3', (-7.5, -10.4, 3.0), (0, 0, C.z+BL-.02), 440, 520, 10, 11)
     else: probe(V3+'_ganz', (-1.2, -13, 2.7), (0, 0, zH), 640, 860, 26, 21) if len(sys.argv) < 4 and os.environ.get('TEIL') == 'g' else probe(V3+'_kopf', (-1.6, -13, 3.0), (0, 0, C.z+BL-.02), 640, 640, 26, 11)
-else: MODUS = 'backen'; WER = 'flix'+V3; exec(src[src.index("    himmel('#ffffff', 1.0); G = fuege()"):].replace('\n    ', '\n').replace("(WER == 'wirbel' and mimik(q) and not mimik(o))", "(mimik(q) and not mimik(o)) or ('.auge' in o.name and '.gesicht' in q.name) or (q is not o and '.haar' in q.name and ('.kopf' in o.name or mimik(o))) or ('.rumpf' in o.name and (mimik(q) or '.haar' in q.name or '.kopf' in q.name))").strip())
+else:
+    glied = lambda o: teil_von(o)[:3] == 'arm'
+    def verdeckt(o, q):
+        a, b = teil_von(o), teil_von(q); return b[:3] == 'lid' or glied(o) != glied(q) or (mimik(q) and not mimik(o)) or (a[:4] == 'auge' and b == 'gesicht') or (a == 'gesicht' and b[:4] == 'auge') or (b == 'haar' and (a == 'kopf' or mimik(o))) or (a == 'rumpf' and (mimik(q) or b in ('haar', 'kopf')))
+    backe_punkte('flix'+V3, GEL, verdeckt)

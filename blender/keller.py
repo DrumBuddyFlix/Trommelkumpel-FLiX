@@ -1,8 +1,9 @@
 """Proberaum im Keller: Hoerplatz links, Mischpult hinten, Werkbank rechts, Instrumente vorn, Wendeltreppe um die Rutschstange"""
-from raum import *
+from durchblick import *
 neu(); X, V_, H_, H = 3.3, -3.3, 3.3, 2.62
 beton = putz('#8f857a', .7); eiche = holz('#b9834e', '#6e4526', .5); nuss = holz('#7a4a2c', '#3c2215', .5); stahl = STAHL(); g = dict(gr='wand')
-flaeche(2*X, H_-V_, putz('#6f655c', .35), (0, 0, 0), gr='boden'); flaeche(2*X, H_-V_, putz('#7d746a', .4), (0, 0, H), (PI, 0, 0), gr='wand')
+flaeche(2*X, H_-V_, putz('#6f655c', .35), (0, 0, 0), gr='boden'); TX, TY, TL, EIN = -1.95, 2.35, .74, -.6      # Wendeltreppe: Mitte, Oeffnung in der Decke, Winkel der obersten Stufe
+decke_mit_loch(-X, X, V_, H_, H, (TX, TY, TL), putz('#7d746a', .4))
 for a, e in (((X, H_), (-X, H_)), ((-X, H_), (-X, V_)), ((X, V_), (X, H_)), ((-X, V_), (X, V_))): wandstueck(a, e, 0, H, beton)
 for a, e, r in ((( -X, H_-.01), (X, H_-.01), 0), ((-X+.01, V_), (-X+.01, H_), L_), ((X-.01, V_), (X-.01, H_), R_)): m = (Vector(a)+Vector(e))/2; kiste((Vector(e)-Vector(a)).length, .03, .12, nuss, (*m, .06), (0, 0, r), b=.006, **g)
 # ---- Eierkartons
@@ -33,12 +34,7 @@ def rohrlauf(P, r, m): schlauch(P, r, m, 14, glatt=3, **g); [rohr(r*1.28, .05, s
 kupfer = metall('#c97b4a', .3); rohrlauf([(1.9, V_, 2.42), (1.9, -1, 2.42), (1.9, 1, 2.42), (1.9, H_, 2.42)], .085, lack('#8f9aa0', .4)); rohrlauf([(2.45, V_, 2.48), (2.45, 0, 2.48), (2.45, H_, 2.48)], .045, kupfer); rohrlauf([(-X, .2, 2.46), (-1, .2, 2.46), (1.6, .2, 2.46)], .035, kupfer)
 stab((-.15, .75, 2.02), (-.15, .75, H), .006, SCHWARZ(), 6, **g); rohr(.028, .08, SCHWARZ(), (-.15, .75, 2.0), gr='wand', seg=14); kugel(.055, gluehen('#ffd9a0', 12), (-.15, .75, 1.92), (1, 1, 1.2), 2, gr='wand'); BIRNEN.append((-.15, .75, 1.92, GLUT)); lampe('POINT', (-.15, .75, 1.82), '#ffd09a', 90, .06)
 # ---- Wendeltreppe um die Rutschstange
-TX, TY = -1.95, 2.35; rohr(.03, H+.5, MESSING(), (TX, TY, (H+.5)/2), gr='moeb', seg=20); rohr(.42, .06, stoff('#b32622'), (TX, TY-.0, .04), gr='moeb', seg=40)
-N_ = 13
-for i in range(N_):
-    a = -1.9+i*2*PI/N_*1.05; z = .20+i*(H-.2)/N_; w = platz(TX, TY, z, a); form([(.05, -.05), (.62, -.15), (.62, .15), (.05, .05)], .035, eiche, b=.004, **w); stab((.60, 0, .03), (.60, 0, .85), .008, GUSS(), 8, **w)
-schlauch([(TX+.60*math.cos(a), TY+.60*math.sin(a), z) for a, z in [(-1.9+i*2*PI/N_*1.05, 1.05+i*(H-.2)/N_) for i in range(N_-1)]], .016, GUSS(), 10, gr='moeb')
-rohr(.70, .02, lack('#120d0a', 1, .0), (TX, TY, H-.008), gr='wand', seg=48); dreh([(.68, 0), (.76, 0), (.76, -.05), (.68, -.05)], GUSS(), (TX, TY, H), seg=48, gr='wand'); lampe('SPOT', (TX, TY, H-.05), '#ffd9a4', 60, .1, (TX, TY, 0), spot_size=1.3, spot_blend=.7)
+rohr(.03, H+2.6, MESSING(), (TX, TY, (H+2.6)/2), gr='moeb', seg=20); rohr(.42, .06, stoff('#b32622'), (TX, TY, .04), gr='moeb', seg=40); wendeltreppe(TX, TY, .02, H+.20, EIN, 'moeb', .64); dreh([(TL, 0), (TL+.08, 0), (TL+.08, -.05), (TL, -.05)], GUSS(), (TX, TY, H), seg=48, gr='wand'); hauptraum_von_unten(TX, TY, TL, H, EIN)
 # ---- Hoerplatz: Tisch mit Bildschirm, Boxen und Tasten
 t = platz(-X+.46, -.35, 0, L_); tisch(1.75, .72, .76, eiche, nuss, t)
 def wellen(d, f):
@@ -73,4 +69,4 @@ w = platz(2.72, -1.35, 0, R_); kiste(.78, .36, .72, lack('#241f1d', .65), (0, 0,
 sessel(2.35, -2.55, R_-.6, leder('#7a3f22', '#5a2b16'), kissen_=stoff('#c9a24a')); tuer(0, V_+.03, PI, 1.0, 2.05, lack('#3b5a78', .45), rahmen=nuss); schildchen('PROBERAUM', 0, V_+.14, 2.32, 1.1, .2, nuss, gluehen('#ffb45a', 2.2), PI, s=.55)
 BU = ['#ffd596', '#ff8a5c', '#7fe6dc', '#ff8fd0']; lichterkette((-X+.05, H_-.12, 2.46), (X-.05, H_-.12, 2.46), 19, .05, lichter=5, W=2.2, farben=BU); lichterkette((-X+.06, V_, 2.40), (-X+.06, 1.6, 2.46), 13, .07, lichter=4, W=2.2, farben=BU); lichterkette((X-.1, V_, 2.30), (X-.1, .1, 2.36), 9, .07, lichter=4, W=2.2, farben=BU)
 lampe('AREA', (0, -1.7, H-.1), '#ffd6a4', 85, 2.2, (0, -.6, 0)); lampe('AREA', (.55, H_-1.1, H-.2), '#ffd9a4', 32, .9, (.55, H_-.5, .7)); lampe('SPOT', (-1.0, -.6, H-.15), '#ffe0b4', 70, .12, (-X+.4, -.35, .9), spot_size=1.1, spot_blend=.8); lampe('SPOT', (-1.2, -1.5, H-.12), '#ffe0b4', 85, .12, (-1.95, -2.35, .3), spot_size=1.3, spot_blend=.8); himmel('#ffdcb8', .18)
-fertig('keller', {'boden': (2048, 24), 'wand': (4096, 14), 'moeb': (4096, 16)}, {1: ((0, -3.0, 1.5), (0, 1, .95), 860, 600, 58), 2: ((-1.2, -.5, 1.45), (-3.0, -.3, .95), 500, 500, 62), 3: ((.5, .9, 1.5), (.55, 2.8, .9), 500, 500, 60), 4: ((1.0, .9, 1.45), (2.9, 1.1, 1.05), 500, 500, 66), 5: ((-.6, -1.2, 1.5), (-2.0, -2.3, .4), 500, 500, 64)}, (0, -.2, 1.4), (-X, V_, X, H_, H))
+fertig('keller', {'boden': (2048, 24), 'wand': (4096, 14), 'moeb': (4096, 16), 'blick': (1024, 32)}, {6: ((-.95, .9, 1.45), (-1.95, 2.45, 3.0), 560, 560, 66), 1: ((0, -3.0, 1.5), (0, 1, .95), 860, 600, 58), 2: ((-1.2, -.5, 1.45), (-3.0, -.3, .95), 500, 500, 62), 3: ((.5, .9, 1.5), (.55, 2.8, .9), 500, 500, 60), 4: ((1.0, .9, 1.45), (2.9, 1.1, 1.05), 500, 500, 66), 5: ((-.6, -1.2, 1.5), (-2.0, -2.3, .4), 500, 500, 64)}, (0, -.2, 1.4), (-X, V_, X, H_, H))

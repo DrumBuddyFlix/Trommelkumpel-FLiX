@@ -1,8 +1,8 @@
 """Buero unterm Dach: Schreibtisch mit Computer vor der Giebelscheibe, Fernsehecke links, Platten rechts, kleine Tuer zum Maschinenraum"""
-from raum import *
+from durchblick import *
 neu(); X, V_, H_, KN, FI = 3.4, -3.4, 3.4, 1.05, 3.95
 brett = lack('#f1ebdf', .6, .035, .22); balken = holz('#8a5a34', '#47290f', .6, .3); eiche = holz('#d3a26a', '#9a6a3a', .45, .3); nuss = holz('#7c4c2c', '#3c2215', .45); schwarz = lack('#23272d', .4); g = dict(gr='wand')
-dielen(-X, X, V_, H_, holz('#cf9f68', '#94683c', .34, .3, .8, .05)); l = math.hypot(X, FI-KN); w_ = math.atan2(FI-KN, X); dach = lambda x: KN+(FI-KN)*(1-abs(x)/X)
+LUKE = (1.56, 2.54, -3.04, -2.06); dielen(-X, X, V_, H_, holz('#cf9f68', '#94683c', .34, .3, .8, .05), loch=LUKE); l = math.hypot(X, FI-KN); w_ = math.atan2(FI-KN, X); dach = lambda x: KN+(FI-KN)*(1-abs(x)/X)
 # ---- Kniestock, Schraegen aus Brettern, Sparren
 for a, e in (((-X, H_), (-X, V_)), ((X, V_), (X, H_))): wandstueck(a, e, 0, KN, putz('#efe6d6', .35)); m = (Vector(a)+Vector(e))/2; q = -1 if a[0] < 0 else 1; kiste(H_-V_, .03, .13, balken, (q*(X-.012), 0, .065), (0, 0, PI/2), b=.006, **g); kiste(H_-V_, .10, .07, balken, (q*(X-.04), 0, KN+.01), (0, 0, PI/2), b=.01, **g)
 for q in (-1, 1):
@@ -57,9 +57,9 @@ for i in range(16): kiste(.32, .006, .32, lack(PF[(i*3) % 10], .45), (R.uniform(
 m = platz(X, 1.95, 0, R_, 'wand'); [kiste(.92, .035, .172, holz('#a06a3c', '#5c3518', .55), (0, 0, 0), (0, PI/2, 0), b=.006, gr='wand', weit=m['weit'] @ Matrix.Translation(((i-2)*.175, -.02, .49))) for i in range(5)]; [kiste(.86, .02, .09, balken, (0, -.045, z), b=.006, **m) for z in (.20, .76)]; [kiste(.98, .05, .07, balken, (q*.475, -.02, .49), (0, PI/2, 0), b=.008, **m) for q in (-1, 1)]; kiste(1.02, .06, .07, balken, (0, -.02, .99), b=.008, **m); kugel(.028, MESSING(), (.33, -.075, .50), **m)
 schlauch([(x, -.045, z) for x, z in ((-.62, .05), (-.62, .55), (-.62, .95))], .028, metall('#c97b4a', .3), 12, **m); rohr(.05, .02, MESSING(), (-.62, -.09, .55), (PI/2, 0, 0), **m); schildchen('LAUTSTÄRKE', X-.075, 1.95, .60, .56, .12, lack('#23272d', .4), gluehen('#ffc56a', 1.8), R_, s=.52, gr='wand')
 # ---- Bodenluke mit Leiter
-lx, ly = 2.05, -2.55; kiste(.98, .98, .012, lack('#1a100a', 1, .0), (lx, ly, .008), b=0, gr='boden'); [kiste(1.10, .08, .05, balken, (lx, ly+q*.51, .02), b=.008, gr='moeb') for q in (-1, 1)]; [kiste(1.10, .08, .05, balken, (lx+q*.51, ly, .02), (0, 0, PI/2), b=.008, gr='moeb') for q in (-1, 1)]; [kiste(.055, .035, 1.05, eiche, (lx+q*.24, ly+.40, .52), b=.010, gr='moeb') for q in (-1, 1)]; [stab((lx-.24, ly+.40, z), (lx+.24, ly+.40, z), .017, eiche, 10, gr='moeb') for z in (.25, .55)]
+lx, ly = 2.05, -2.55; [kiste(.98, .08, .05, balken, (lx, ly+q*.53, .02), b=.008, gr='moeb') for q in (-1, 1)]; [kiste(1.14, .08, .05, balken, (lx+q*.53, ly, .02), (0, 0, PI/2), b=.008, gr='moeb') for q in (-1, 1)]; hauptraum_von_oben(*LUKE)
 # ---- Pflanzen, Lampen, Licht
 blattpflanze(2.45, 2.72, 1.55, 16, l=.48, topfr=.19, seed=4); blattpflanze(-2.55, 2.55, 1.35, 16, l=.45, topfr=.18, seed=9); blattpflanze(-2.75, -1.95, 1.0, 14, l=.36, topfr=.16, seed=14); haengelampe(-1.05, 1.35, 2.0, dach(1.05), schwarz, 26); haengelampe(1.05, 1.35, 2.0, dach(1.05), schwarz, 26); schildchen('BÜRO', 0, V_+.05, 2.2, .8, .22, nuss, gluehen('#ffd9a0', 1.6), PI, s=.6)
 lichterkette((-1.9, -.44, dach(1.9)-.26), (1.9, -.44, dach(1.9)-.26), 13, .10, lichter=4, W=1.6)
 lampe('SUN', (4.5, 9, 7), '#ffe2b4', 3.6, .02, (0, 0, .4)); lampe('AREA', (0, H_-.12, 1.7), '#dcebff', 95, 2.6, (0, 0, .9)); lampe('AREA', (0, -.9, 3.2), '#ffe2bc', 95, 2.0, (0, -.6, 0)); lampe('POINT', (0, -2.4, 2.1), '#ffd9a4', 22, .15); himmel('#e8e4dc', .22)
-fertig('buero', {'boden': (2048, 24), 'wand': (4096, 14), 'moeb': (4096, 16), 'himmel': (2048, 4)}, {1: ((0, -3.1, 1.5), (0, 1, 1.05), 860, 600, 62), 2: ((0, .3, 1.45), (0, 2.4, 1.0), 500, 500, 62), 3: ((-.6, -.5, 1.4), (-2.7, .2, .8), 500, 500, 62), 4: ((1.0, -.2, 1.45), (2.8, -.5, .85), 500, 500, 64), 5: ((1.6, .5, 1.4), (3.2, 2.1, .6), 500, 500, 64)}, (0, -.2, 1.4), (-X, V_, X, H_, FI))
+fertig('buero', {'boden': (2048, 24), 'wand': (4096, 14), 'moeb': (4096, 16), 'blick': (1024, 32), 'himmel': (2048, 4)}, {6: ((1.25, -1.75, 1.5), (2.15, -2.65, -.9), 560, 560, 66), 1: ((0, -3.1, 1.5), (0, 1, 1.05), 860, 600, 62), 2: ((0, .3, 1.45), (0, 2.4, 1.0), 500, 500, 62), 3: ((-.6, -.5, 1.4), (-2.7, .2, .8), 500, 500, 62), 4: ((1.0, -.2, 1.45), (2.8, -.5, .85), 500, 500, 64), 5: ((1.6, .5, 1.4), (3.2, 2.1, .6), 500, 500, 64)}, (0, -.2, 1.4), (-X, V_, X, H_, FI))

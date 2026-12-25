@@ -50,8 +50,8 @@ function male(leinwand, zeilen) {
   stift.stroke();
 }
 
-/** Weicher dunkler Fleck, damit der Aufsteller nicht schwebt */
-function schatten() {
+/** Weicher dunkler Fleck am Boden, damit etwas nicht schwebt */
+export function bodenfleck(breit, tief) {
   const bild = gemalt(64, 64, (leinwand) => {
     const stift = leinwand.getContext('2d');
     const verlauf = stift.createRadialGradient(32, 32, 6, 32, 32, 32);
@@ -62,7 +62,7 @@ function schatten() {
     stift.fillRect(0, 0, 64, 64);
   });
   const fleck = new THREE.Mesh(
-    new THREE.PlaneGeometry(BREIT * 1.5, 0.62).rotateX(-Math.PI / 2),
+    new THREE.PlaneGeometry(breit, tief).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({ map: bild, transparent: true, depthWrite: false }),
   );
   fleck.position.y = 0.036; // knapp über dem Teppich
@@ -90,7 +90,7 @@ export function baueKreidetafel({ zeilen, x, z, dreh }) {
     m.rotation.x = -NEIGUNG * seite;
     return m;
   });
-  const boden = schatten();
+  const boden = bodenfleck(BREIT * 1.5, 0.62);
   obj.add(boden, brett, hinten);
   obj.position.set(x, 0, z);
   obj.rotation.y = dreh;

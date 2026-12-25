@@ -1,12 +1,8 @@
 """Flix und Wirbel: Vorlage Plueschfoto, aber gestreckter und mit klarer Kontur. python plueschies.py flix|wirbel probe|backen. Schauen nach -y, Fuesse bei z=0, 1 Einheit = Flix' Kopfradius."""
-from moebel import *
+from punkte import *
 WER, MODUS = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else 'probe')
-neu(); Rr = random.Random(7); K = dict(gr='f')
+neu(); Rr = random.Random(7)
 DR = 9.0; wk = lambda a, b, x: (lambda t: t*t*(3-2*t))(min(1, max(0, (x-a)/(b-a)))); lerp = lambda a, b, t: a+(b-a)*t
-def art(name, col, col2, rough=.95):
-    def f():
-        k = N(name); a = k.noise(k.loc(), 5, 3); return k.fertig(k.var(k.mix(k.ramp(a, [(.3, 0.), (.7, 1.)]), col, col2), .06, .004), rough, f0=(.02,)*3)
-    return frei((name, col), f)
 HAUT = art('haut', '#efb688', '#ebae7e'); OHR = art('haut', '#e9a578', '#e49c6e'); WOLLE = art('haar', '#8a4f2c', '#7c4526'); WOLLT = art('haar', '#6d3b20', '#653619'); BART = art('haar', '#955530', '#874a29')
 TUERK = art('stoff', '#1fa9b8', '#179dac'); TUERKD = art('stoff', '#178f9d', '#138593'); ORANGE = art('stoff', '#f2862c', '#ea7a20'); GRAU = art('stoff', '#474349', '#3e3a40'); WEISS = art('stoff', '#f8f1e6', '#f1e8da')
 FILZ = art('stoff', '#ee7a2c', '#e87020'); BRAUE = art('stoff', '#5a2f18', '#502813'); BRAUN = art('stoff', '#5e3520', '#532d1a'); KESSEL = lack('#f5c266', .42, .045, .04); CREME = lack('#fbe8c4', .62, .04, .05)
@@ -67,25 +63,6 @@ def schuh(x, teil, L=.78, sohle=WEISS, laschen=True):
     bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=36, v_segments=20, radius=1); ziehe(bm, .262, L/2*1.03, .285, .165); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y > -L*.20 or v.co.z > .30], context='VERTS'); bm.normal_update(); laschen and setze(bm, sohle, (x, y, 0), teil=teil, **K)
     schlauch([(x+.258*math.cos(a)*(1-.10*math.sin(a)), y+L/2*1.02*math.sin(a), .075) for a in [i*2*PI/28 for i in range(28)]], .072, sohle, 12, True, 2, teil=teil, **K)
     if laschen: [schlauch([(x-.15, y-.03-q*.095, .335-q*.018), (x, y-.05-q*.095, .405-q*.030), (x+.15, y-.03-q*.095, .335-q*.018)], .026, WEISS, 8, teil=teil, **K) for q in range(3)]
-# Kneten: mehrere Koerper zu EINER weichen Form verschmelzen, keine Ritzen, keine schwarzen Punkte beim Backen
-import numpy as np
-def knete(teile_, m, teil, vox=.03, glatt=6, relief=None, dreiecke=9000):
-    """teile_ = Funktion, die mit gr='tmp' baut. Alles wird zu EINER weichen Form."""
-    teile_(dict(gr='tmp', teil='x')); L = teile.pop(('tmp', 'x')); bm = bmesh.new()
-    for o in L: bm.from_mesh(o.data); bpy.data.objects.remove(o)
-    me = bpy.data.meshes.new('k'); bm.to_mesh(me); bm.free(); me.materials.clear(); o = bpy.data.objects.new('k', me); bpy.context.scene.collection.objects.link(o)
-    def durch():
-        dg = bpy.context.evaluated_depsgraph_get(); n = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.clear(); o.data = n
-    r = o.modifiers.new('r', 'REMESH'); r.mode = 'VOXEL'; r.voxel_size = vox; r.adaptivity = 0
-    if glatt: s = o.modifiers.new('s', 'SMOOTH'); s.factor = .5; s.iterations = glatt
-    durch(); me = o.data; n = len(me.vertices)
-    if relief:
-        co = np.empty(n*3, 'f'); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3); no = np.empty(n*3, 'f'); me.vertices.foreach_get('normal', no); no = no.reshape(-1, 3); me.vertices.foreach_set('co', (co+no*relief(co)[:, None]).astype('f').ravel()); me.update()
-        s = o.modifiers.new('s', 'SMOOTH'); s.factor = .4; s.iterations = 1
-    me.calc_loop_triangles(); t = len(me.loop_triangles); d = o.modifiers.new('d', 'DECIMATE'); d.ratio = min(1, dreiecke/t); durch(); me = o.data; bm = bmesh.new(); bm.from_mesh(me); 
-    for l_ in list(bm.loops.layers.uv): bm.loops.layers.uv.remove(l_)
-    bpy.data.objects.remove(o); return setze(bm, m, teil=teil, **K)
-z3 = lambda v: [round(v[0], 4), round(v[2], 4), round(-v[1], 4)]
 # =============================================================== Flix
 if WER == 'flix':
     C = Vector((0, 0, 2.70)); KR = Vector((.90, .87, 1.05)); LANG = .42
@@ -212,22 +189,5 @@ if MODUS == 'probe':
     himmel('#dfeaff', .75); lampe('AREA', (-2.5, -4, 5), '#ffe3c0', 420, 2.5, (0, 0, 2)); lampe('AREA', (3, 2.5, 4), '#bfe0ff', 300, 2, (0, 0, 2)); flaeche(30, 30, putz('#cfc6b8', .1), (0, 0, 0), gr='x')
     probe(WER+'1', (0, -9.0, 2.4), (0, 0, HM), 460, 620, 16, 34); probe(WER+'2', (-4.2, -6.6, 3.0), (0, 0, HM), 460, 620, 16, 34)
 else:
-    himmel('#ffffff', 1.0); G = fuege(); s = bpy.context.scene
-    for o in G['f']: a = o.data.color_attributes.new('farbe', 'FLOAT_COLOR', 'POINT'); o.data.color_attributes.active_color = a; 
-    for o in G['f']:
-        if '.lid' in o.name: o.hide_render = True
-    s.render.bake.target = 'VERTEX_COLORS'; b = s.render.bake; b.use_pass_direct = b.use_pass_indirect = b.use_pass_diffuse = b.use_pass_emit = True; b.use_pass_glossy = b.use_pass_transmission = False; s.cycles.samples = max(8, 96//QT)
-    glied = lambda o: o.name.split('.')[1][:3] in ('arm', 'flu')
-    mimik = lambda o: o.name.split('.')[1][:4] in ('gesi', 'auge', 'mund', 'zung', 'brau')     # liegt das Gesicht beim Backen auf dem Kessel, bleiben rundherum dunkle Flecken
-    for o in G['f']:                     # Arme und Rumpf ohne einander, sonst wandern gebackene Schatten mit
-        for q in G['f']: q.hide_render = '.lid' in q.name or (glied(q) != glied(o)) or (WER == 'wirbel' and mimik(q) and not mimik(o))
-        o.hide_render = False; auswahl([o]); bpy.ops.object.bake(type='COMBINED', use_clear=True); o.hide_render = '.lid' in o.name
-    log('Punkte gebacken')
-    def vf(me, li, vi, F):
-        n = len(me.vertices); c = np.empty(n*4, 'f'); me.color_attributes['farbe'].data.foreach_get('color', c); c = c.reshape(-1, 4)[vi]
-        ha = np.array([m.name.startswith('haar') for m in me.materials])[li]            # Wollfurchen aufhellen, sonst wirkt das Haar wurmig
-        if ha.any(): g = np.array([m.node_tree.nodes and rgb('#8c5231')[:3] for m in me.materials], 'f')[li]; c[ha, :3] = c[ha, :3]*.58+g[ha]*.36
-        C_ = np.empty((len(vi), 4), 'u1'); C_[:, :3] = np.clip(np.sqrt(np.clip(c[:, :3], 0, 1))*255, 0, 255); C_[:, 3] = F[li][:, 3]; return C_
-    for o in G['f']:                     # Kennung je Material: x = Haut, y = Stoff, x+y = Wolle, 0 = glatt
-        me = o.data; me.uv_layers.new(name='lm'); u = me.uv_layers['lm']; k_ = [{'haut': (1, 0), 'stoff': (0, 1), 'haar': (1, 1)}.get(m.name.split('.')[0], (0, 0)) for m in me.materials]; mi = np.empty(len(me.polygons), 'i4'); me.polygons.foreach_get('material_index', mi); lt = np.empty(len(me.polygons), 'i4'); me.polygons.foreach_get('loop_total', lt); w = np.repeat(np.array(k_, 'f')[mi], lt, 0); w[:, 1] = 1-w[:, 1]; u.data.foreach_set('uv', w.ravel())
-    ausgabe(G, WER, {'gelenke': {k: z3(v) for k, v in GEL.items()}}, vf)
+    glied = lambda o: teil_von(o)[:3] in ('arm', 'flu')
+    backe_punkte(WER, GEL, lambda o, q: '.lid' in q.name or glied(q) != glied(o) or (WER == 'wirbel' and mimik(q) and not mimik(o)))

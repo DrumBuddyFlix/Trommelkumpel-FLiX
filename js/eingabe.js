@@ -15,11 +15,13 @@ import {
 import { ORTE } from './orte.js';
 import { kamera } from './buehne.js';
 import { schau, schwenke } from './blickfeld.js';
-import { fehler, hinweis, schweig } from './ablauf.js';
+import { fehler, hinweis, sage, schweig } from './ablauf.js';
 import { andereFiguren } from './figuren.js';
 import { gangBeenden, geheVor, geheZu, tasten } from './laufen.js';
-import { begruesse, geheDurch, geheInsHaus, weiter, zurueck } from './szenen.js';
-import { schwung, spiel } from './spiel.js';
+import { begruesse, geheDurch, geheInsHaus, verabschiede, weiter, zurueck } from './szenen.js';
+import { schwung, spiel, station } from './spiel.js';
+import { schliesseAuswahl } from './auswahl.js';
+import { getrommelt, oeffneZeitwahl, schliesseFenster, setzeZurueck } from './uebezeit.js';
 
 /* ---------- Was passiert bei einem Ding? ---------- */
 /** Zum Ding hingehen und aufmachen, was dazugehört */
@@ -39,8 +41,6 @@ function geheZurueck() {
   vergissVorhaben();
   zurueck();
 }
-/** Übungsplatz, an dem man gerade sitzt, sonst der ganze Raum; leer = hier gibt es keine Übungen */
-const station = () => spiel.nah?.station ?? ORTE[spiel.ort]?.station;
 export function leisteWeiter() {
   $('leiste').hidden = spiel.beschaeftigt || !station();
 }
@@ -56,6 +56,7 @@ export function benutze(id) {
 }
 function schlage(id) {
   trommel(id);
+  getrommelt();
   for (const teil of id === 'hat' ? ['hat1', 'hat2'] : [id]) schwung[teil] = zeit.value;
   spiel.flix.st.nick = 1;
   spiel.wirbel.hops();
@@ -75,11 +76,12 @@ const strahl = new THREE.Raycaster();
 const kasten = new THREE.Box3();
 const treffer = v3();
 const BODEN_BIS = 0.11;
+const BODEN_AB = -0.1; // darunter schaut man durch eine Öffnung ins andere Stockwerk
 const DURCHSICHTIG = ['glas', 'aus'];
 
 /** Trifft der Strahl den Kasten, bevor er auf ein Möbel trifft? */
-const trifftVor = (weite) =>
-  strahl.ray.intersectBox(kasten, treffer) && treffer.distanceTo(strahl.ray.origin) < weite;
+const trifftVor = (weite, box = kasten) =>
+  strahl.ray.intersectBox(box, treffer) && treffer.distanceTo(strahl.ray.origin) < weite;
 function getroffeneFigur(weite) {
   for (const [figur, hoehe, breit] of [
     [spiel.flix, 1.2, 0.25],
@@ -135,6 +137,7 @@ function triff(x, y) {
 function ruhe() {
   still();
   schweig();
+  schliesseAuswahl();
 }
 function getippt(x, y) {
   if (popOffen()) return;
@@ -149,8 +152,11 @@ function getippt(x, y) {
   const { punkt: p, weite, teil } = triff(x, y);
   const figur = getroffeneFigur(weite);
   if (figur) return winke(figur);
+  const { katze } = spiel.welt;
+  if (katze && trifftVor(weite, katze.kasten)) return katze.wecke();
   if (!p) return;
-  const boden = p.y < BODEN_BIS;
+  const boden = p.y > BODEN_AB && p.y < BODEN_BIS;
+  if (boden && katze?.hungrig) return katze.fuettere(p.x, p.z);
   const platz = ORTE[spiel.ort].plaetze?.find(
     (q) =>
       (boden && Math.hypot(q.x - p.x, q.z - p.z) < (q.radius ?? 0.4)) ||
@@ -252,7 +258,22 @@ $('metKnopf').onclick = () => {
   still();
   spiel.nah?.rhythmusbox ? oeffneModul('metronom') : oeffneMetronom();
 };
-$('figKnopf').onclick = andereFiguren;
+$('figKnopf').onclick = () => {
+  ruhe();
+  andereFiguren();
+};
+$('miniuhr').onclick = $('wahlZeit').onclick = () => {
+  ruhe();
+  oeffneZeitwahl();
+};
+$('wahlUmgucken').onclick = () => {
+  ruhe();
+  sage('Schau dich um! Tipp einfach dahin, wo du hin willst.', 5);
+};
+$('feierabend').onclick = () => {
+  setzeZurueck();
+  verabschiede();
+};
 
 /* ---------- Tasten ---------- */
 const TASTE = {
@@ -266,7 +287,7 @@ const TASTE = {
   KeyD: 'rechts',
 };
 function tasteRunter(e) {
-  if (e.key === 'Escape' && !schliesse()) geheZurueck();
+  if (e.key === 'Escape' && !schliesseFenster() && !schliesse()) geheZurueck();
   if (popOffen() || e.metaKey || e.ctrlKey || e.altKey) return;
   const richtung = TASTE[e.code];
   if (richtung) {

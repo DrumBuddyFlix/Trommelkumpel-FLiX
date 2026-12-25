@@ -7,6 +7,7 @@ import { gras } from './gras.js';
 import { v3 } from './hilfen.js';
 import { baueKreidetafel } from './kreidetafel.js';
 import { baueSchild } from './schild.js';
+import { baueKatze } from './katze.js';
 import { baueSpiegel } from './spiegel.js';
 import { baueMarken } from './gehen.js';
 import { ORTE, wegX } from './orte.js';
@@ -53,9 +54,19 @@ const AUSSTATTUNG = {
       schein([w.kopf.feuer], 3.2, [1, 0.42, 0.12], 0.3),
       staub([-3, 0.3, 1], [2, 2.6, 5], 80),
     );
-    const schild = baueSchild([-3.14, 0.82, -0.85], Math.PI / 2);
+    const schild = baueSchild([-3.74, 0.82, -0.85], Math.PI / 2);
     w.obj.add(schild.obj);
     beimWegraeumen(w, schild.weg);
+    // ohne sie geht es auch: Der Raum wartet nicht auf die Katze
+    baueKatze(w).then((katze) => {
+      if (w.istWeg) return katze.weg();
+      w.katze = katze;
+      w.obj.add(katze.obj);
+    }, console.warn);
+    beimWegraeumen(w, () => {
+      w.istWeg = true;
+      w.katze?.weg();
+    });
   },
   noten(w) {
     w.obj.add(staub([-3, 0.4, -2.8], [3, 2.6, 2.6], 80, [1, 0.8, 0.6]));
@@ -141,6 +152,7 @@ export function betrete(name, nahtlos = false) {
   const welt = geladen[name];
   if (!welt) throw new Error(`${name} ist noch nicht geladen`);
   leuchtplaetze(welt.U, Object.values(o.dinge));
+  spiel.welt?.katze?.schlafe();
   if (spiel.welt) szene.remove(spiel.welt.obj);
   raeumeAuf(name);
   Object.assign(spiel, { welt, ort: name, nah: null, platz: null });

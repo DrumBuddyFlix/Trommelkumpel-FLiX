@@ -169,14 +169,33 @@ async function bereiteVor(browser, adresse, { name, format, gesperrt }) {
       await seite.waitForTimeout(700);
       await t.bis(was, (s) => !s.offen && s.ort === ort && !s.beschaeftigt, 5);
     },
-    /** Elektronisches Metronom über den Knopf öffnen, kurz laufen lassen, schließen */
-    async rhythmusBox(ort) {
-      await t.klick('#metKnopf');
-      await seite.waitForSelector('flix-metronom:not([hidden])');
+    /** Wie ein Klick, auch auf gezeichnete Knöpfe (SVG) */
+    druecke: (wo) =>
+      seite.evaluate(
+        (w) => document.querySelector(w).dispatchEvent(new MouseEvent('click', { bubbles: true })),
+        wo,
+      ),
+    /** Der Uhr vormachen, es wären Minuten vergangen */
+    zeitSprung: (minuten) =>
+      seite.evaluate((m) => {
+        const echt = performance.now.bind(performance);
+        performance.now = () => echt() + m * 60000;
+      }, minuten),
+    async schauHinunter() {
+      await seite.evaluate(() => window.pruefling.schwenke(0, -0.35));
+      await seite.waitForTimeout(1500);
+    },
+    async starteRhythmusBox() {
       await seite.evaluate(() => void document.querySelector('flix-metronom').start());
       await seite.waitForFunction(() => document.querySelector('flix-metronom').timer, null, {
         timeout: 10000,
       });
+    },
+    /** Elektronisches Metronom über den Knopf öffnen, kurz laufen lassen, schließen */
+    async rhythmusBox(ort) {
+      await t.klick('#metKnopf');
+      await seite.waitForSelector('flix-metronom:not([hidden])');
+      await t.starteRhythmusBox();
       t.pruefe('Rhythmus-Box läuft', true);
       await t.bild('rhythmusbox');
       await t.escape('Rhythmus-Box zu, noch im Raum', ort);

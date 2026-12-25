@@ -4,7 +4,7 @@ import { THREE, zeit } from './welt.js';
 import { figurSchatten } from './schatten.js';
 import { $, v3, wickel } from './hilfen.js';
 import { ladeStimmen, lautstaerke } from './klang.js';
-import { popOffen } from './popup.js';
+import { verdeckt } from './popup.js';
 import { ORTE } from './orte.js';
 import {
   kamera,
@@ -18,6 +18,7 @@ import {
 } from './buehne.js';
 import { auge, grund, schauWeiter, stand, stelleKamera } from './blickfeld.js';
 import { blaseFolgt, fehler, hinweis, laeufeWeiter } from './ablauf.js';
+import { auswahlFolgt } from './auswahl.js';
 import { holeFigur } from './figuren.js';
 import { betrete, hole } from './raeume.js';
 import { tastenLauf } from './laufen.js';
@@ -51,6 +52,7 @@ function raumWeiter(dt, t) {
   welt.pendel?.gruppe.quaternion.setFromAxisAngle(welt.pendel.achse, Math.sin(t * Math.PI) * 0.34);
   welt.spulen?.forEach((s) => s.gruppe.quaternion.setFromAxisAngle(s.achse, -t * 0.55));
   beckenSchwingen(welt, t);
+  welt.katze?.weiter(dt);
   if (welt.feuer) {
     const { mehr } = welt.feuer.material.uniforms;
     mehr.value = Math.max(0, mehr.value - dt * 0.2);
@@ -81,6 +83,7 @@ function schritt(dt) {
   figurenWeiter(dt);
   raumWeiter(dt, zeit.value);
   blaseFolgt();
+  auswahlFolgt();
   leisteWeiter();
 }
 let vorher = 0;
@@ -89,8 +92,8 @@ function tick(jetzt) {
   const vergangen = (jetzt - vorher) / 1000;
   vorher = jetzt;
   if (!spiel.welt || document.hidden) return;
-  const verdeckt = popOffen() || !$('start').matches('.weg, [hidden]');
-  if (verdeckt && !mussZeichnen()) return zaehlungNeu(jetzt); // hinter Pop-ups und Startbild steht das Bild still
+  const zu = verdeckt() || !$('start').matches('.weg, [hidden]');
+  if (zu && !mussZeichnen()) return zaehlungNeu(jetzt); // hinter Pop-ups und Startbild steht das Bild still
   vermesseWennNoetig();
   schritt(Math.min(takt.laengster, Math.max(0.001, vergangen)));
   zeichne();
@@ -113,7 +116,7 @@ async function starte() {
     zaehle(holeFigur('flix')),
     zaehle(holeFigur('wirbel')),
     hole('aussen', mehr),
-    zaehle(ladeStimmen(['begruessung', 'wohin', 'stimme/pad', 'stimme/set'])),
+    zaehle(ladeStimmen(['begruessung', 'stimme/pad', 'stimme/set'])),
   ]);
   wirbel.folge(flix);
   Object.assign(spiel, { flix, wirbel, schatten: figurSchatten(() => [spiel.flix, spiel.wirbel]) });

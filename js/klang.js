@@ -1,16 +1,30 @@
 /** klang.js – Flix' Aufnahmen (mit Lautstärke für den Mund) und einfache Trommelklänge */
 let ctx, raus, mess, daten, laufend;
-const puffer = {};
-export async function ladeStimmen(namen) {
-  await Promise.all(
-    namen.map(async (n) => {
-      puffer[n] = await (await fetch(`assets/${n}.mp3`)).arrayBuffer();
-    }),
-  );
+const dateien = {};
+const aufnahmen = {};
+/** Holt jede Aufnahme nur einmal; nach einem Fehler geht es beim nächsten Mal von vorn los */
+function einmal(vorrat, name, hole) {
+  vorrat[name] ??= hole().catch((e) => {
+    delete vorrat[name];
+    throw e;
+  });
+  return vorrat[name];
 }
+const ladeStimme = (name) =>
+  einmal(dateien, name, async () => {
+    const r = await fetch(`assets/${name}.mp3`);
+    if (!r.ok) throw new Error(`Stimme ${name}: ${r.status}`);
+    return r.arrayBuffer();
+  });
+const entschluessele = (name) =>
+  einmal(aufnahmen, name, async () => ctx.decodeAudioData(await ladeStimme(name)));
+export const ladeStimmen = (namen) => Promise.all(namen.map(ladeStimme));
 /** Erst nach einem Tipp erlaubt */
 export function wecke() {
-  ctx ??= new (window.AudioContext || window.webkitAudioContext)();
+  if (!ctx) {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    ctx.uiSounds = true; // Flix’ Stimme zählt nicht als Üben (activity.js)
+  }
   if (!raus) {
     raus = ctx.createDynamicsCompressor();
     raus.connect(ctx.destination);
@@ -21,6 +35,8 @@ export function wecke() {
   }
   if (ctx.state !== 'running') ctx.resume();
 }
+/** Für Klänge aus anderen Dateien: wohin sie gehen */
+export const klangweg = () => (wecke(), { ctx, raus });
 let ansage = 0; // laufende Nummer: was vor dem letzten still() bestellt wurde, startet nicht mehr
 export function still() {
   ansage++;
@@ -31,23 +47,29 @@ export function still() {
   }
   laufend = null;
 }
+const NACHSICHT = 1000; // Millisekunden; ist der Ton angehalten (Anruf), meldet er sein Ende nie
+/** Aufnahme abspielen; fertig, wenn sie zu Ende ist oder unterbrochen wurde. Ohne Ton geht es auch, der Text steht da */
 export async function sprich(name) {
   if (!ctx) return;
+  wecke();
   still();
   const diese = ansage;
-  if (puffer[name] instanceof ArrayBuffer) puffer[name] = await ctx.decodeAudioData(puffer[name]);
+  let buffer;
+  try {
+    buffer = await entschluessele(name);
+  } catch (e) {
+    return console.warn(e);
+  }
   if (diese !== ansage) return;
-  const q = ctx.createBufferSource();
-  q.buffer = puffer[name];
+  const q = new AudioBufferSourceNode(ctx, { buffer });
   q.connect(mess);
   q.start();
   laufend = q;
-  return new Promise((ok) => {
-    q.onended = () => {
-      if (laufend === q) laufend = null;
-      ok();
-    };
+  await new Promise((ok) => {
+    q.onended = ok;
+    setTimeout(ok, buffer.duration * 1000 + NACHSICHT);
   });
+  if (laufend === q) laufend = null;
 }
 /** 0–1: wie laut Flix gerade spricht */
 export function lautstaerke() {

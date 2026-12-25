@@ -8,6 +8,8 @@ import { grund, stand } from './blickfeld.js';
 import { blende, brichAllesAb, fehler, hinweis, lauf, sage, schweig, springe, warte } from './ablauf.js';
 import { beleuchte, flixPlatz } from './figuren.js';
 import { betrete, hole, ladeNachbarnVor } from './raeume.js';
+import { zeigeAuswahl } from './auswahl.js';
+import { LINES } from './voice-lines.js';
 import { gangBeenden, laufe, zurMitte } from './laufen.js';
 import { spiel } from './spiel.js';
 
@@ -178,7 +180,7 @@ async function ankommen() {
 
 /* ---------- Hauptraum und Nachbarräume ---------- */
 function zeigeKnoepfe() {
-  $('zurueck').hidden = $('figKnopf').hidden = $('tempo').hidden = false;
+  $('zurueck').hidden = $('figKnopf').hidden = $('tempo').hidden = $('miniuhr').hidden = false;
 }
 /** Nach dem Aufblenden noch einen kleinen Schritt nach vorn machen */
 async function trittVor(schritt, dauer) {
@@ -189,10 +191,8 @@ async function trittVor(schritt, dauer) {
 }
 function willkommen() {
   spiel.beschaeftigt = false;
-  sage('Wo wollen wir heute üben? Am Übungspad oder am Schlagzeug?', 6);
-  sprich('wohin').then(() => {
-    if (spiel.ort === 'diele') spiel.flix.st.modus = 'steht';
-  });
+  sage('Was machen wir heute?', Infinity);
+  zeigeAuswahl();
   ladeNachbarnVor();
 }
 
@@ -270,12 +270,21 @@ async function rausInDenGarten() {
     return fehler(e);
   }
   betrete('aussen');
-  $('zurueck').hidden = true;
+  $('zurueck').hidden = $('miniuhr').hidden = true;
   vorDemHaus();
   await warte(0.1);
   blende(false);
   spiel.beschaeftigt = false;
   hinweis('Tipp auf das Haus');
+}
+/** Feierabend: vors Haus, Flix winkt zum Abschied */
+export async function verabschiede() {
+  await rausInDenGarten();
+  if (spiel.ort !== 'aussen') return;
+  spiel.flix.st.modus = 'winkt';
+  sage(LINES.abschied.text, 6);
+  await sprich('stimme/abschied');
+  if (spiel.flix.st.modus === 'winkt') spiel.flix.st.modus = 'steht';
 }
 /** Immer genau eine Stufe zurück: Ding → Raummitte → Hauptraum → Garten */
 export function zurueck() {
