@@ -186,6 +186,18 @@ async function bereiteVor(browser, adresse, { name, format, gesperrt }) {
       await seite.evaluate((w) => window.pruefling.schwenke(...w), [links, hinauf]);
       await seite.waitForTimeout(1500);
     },
+    /** Flix führt alles einmal vor und steht danach wieder da wie vorher */
+    async alleEinlagen() {
+      const wo = await t.stand();
+      for (const was of await seite.evaluate(() => window.pruefling.einlagen)) {
+        await seite.evaluate((w) => window.pruefling.machQuatsch(w), was);
+        await t.bis(`${was} fängt an`, (s) => s.flix === 'quatsch');
+        await t.bis(`${was} vorbei`, (s) => s.flix === 'steht');
+      }
+      const jetzt = await t.stand();
+      t.pruefe('steht wieder am selben Fleck', Math.hypot(jetzt.x - wo.x, jetzt.z - wo.z) < 0.06);
+    },
+    fliegerBei: () => seite.evaluate(() => window.pruefling.fliegerBei()),
     async starteRhythmusBox() {
       await seite.evaluate(() => void document.querySelector('flix-metronom').start());
       await seite.waitForFunction(() => document.querySelector('flix-metronom').timer, null, {

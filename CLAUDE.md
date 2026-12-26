@@ -37,6 +37,9 @@ Begehbare Lern-App fürs Schlagzeug, läuft ohne Bauschritt direkt im Browser (t
 | `popup`                                 | Holztafel und Übungsfenster                                               |
 | `auswahl`                               | Sprechblasen zum Antippen, auf die Flix nach dem Reinkommen zeigt         |
 | `uebezeit`                              | Stoppuhr-Fenster, kleine Uhr; zählt nur, solange geübt wird               |
+| `uebeplan`                              | Übeplan in drei Dritteln. **Neue Übungen für den Plan: Liste `DRITTEL`**  |
+| `quatsch`                               | was Flix aus Langeweile macht; seltene Einlagen haben wenige Lose         |
+| `flieger`                               | Trommeln, Becken, Noten und Glocken mit Flügeln; Bahnen in `orte`         |
 | `katze`, `katzenkoerper`, `katzenlaute` | was die Katze tut; wie sie aussieht und sich hält; Miau und Schnurren     |
 | `laden`, `stoffe`                       | Räume und Bilder holen; Oberflächen                                       |
 | `lebendig`, `gras`, `schatten`          | Staub, Feuer, Lichtschein; Wiese; Schatten der Figuren                    |

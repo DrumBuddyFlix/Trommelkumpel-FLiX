@@ -42,7 +42,7 @@ export function baueFlug(figur) {
   };
   function weiter(dt, gast) {
     t += dt;
-    runde = flix.st.modus === 'steht' && runde < RUNDE_ALLE + RUNDE_DAUER ? runde + dt : 0;
+    runde = ['steht', 'quatsch'].includes(flix.st.modus) && runde < RUNDE_ALLE + RUNDE_DAUER ? runde + dt : 0;
     vorher.copy(obj.position);
     obj.position.lerp(wohin(), 1 - Math.exp(-dt * 6));
     const k = 1 - Math.exp(-dt * 7);

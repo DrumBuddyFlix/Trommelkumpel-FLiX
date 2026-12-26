@@ -8,6 +8,7 @@ import { v3 } from './hilfen.js';
 import { baueKreidetafel } from './kreidetafel.js';
 import { baueSchild } from './schild.js';
 import { baueKatze } from './katze.js';
+import { baueSchwarm } from './flieger.js';
 import { baueSpiegel } from './spiegel.js';
 import { baueMarken } from './gehen.js';
 import { ORTE, wegX } from './orte.js';
@@ -40,6 +41,26 @@ function beimWegraeumen(w, tu) {
   };
 }
 
+/** Zierde, auf die der Raum nicht wartet; ohne sie geht es auch */
+function kommtNach(w, name, versprechen) {
+  versprechen.then((ding) => {
+    if (w.istWeg) return ding.weg?.();
+    w[name] = ding;
+    w.obj.add(ding.obj);
+  }, console.warn);
+  beimWegraeumen(w, () => {
+    w.istWeg = true;
+    w[name]?.weg?.();
+  });
+}
+/** Mit vielleicht fliegt mal keiner, mal einer, mal mehr */
+function lassFliegen(w, { schwarm, licht, umf }) {
+  const { bahnen, vielleicht } = schwarm;
+  const anzahl = vielleicht ? Math.floor(Math.random() * (vielleicht + 1)) : bahnen.length;
+  if (anzahl)
+    kommtNach(w, 'schwarm', baueSchwarm(w, { ...schwarm, licht, umf, bahnen: bahnen.slice(0, anzahl) }));
+}
+
 /** Was nur ein bestimmter Ort hat */
 const AUSSTATTUNG = {
   async aussen(w) {
@@ -57,16 +78,7 @@ const AUSSTATTUNG = {
     const schild = baueSchild([-3.74, 0.82, -0.85], Math.PI / 2);
     w.obj.add(schild.obj);
     beimWegraeumen(w, schild.weg);
-    // ohne sie geht es auch: Der Raum wartet nicht auf die Katze
-    baueKatze(w).then((katze) => {
-      if (w.istWeg) return katze.weg();
-      w.katze = katze;
-      w.obj.add(katze.obj);
-    }, console.warn);
-    beimWegraeumen(w, () => {
-      w.istWeg = true;
-      w.katze?.weg();
-    });
+    kommtNach(w, 'katze', baueKatze(w));
   },
   noten(w) {
     w.obj.add(staub([-3, 0.4, -2.8], [3, 2.6, 2.6], 80, [1, 0.8, 0.6]));
@@ -120,6 +132,7 @@ async function lade(name, fertig) {
   w.U.hell.value = ORTE[name].hell;
   try {
     await AUSSTATTUNG[name]?.(w);
+    if (ORTE[name].schwarm) lassFliegen(w, ORTE[name]);
   } catch (e) {
     w.weg(); // halb geladen: Speicher wieder frei
     throw e;

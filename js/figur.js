@@ -76,6 +76,7 @@ export async function ladeFigur(datei, groesse, eltern) {
   }
   return {
     obj,
+    innen, // für Drehungen der ganzen Figur, ohne ihren Platz im Raum zu ändern
     gr,
     st: { modus: 'steht', laut: 0, nick: 0 },
     teile,

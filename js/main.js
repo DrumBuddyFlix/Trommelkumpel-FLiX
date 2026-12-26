@@ -21,6 +21,7 @@ import { blaseFolgt, fehler, hinweis, laeufeWeiter } from './ablauf.js';
 import { auswahlFolgt } from './auswahl.js';
 import { holeFigur } from './figuren.js';
 import { betrete, hole } from './raeume.js';
+import { launenWeiter } from './quatsch.js';
 import { tastenLauf } from './laufen.js';
 import { vorDemHaus } from './szenen.js';
 import { leisteWeiter, tippRing } from './eingabe.js';
@@ -53,6 +54,7 @@ function raumWeiter(dt, t) {
   welt.spulen?.forEach((s) => s.gruppe.quaternion.setFromAxisAngle(s.achse, -t * 0.55));
   beckenSchwingen(welt, t);
   welt.katze?.weiter(dt);
+  welt.schwarm?.weiter(dt);
   if (welt.feuer) {
     const { mehr } = welt.feuer.material.uniforms;
     mehr.value = Math.max(0, mehr.value - dt * 0.2);
@@ -65,6 +67,7 @@ function figurenWeiter(dt) {
     r.y += wickel(Math.atan2(auge.x - p.x, auge.z - p.z) - r.y) * (1 - Math.exp(-dt * 2.6)); // schaut einen an
   }
   flix.st.laut = lautstaerke();
+  launenWeiter(dt);
   flix.bewege(dt, auge);
   wirbel.bewege(dt, auge);
   for (const f of [flix, wirbel]) f.zeige?.(kamera.position, dt);

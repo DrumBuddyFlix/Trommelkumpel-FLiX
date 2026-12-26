@@ -2,11 +2,12 @@
 import { THREE } from './welt.js';
 import { misch } from './hilfen.js';
 import { baueGastblick, ladeFigur, mienen } from './figur.js';
+import { baueQuatsch } from './quatsch.js';
 import { KIEFER_TEILE, kieferVersatz } from './kiefer.js';
 
 const GROESSE = 0.268; // damit ist Flix gut 1,2 m hoch
 const WINKEN = 1.5; // Winkel des winkenden Arms
-const ZEIGEN = [0.8, 0.15]; // Winkel des Arms mit dem Stock: auf die obere und die untere Sprechblase
+const ZEIGEN = [0.95, 0.5, 0.05]; // Winkel des Arms mit dem Stock: auf jede Sprechblase, von oben nach unten
 
 /** Jedem Punkt mitgeben, wohin er rückt, wenn der Mund zugeht */
 function haengeKieferEin({ teile, gelenke }) {
@@ -43,10 +44,13 @@ export async function baueFlix() {
       zunge: 'kopf',
       braueL: 'kopf',
       braueR: 'kopf',
+      stock: 'armR',
     }),
     { obj, gr, st } = f,
     miene = mienen(gr),
-    gastblick = baueGastblick(f);
+    gastblick = baueGastblick(f),
+    quatsch = baueQuatsch(f);
+  f.kannQuatsch = true;
   haengeKieferEin(f);
   let t = 0,
     w = 0,
@@ -82,10 +86,11 @@ export async function baueFlix() {
       blick.gier - s * 0.04,
       Math.sin(t * 0.9) * 0.03 + w * Math.sin(t * 3.7) * 0.03,
     );
+    const offen = Math.max(mu, quatsch(dt));
     miene(dt, blick);
-    f.schliesse(1 - mu);
-    gr.zunge.visible = mu > 0.05; // nur beim Reden zu sehen
-    gr.zunge.scale.setScalar(Math.max(0.05, mu));
+    f.schliesse(1 - offen);
+    gr.zunge.visible = offen > 0.05; // nur bei offenem Mund zu sehen
+    gr.zunge.scale.setScalar(Math.max(0.05, offen));
     const br = mu * 0.05 + w * 0.045 + Math.max(0, Math.sin(t * 0.53)) * 0.02;
     gr.braueL.position.y = gr.braueL.ruhe.y + br;
     gr.braueR.position.y = gr.braueR.ruhe.y + br * 0.8;

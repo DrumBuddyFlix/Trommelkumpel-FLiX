@@ -13,6 +13,9 @@ import { spiel, station } from './spiel.js';
 const MINUTEN = [5, 10, 15, 20, 30, 45, 60];
 const uhr = new Countdown();
 let minuten = 0; // 0 = noch nichts gewählt
+let beiZeitUm = zeigeGeschafft;
+let offenReicht = false; // zählt auch, solange eine Übung nur offen ist: zum Tüfteln und Zuhören
+const offenesFenster = () => document.querySelector('.fenster:not([hidden])');
 
 /* ---------- Wird gerade geübt? ---------- */
 const ZUM_UEBEN = ['pad', 'set'];
@@ -25,12 +28,13 @@ export function getrommelt() {
 function wirdGeuebt() {
   if (spiel.beschaeftigt) return false; // unterwegs
   if (performance.now() - letzterSchlag < PAUSE) return true;
+  if (offenReicht && uebungOffen()) return true;
   const zaehlt = uebungOffen() && (spiel.ort === 'keller' || ZUM_UEBEN.includes(station()));
   if (!zaehlt) forgetPlaying(); // was woanders geklungen hat, war kein Üben
   return zaehlt && isPlaying();
 }
 setInterval(() => {
-  if (minuten && $('zeitwahl').hidden && wirdGeuebt()) uhr.start();
+  if (minuten && !offenesFenster() && wirdGeuebt()) uhr.start();
   else uhr.pause();
 }, 250);
 
@@ -69,15 +73,18 @@ function schliesseZeitwahl() {
 }
 /** false, wenn keins offen war */
 export function schliesseFenster() {
-  const offen = document.querySelector('.fenster:not([hidden])');
+  const offen = offenesFenster();
   if (!offen) return false;
   if (offen === $('zeitwahl')) schliesseZeitwahl();
-  else schliesseGeschafft();
+  else {
+    schweigeStill();
+    offen.hidden = true;
+  }
   return true;
 }
 
 /** Knöpfe, von denen immer höchstens einer gewählt ist; gibt eine Funktion zurück, die den gewählten markiert */
-function baueWahl(kasten, eintraege, beiWahl) {
+export function baueWahl(kasten, eintraege, beiWahl) {
   const knoepfe = eintraege.map(([wert, inhalt]) => {
     const b = document.createElement('button');
     b.className = 'chip';
@@ -135,10 +142,11 @@ let lief = false;
 uhr.subscribe(({ remainingMs, totalMs, running, done }) => {
   $('miniZiffern').textContent = totalMs ? formatTime(remainingMs) : '--:--';
   $('miniuhr').classList.toggle('laeuft', running);
-  if (lief && done) zeigeGeschafft();
+  const istUm = lief && done;
   lief = running;
+  if (istUm) beiZeitUm();
 });
-function zeigeGeschafft() {
+export function zeigeGeschafft() {
   schliesseAlles();
   doneSfx();
   $('geschafft').hidden = false;
@@ -147,15 +155,16 @@ function zeigeGeschafft() {
     if (!$('geschafft').hidden) sag($('geschafftSatz'), 'geschafft');
   }, 750); // erst das Gebimmel
 }
-function schliesseGeschafft() {
-  schweigeStill();
-  $('geschafft').hidden = true;
+/** Die Uhr von außen stellen; danach = was passiert, wenn sie um ist, ohneTon = offene Übung zählt, auch wenn nichts klingt */
+export function stelleUhr(m, danach, ohneTon = false) {
+  minuten = m;
+  offenReicht = ohneTon;
+  beiZeitUm = danach;
+  uhr.set(m);
+  markiereMinuten?.(m);
 }
 /** Für heute fertig: beim nächsten Mal wird wieder gefragt */
 export function setzeZurueck() {
-  schliesseGeschafft();
-  minuten = 0;
-  uhr.set(0);
-  markiereMinuten?.(0);
+  stelleUhr(0, zeigeGeschafft);
 }
 $('zeitZu').onclick = $('nochWeiter').onclick = schliesseFenster;

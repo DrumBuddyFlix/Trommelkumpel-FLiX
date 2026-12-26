@@ -26,6 +26,7 @@ const TROMMELN = {
  *                     blick + ziel = dorthin gehen und dorthin schauen, satz = was dann dasteht, stimme = Aufnahme dazu
  *   Übungsplatz       ein Ding, an das man sich setzt: genau = exakt auf blick, schlag = Flächen zum Draufhauen,
  *                     flix = dort schaut Flix zu, rhythmusbox = elektronisches Metronom statt des großen
+ *   schwarm           was hier herumfliegt: groesse, bahnen = je Flieger mitte und weite, vielleicht = so viele höchstens, jedes Mal anders
  *   station           Übungstafel zum Raum oder Übungsplatz; damit erscheinen unten die Knöpfe
  *   empfang           Begrüßung beim Betreten eines Nebenraums
  *   plaetze           leuchtende Kreise am Boden; ding = was beim Antippen passiert.
@@ -40,6 +41,16 @@ export const ORTE = {
       [1.55, 1.18, 0.78],
     ],
     umf: 0.72,
+    schwarm: {
+      groesse: 1.9,
+      bahnen: [
+        { mitte: [-1.7, 2.2, 7.2], weite: [0.9, 0.25, 0.8] },
+        { mitte: [1.9, 2.5, 6.6], weite: [1.1, 0.3, 1] },
+        { mitte: [0.1, 3.3, 5.6], weite: [2.2, 0.3, 1] },
+        { mitte: [-2.6, 3, 5.2], weite: [1.2, 0.35, 1.2] },
+        { mitte: [2.3, 1.5, 7.8], weite: [0.6, 0.2, 0.6] },
+      ],
+    },
     dinge: { haus: { m: [0, 1.25, 0.1], h: [0.72, 1.25, 0.5], tuer: 1 } },
   },
   diele: {
@@ -49,6 +60,14 @@ export const ORTE = {
     grund: [0, 1.02, 0],
     hinten: -0.5,
     weit: 1,
+    schwarm: {
+      groesse: 1.1,
+      vielleicht: 2,
+      bahnen: [
+        { mitte: [0.9, 2.45, -1.5], weite: [1.5, 0.12, 1.3] },
+        { mitte: [-0.6, 2.35, -3.2], weite: [1.4, 0.12, 1] },
+      ],
+    },
     flix: [-0.36, 0, 1.55],
     licht: [
       [-0.5, 0.75, 0.75],
@@ -216,6 +235,15 @@ export const ORTE = {
   },
   hof: {
     empfang: 'Ab in den Pausenhof! Erst mal Pause.',
+    schwarm: {
+      groesse: 1.6,
+      bahnen: [
+        { mitte: [-0.6, 2, -1.2], weite: [0.8, 0.2, 0.7] },
+        { mitte: [1.3, 2.1, -1.4], weite: [0.8, 0.25, 0.7] },
+        { mitte: [0.2, 2.8, -2.4], weite: [1.8, 0.25, 0.7] },
+        { mitte: [2, 1.6, -0.9], weite: [0.5, 0.2, 0.5] },
+      ],
+    },
     mitte: [0, 1.4, 0.4],
     hell: 1.06,
     steh: [0, 1.55, 2.6],

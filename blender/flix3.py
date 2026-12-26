@@ -111,7 +111,7 @@ bm = bmesh.new(); nx, nz = 30, 16; V = [[bm.verts.new(ft(lerp(-1, 1, i/nx)*bt(j/
 for s in (-1, 1): schlauch([ft(s*(bt(j/8)-.03), lerp(1.0, 1.33, j/8), .055) for j in range(9)], .012, TUERKD, 8, teil='rumpf', **K); schlauch([(s*.15, -.40, 1.71), (s*.185, -.525, 1.59), (s*.18, -.585*(.5+Q.breit/2), 1.46), (s*.185, -.61*(.5+Q.breit/2), 1.37)], .030, KORD, 10, teil='rumpf', **K); kugel(.056, KORD if V3 != 'B' else lack('#ffcf3d', .4), (s*.185, -.62*(.5+Q.breit/2), 1.33), (1, 1, 1.25), 3, teil='rumpf', **K)
 schlauch([ft(lerp(-.23, .23, i/6)*Q.breit, 1.315, .058) for i in range(7)], .012, TUERKD, 8, teil='rumpf', **K)
 # ---------------- Arme, Haende, Beine
-SCH = {}
+SCH, GRIFF = {}, {}
 def hand(W, T, s, stock_):
     r = .175; g0 = dict(weit=W)
     def f(g):
@@ -119,13 +119,13 @@ def hand(W, T, s, stock_):
         for q in range(4): x = (-.33+q*.22)*r*2.05; schlauch([(x, -r*.35, r*.30-.10*r*abs(q-1.5)), (x, -r*1.02, r*.14), (x, -r*1.10, -r*.42), (x*.95, -r*.62, -r*.74)], r*.31, HAND, 12, radien=[r*.28, r*.31, r*.30, r*.25], **g)
         schlauch([(-s*r*.50, -r*.30, r*.35), (-s*r*.98, -r*.75, r*.24), (-s*r*.72, -r*1.22, -r*.0)], r*.32, HAND, 12, radien=[r*.29, r*.33, r*.27], **g)
     knete(f, HAND, T, .020, 2, None, 2200)
-    if stock_: a, b = Vector((-s*.34, -r*.62, r*.42)), Vector((s*.98, -r*1.55, -r*1.75)); stab(a, b, .048, STICK, 14, r2=.036, teil=T, weit=W, **K); kugel(.062, STICK, b, (1.25, 1, 1), 3, teil=T, weit=W, **K)
+    if stock_: a, b = Vector((-s*.34, -r*.62, r*.42)), Vector((s*.98, -r*1.55, -r*1.75)); stab(a, b, .048, STICK, 14, r2=.036, teil='stock', weit=W, **K); kugel(.062, STICK, b, (1.25, 1, 1), 3, teil='stock', weit=W, **K); GRIFF.update(stock=W @ a.lerp(b, .3), stockspitze=W @ b)     # dreht sich um den Griff
 for s, nm in ((-1, 'R'), (1, 'L')):
     T = 'arm'+nm; S0 = Vector((s*.53*Q.breit, -.02, 1.57)); SCH[nm] = S0; W = Matrix.Translation(S0) @ Matrix.Rotation(s*-.40, 4, 'Y'); g = dict(teil=T, weit=W, **K); al = .06 if V3 == 'C' else 0
     dreh([(0, -.66-al), (.165, -.66-al), (.200, -.60-al), (.192, -.52-al), (.200, -.42), (.196, -.30), (.202, -.16), (.200, .0), (.13, .11), (0, .14)], TUERK, seg=36, winkel=180, **g); dreh([(0, -.735-al), (.13, -.74-al), (.180, -.73-al), (.206, -.69-al), (.206, -.62-al), (.18, -.585-al)], ORANGE, seg=36, winkel=180, **g); hand(W @ Matrix.Translation((0, -.01, -.85-al)), T, s, nm == 'R')
     T = 'bein'+nm; x = s*.36*Q.breit; AUS = Matrix.Translation((x, 0, 0)) @ Matrix.Rotation(s*.26, 4, 'Z') @ Matrix.Translation((-x, 0, 0)); dreh([(0, .22), (.215, .22), (.240, .30), (.225, .40), (.235, .50+BL*.4), (.228, .62+BL*.6), (.255, .84+BL), (.26, .95+BL), (0, 1.02+BL)], GRAU, (x, 0, 0), seg=40, winkel=180, teil=T, **K)
     alt = set(teile[('f', T)]); schuh(x, T, .94); [o.data.transform(AUS @ Matrix.Translation((x, 0, 0)) @ Matrix.Diagonal((1.08, 1, 1.02, 1)) @ Matrix.Translation((-x, 0, 0))) for o in teile[('f', T)] if o not in alt]
-KOPF = C-Vector((0, 0, .85)); GEL = {'kopf': KOPF, 'haar': KOPF, 'gesicht': KOPF, 'augeL': C, 'augeR': C, 'lidL': A['L'], 'lidR': A['R'], 'mund': gf(0, MZ+.10), 'zunge': gf(0, MZ-mz*.9), 'braueL': gf(.4, .4), 'braueR': gf(-.4, .4), 'armL': SCH['L'], 'armR': SCH['R'], 'beinL': (.36*Q.breit, 0, .88+BL), 'beinR': (-.36*Q.breit, 0, .88+BL), 'rumpf': (0, 0, .80)}
+KOPF = C-Vector((0, 0, .85)); GEL = {'kopf': KOPF, 'haar': KOPF, 'gesicht': KOPF, 'augeL': C, 'augeR': C, 'lidL': A['L'], 'lidR': A['R'], 'mund': gf(0, MZ+.10), 'zunge': gf(0, MZ-mz*.9), 'braueL': gf(.4, .4), 'braueR': gf(-.4, .4), 'armL': SCH['L'], 'armR': SCH['R'], 'beinL': (.36*Q.breit, 0, .88+BL), 'beinR': (-.36*Q.breit, 0, .88+BL), 'rumpf': (0, 0, .80), **GRIFF}
 KS = Matrix.Translation((0, 0, HZ0)) @ Matrix.Scale(Q.kopf, 4) @ Matrix.Translation((0, 0, -HZ0)); am = lambda n: n[:4] in ('kopf', 'haar', 'gesi', 'auge', 'mund', 'zung', 'brau') or n[:3] == 'lid'; HO = Matrix.Translation((0, 0, BL))
 GEL = {k: (Vector(v) if k[:4] == 'bein' else HO @ (KS @ Vector(v) if am(k) else Vector(v))) for k, v in GEL.items()}
 for (g_, t_), L_ in teile.items():
@@ -144,7 +144,7 @@ if MODUS3 in ('probe', 'bild'):
     if MODUS3 == 'probe': MODUS3 == 'probe' and probe(V3+'1', (0, -13, 2.5), (0, 0, zH), 330, 450, 12, 21) if not os.environ.get('HINTEN') else [probe('h1', (0, 12, 5.2), (0, 0, 1.75), 560, 640, 14, 14), probe('h2', (7, 10, 4.0), (0, 0, 1.75), 560, 640, 14, 14), os._exit(0)]; probe(V3+'2', (0, -13, 2.9), (0, 0, C.z+BL-.02), 520, 520, 12, 10.5); probe(V3+'3', (-7.5, -10.4, 3.0), (0, 0, C.z+BL-.02), 440, 520, 10, 11)
     else: probe(V3+'_ganz', (-1.2, -13, 2.7), (0, 0, zH), 640, 860, 26, 21) if len(sys.argv) < 4 and os.environ.get('TEIL') == 'g' else probe(V3+'_kopf', (-1.6, -13, 3.0), (0, 0, C.z+BL-.02), 640, 640, 26, 11)
 else:
-    glied = lambda o: teil_von(o)[:3] == 'arm'
+    glied = lambda o: teil_von(o)[:3] == 'arm' or teil_von(o) == 'stock'
     def verdeckt(o, q):
         a, b = teil_von(o), teil_von(q); return b[:3] == 'lid' or glied(o) != glied(q) or (mimik(q) and not mimik(o)) or (a[:4] == 'auge' and b == 'gesicht') or (a == 'gesicht' and b[:4] == 'auge') or (b == 'haar' and (a == 'kopf' or mimik(o))) or (a == 'rumpf' and (mimik(q) or b in ('haar', 'kopf')))
     backe_punkte('flix'+V3, GEL, verdeckt)

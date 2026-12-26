@@ -22,6 +22,8 @@ import { begruesse, geheDurch, geheInsHaus, verabschiede, weiter, zurueck } from
 import { schwung, spiel, station } from './spiel.js';
 import { schliesseAuswahl } from './auswahl.js';
 import { getrommelt, oeffneZeitwahl, schliesseFenster, setzeZurueck } from './uebezeit.js';
+import { oeffnePlan, planLaeuft } from './uebeplan.js';
+import { machQuatsch } from './quatsch.js';
 
 /* ---------- Was passiert bei einem Ding? ---------- */
 /** Zum Ding hingehen und aufmachen, was dazugehört */
@@ -61,7 +63,9 @@ function schlage(id) {
   spiel.flix.st.nick = 1;
   spiel.wirbel.hops();
 }
-function winke(figur) {
+/** Flix oder Wirbel angetippt */
+function gruesse(figur) {
+  if (figur === spiel.flix && machQuatsch()) return;
   figur.st.modus = 'winkt';
   if (figur === spiel.flix) figur.st.nick = 1;
   else figur.hops();
@@ -145,13 +149,15 @@ function getippt(x, y) {
   if (spiel.beschaeftigt) return doppelt ? undefined : weiter();
   ruhe();
   vergissVorhaben();
+  const { punkt: p, weite, teil } = triff(x, y);
+  const flieger = spiel.welt.schwarm?.getroffen(strahl.ray, weite);
+  if (flieger) return flieger.tippeAn();
   if (spiel.ort === 'aussen') {
     if (y < innerHeight * 0.72) geheInsHaus();
     return;
   }
-  const { punkt: p, weite, teil } = triff(x, y);
   const figur = getroffeneFigur(weite);
-  if (figur) return winke(figur);
+  if (figur) return gruesse(figur);
   const { katze } = spiel.welt;
   if (katze && trifftVor(weite, katze.kasten)) return katze.wecke();
   if (!p) return;
@@ -264,13 +270,19 @@ $('figKnopf').onclick = () => {
 };
 $('miniuhr').onclick = $('wahlZeit').onclick = () => {
   ruhe();
-  oeffneZeitwahl();
+  if (planLaeuft()) oeffnePlan();
+  else oeffneZeitwahl();
+};
+$('wahlPlan').onclick = () => {
+  ruhe();
+  oeffnePlan();
 };
 $('wahlUmgucken').onclick = () => {
   ruhe();
   sage('Schau dich um! Tipp einfach dahin, wo du hin willst.', 5);
 };
 $('feierabend').onclick = () => {
+  schliesseFenster();
   setzeZurueck();
   verabschiede();
 };

@@ -100,6 +100,58 @@ const RUNDGAENGE = {
     await t.klick('#feierabend');
     await t.bis('Feierabend: Flix winkt vor dem Haus', (s) => s.ort === 'aussen' && s.flix === 'winkt');
   },
+  /** Übeplan: vorschlagen, hinführen, weiterschicken, bis alles geschafft ist */
+  async uebeplan(t) {
+    await t.direktRein();
+    await t.klick('#wahlPlan');
+    await t.bis('Plan offen, Blasen zu', (s) => s.plan && !s.auswahl);
+    await t.klick('#planAnders');
+    await t.klick('#planMinuten .chip'); // zehn Minuten: je Drittel eine Übung
+    await t.bild('vorschlag');
+    await t.klick('#planLos');
+    await t.bis('führt ans Pad und macht die Übung auf', (s) => s.nah && s.modul && !s.laedt && !s.plan);
+    t.pruefe('Schritt 1 von 3', (await t.lage()).planSchritt === '1/3');
+    await t.escape('Übung zu, noch am Pad', 'diele');
+    await t.schlageAuf(['pad']);
+    await t.bis('Uhr läuft', (s) => s.uhrLaeuft);
+    await t.zeitSprung(3);
+    await t.bis('Zeit um: schlägt das Schlagzeug vor', (s) => s.plan && s.planSchritt === '2/3');
+    await t.bild('weiter');
+    await t.klick('#planLos');
+    await t.bis('am Schlagzeug, Übung offen', (s) => s.nah && s.modul && !s.laedt && !s.beschaeftigt);
+    await t.escape('Übung zu, noch am Schlagzeug', 'diele');
+    await t.schlageAuf(['snare']);
+    await t.bis('Uhr läuft wieder', (s) => s.uhrLaeuft);
+    await t.zeitSprung(6);
+    await t.bis('schlägt etwas zum Entdecken vor', (s) => s.plan && s.planSchritt === '3/3');
+    await t.klick('#planLos');
+    await t.bis('im Studio, Beat-Labor offen', (s) => s.ort === 'studio' && s.modul && !s.laedt);
+    await t.bis('Uhr läuft auch beim Tüfteln', (s) => s.uhrLaeuft);
+    await t.bild('entdecken');
+    await t.zeitSprung(12);
+    await t.bis('alles geschafft', (s) => s.geschafft && !s.modul && !s.planSchritt);
+  },
+  /** Flix' Einlagen und was herumfliegt */
+  async quatsch(t) {
+    await t.klick('#los');
+    await t.bis('Begrüßung vorbei', (s) => s.ort === 'aussen' && !s.beschaeftigt);
+    let flieger;
+    for (let i = 0; i < 20 && !flieger; i++) {
+      await t.pause(0.5);
+      flieger = await t.fliegerBei();
+    }
+    t.pruefe('vor dem Haus fliegt etwas', !!flieger);
+    await t.bild('garten');
+    await t.tippe(0.45, 0.45);
+    await t.bis('im Hauptraum', (s) => s.ort === 'diele' && s.auswahl);
+    await t.klick('#wahlUmgucken');
+    await t.bis('Flix steht', (s) => s.flix === 'steht' && !s.beschaeftigt);
+    await t.alleEinlagen();
+    await t.benutze('hof');
+    await t.bis('im Pausenhof', (s) => s.ort === 'hof' && !s.beschaeftigt);
+    await t.pause(2);
+    await t.bild('hof');
+  },
   /** Die Katze: wecken, füttern, herumlaufen lassen */
   async katze(t) {
     await t.direktRein();
@@ -256,6 +308,8 @@ const FORMATE = {
   haustuer: [700, 480],
   weitertippen: [480, 340],
   uebezeit: [700, 480],
+  uebeplan: [700, 480],
+  quatsch: [640, 460],
   katze: [640, 460],
   hauptraum: [700, 480],
   schlagzeug: [640, 460],

@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="css/schriften.css">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/uebezeit.css">
+<link rel="stylesheet" href="css/uebeplan.css">
 <link rel="preload" as="image" href="welt/start.webp">
 </head>
 <body data-ort="start">
@@ -21,11 +22,12 @@
 <p id="hinweis" class="hinweis" hidden></p>
 <button id="figKnopf" class="holz" hidden aria-label="Figuren wechseln">3D</button>
 <nav id="leiste" hidden><button id="uebKnopf" class="holz">Übungen</button><button id="metKnopf" class="holz">Metronom</button></nav>
-<button id="miniuhr" class="holz" hidden aria-label="Übezeit einstellen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2.5M9.5 2h5M18 7l1.6-1.6" fill="none" stroke="#fff3da" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="13.5" r="8.2" fill="#7a4420" stroke="#fff3da" stroke-width="2.2"/><path d="M12 9v4.7l3 2" fill="none" stroke="#ffc27a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="miniZiffern">--:--</span></button>
+<button id="miniuhr" class="holz" hidden aria-label="Übezeit einstellen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2.5M9.5 2h5M18 7l1.6-1.6" fill="none" stroke="#fff3da" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="13.5" r="8.2" fill="#7a4420" stroke="#fff3da" stroke-width="2.2"/><path d="M12 9v4.7l3 2" fill="none" stroke="#ffc27a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="miniZiffern">--:--</span><small id="miniSchritt"></small></button>
 <output id="tempo" class="tempo" hidden></output>
 <div id="auswahl" role="group" aria-label="Was machen wir heute?" hidden>
   <button id="wahlZeit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2.5M9.5 2h5M18 7l1.6-1.6" fill="none" stroke="#c14a1a" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="13.5" r="8.2" fill="#fffaf0" stroke="#c14a1a" stroke-width="2.2"/><path d="M12 9v4.7l3 2" fill="none" stroke="#2b2118" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Übezeit festlegen</b><small>Die Uhr läuft, wenn du übst</small></button>
   <button id="wahlUmgucken"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.6" fill="#d6f1ec" stroke="#17796c" stroke-width="2.2"/><path d="M15 15l6 6" stroke="#17796c" stroke-width="3.2" stroke-linecap="round"/><path d="M6.8 9.2a3.4 3.4 0 0 1 2.6-2.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg><b>Erst mal umgucken</b><small>Lauf herum und tipp alles an</small></button>
+  <button id="wahlPlan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="18" rx="3" fill="#fff3d6" stroke="#8a5210" stroke-width="2.2"/><rect x="8.5" y="1.8" width="7" height="4.4" rx="1.6" fill="#e8a01c" stroke="#8a5210" stroke-width="1.8"/><path d="M7.6 11l1.5 1.5 2.4-2.8M7.6 17l1.5 1.5 2.4-2.8M14 11.4h3M14 17.4h3" fill="none" stroke="#2b2118" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Übeplan vorschlagen</b><small>Flix stellt dir was zusammen</small></button>
 </div>
 
 <div id="popup" class="popup" role="dialog" aria-modal="true" hidden>
@@ -41,6 +43,13 @@
   <div id="minuten" class="chips" role="group" aria-label="Übezeit in Minuten"></div>
   <div id="stufen" class="chips" role="group" aria-label="Wer bist du heute?"></div>
   <button id="zeitZu" class="zu" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button>
+</div>
+<div id="plan" class="fenster" role="dialog" aria-modal="true" aria-labelledby="planSatz" hidden>
+  <p id="planSatz" class="blase" aria-live="polite"></p>
+  <div id="planMinuten" class="chips" role="group" aria-label="Übezeit in Minuten"></div>
+  <ol id="planListe"></ol>
+  <div class="knopfreihe"><button id="planAnders" class="holz"></button><button id="planLos" class="holz"></button></div>
+  <button id="planZu" class="zu" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button>
 </div>
 <div id="geschafft" class="fenster" role="dialog" aria-modal="true" aria-labelledby="geschafftSatz" hidden>
   <div class="brett"><i class="nagel a"></i><i class="nagel b"></i><i class="nagel c"></i><i class="nagel d"></i>
@@ -89,6 +98,9 @@
 <link rel="modulepreload" href="js/popup.js">
 <link rel="modulepreload" href="js/uebezeit.js">
 <link rel="modulepreload" href="js/auswahl.js">
+<link rel="modulepreload" href="js/uebeplan.js">
+<link rel="modulepreload" href="js/quatsch.js">
+<link rel="modulepreload" href="js/flieger.js">
 <link rel="modulepreload" href="js/katze.js">
 <link rel="modulepreload" href="js/katzenkoerper.js">
 <link rel="modulepreload" href="js/katzenlaute.js">

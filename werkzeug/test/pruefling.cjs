@@ -11,9 +11,13 @@ module.exports.richteEin = async () => {
     { ORTE },
     { kamera },
     { frei },
+    { QUATSCH, laune, machQuatsch },
   ] = await Promise.all(
-    ['main', 'spiel', 'eingabe', 'laufen', 'blickfeld', 'popup', 'orte', 'buehne', 'gehen'].map(holt),
+    ['main', 'spiel', 'eingabe', 'laufen', 'blickfeld', 'popup', 'orte', 'buehne', 'gehen', 'quatsch'].map(
+      holt,
+    ),
   );
+  laune.an = false; // sonst kommt Flix mit einem Einfall dazwischen
   takt.laengster = 0.4; // ohne Grafikkarte langsam: größere Zeitschritte
   const abstandZu = ([x, , z]) => Math.hypot(spiel.flix.obj.position.x - x, spiel.flix.obj.position.z - z);
   window.pruefling = {
@@ -38,6 +42,17 @@ module.exports.richteEin = async () => {
     vorneFrei() {
       const vor = grund.clone().sub(stand).setY(0).normalize();
       return frei(spiel.ort, stand.x + vor.x, stand.z + vor.z);
+    },
+    /** Alle Einlagen von Flix, und eine davon vorführen lassen */
+    einlagen: Object.keys(QUATSCH),
+    machQuatsch,
+    /** Bildpunkt eines Fliegers, der gerade frei zu sehen ist */
+    fliegerBei() {
+      const punkte = (spiel.welt.schwarm?.obj.children ?? []).map((o) => {
+        const p = o.position.clone().project(kamera);
+        return { x: (p.x + 1) / 2, y: (1 - p.y) / 2, z: p.z };
+      });
+      return punkte.find((p) => p.z < 1 && p.x > 0.1 && p.x < 0.9 && p.y > 0.12 && p.y < 0.9);
     },
     schwenke,
     wirbel: () => spiel.wirbel.obj.position.clone().sub(spiel.flix.obj.position),
@@ -84,6 +99,8 @@ module.exports.richteEin = async () => {
       ort: spiel.ort,
       auswahl: !document.getElementById('auswahl').hidden,
       zeitwahl: !document.getElementById('zeitwahl').hidden,
+      plan: !document.getElementById('plan').hidden,
+      planSchritt: document.getElementById('miniSchritt').textContent,
       geschafft: !document.getElementById('geschafft').hidden,
       modul: !document.getElementById('modul').hidden,
       uhr: document.getElementById('miniZiffern').textContent,

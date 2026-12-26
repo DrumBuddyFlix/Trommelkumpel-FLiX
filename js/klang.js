@@ -146,6 +146,14 @@ export function trommel(id) {
       rauschen(t, 0.8, 'highpass', 7500, 0.18);
       ton(t, 3120, 3100, 0.5, 0.05, 'square');
     },
+    note() {
+      ton(t, 660, 659, 0.35, 0.3, 'triangle');
+      ton(t + 0.12, 880, 879, 0.6, 0.3, 'triangle');
+    },
+    glocke() {
+      ton(t, 562, 560, 0.28, 0.2, 'square');
+      ton(t, 845, 842, 0.2, 0.16, 'square');
+    },
     pad() {
       rauschen(t, 0.05, 'bandpass', 900, 0.8, 1.5);
       ton(t, 330, 220, 0.06, 0.4, 'triangle');
