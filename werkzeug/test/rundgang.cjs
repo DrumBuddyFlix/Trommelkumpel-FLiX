@@ -112,6 +112,20 @@ const RUNDGAENGE = {
     await t.bis('führt ans Pad und macht die Übung auf', (s) => s.nah && s.modul && !s.laedt && !s.plan);
     t.pruefe('Schritt 1 von 3', (await t.lage()).planSchritt === '1/3');
     await t.escape('Übung zu, noch am Pad', 'diele');
+    await t.benutze('studio');
+    await t.bis('zwischendurch im Studio', (s) => s.ort === 'studio' && !s.beschaeftigt);
+    await t.klick('#miniuhr');
+    await t.klick('#planLos');
+    await t.bis(
+      'Weiter: vom Studio zurück ans Pad',
+      (s) => s.ort === 'diele' && s.nah && s.modul && !s.laedt,
+    );
+    await t.escape('Übung wieder zu', 'diele');
+    await t.klick('#uebKnopf');
+    await t.klick('#miniuhr');
+    await t.klick('#planLos');
+    await t.bis('Weiter klappt auch bei offener Tafel', (s) => s.modul && !s.laedt && !s.beschaeftigt);
+    await t.escape('Übung noch mal zu', 'diele');
     await t.schlageAuf(['pad']);
     await t.bis('Uhr läuft', (s) => s.uhrLaeuft);
     await t.zeitSprung(3);
@@ -130,6 +144,7 @@ const RUNDGAENGE = {
     await t.bild('entdecken');
     await t.zeitSprung(12);
     await t.bis('alles geschafft', (s) => s.geschafft && !s.modul && !s.planSchritt);
+    t.pruefe('Uhr ist wieder frei', (await t.lage()).uhr === '--:--');
   },
   /** Flix' Einlagen und was herumfliegt */
   async quatsch(t) {

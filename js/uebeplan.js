@@ -6,7 +6,7 @@ import { still } from './klang.js';
 import { geheVor } from './laufen.js';
 import { ORTE } from './orte.js';
 import { oeffneModul, schliesseAlles, uebungOffen } from './popup.js';
-import { geheDurch } from './szenen.js';
+import { geheDurch, zurueckInDiele } from './szenen.js';
 import { baueWahl, schliesseFenster, setzeZurueck, stelleUhr, zeigeGeschafft } from './uebezeit.js';
 import { spiel } from './spiel.js';
 
@@ -128,6 +128,7 @@ function waehleMinuten(m) {
   zeichne(`${m} Minuten, super!`);
 }
 function beende() {
+  setzeZurueck();
   dran = -1;
   schritte = null;
   $('miniSchritt').textContent = '';
@@ -151,9 +152,9 @@ function naechster() {
 }
 /** Durch die Türen in den Raum der Übung, zu ihrem Platz und aufmachen */
 async function fuehreHin({ raum, ding, modul }) {
-  if (spiel.beschaeftigt) return;
   if (spiel.ort !== raum && spiel.ort !== 'diele') {
-    await geheDurch(Object.values(ORTE[spiel.ort].dinge).find((d) => d.geh === 'diele'));
+    const tuer = Object.values(ORTE[spiel.ort].dinge).find((d) => d.geh === 'diele');
+    await (tuer ? geheDurch(tuer) : zurueckInDiele());
   }
   if (spiel.ort !== raum) await geheDurch(ORTE.diele.dinge[raum]);
   if (spiel.ort !== raum) return; // hat nicht geladen, das steht schon da
@@ -163,9 +164,11 @@ async function fuehreHin({ raum, ding, modul }) {
   await oeffneModul(modul);
 }
 $('planLos').onclick = () => {
+  if (spiel.beschaeftigt) return; // erst ankommen
   const schonDa = planLaeuft() && uebungOffen();
   schliesseFenster();
   if (schonDa) return;
+  schliesseAlles(); // hinter einer offenen Tafel steht das Bild still
   if (!planLaeuft()) stelleSchritt(0);
   zeichne('');
   fuehreHin(schritte[dran]).catch(fehler);
@@ -173,7 +176,6 @@ $('planLos').onclick = () => {
 $('planAnders').onclick = () => {
   if (planLaeuft()) {
     beende();
-    setzeZurueck();
     return schliesseFenster();
   }
   schritte = stelleZusammen(

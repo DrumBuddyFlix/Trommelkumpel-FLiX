@@ -122,6 +122,8 @@ export const QUATSCH = {
 };
 
 /* ---------- Haltung auf die Gelenke legen ---------- */
+/** Derselbe Winkel ohne ganze Umdrehungen */
+const kurz = (winkel) => Math.atan2(sin(winkel), Math.cos(winkel));
 const GELENKE = ['rumpf', 'kopf', 'armL', 'armR', 'beinL', 'beinR'];
 const MITTE = 0.55; // Meter über dem Boden, darum dreht sich der Purzelbaum
 /** Gibt eine Funktion zurück, die je Bild nach der normalen Bewegung aufgerufen wird und sagt, wie weit der Mund auf ist */
@@ -155,12 +157,13 @@ export function baueQuatsch({ obj, innen, gr, st, gelenke }) {
       if (soll) ['x', 'y', 'z'].forEach((a, i) => (gr[n].rotation[a] = misch(gr[n].rotation[a], soll[i], w)));
     }
     gr.armL.scale.y = misch(1, haltung.streckL ?? 1, w);
-    const rolle = (haltung.rolle ?? 0) * (laeuft ? 1 : 0);
-    innen.rotation.set(rolle, (haltung.dreh ?? 0) * (laeuft ? 1 : 0), 0);
+    const drehe = (winkel = 0) => (laeuft ? winkel : kurz(winkel) * w); // abgebrochen: weich auslaufen
+    const rolle = drehe(haltung.rolle);
+    innen.rotation.set(rolle, drehe(haltung.dreh), 0);
     innen.position.set(0, (haltung.hoch ?? 0) * w + MITTE * (1 - Math.cos(rolle)), -MITTE * sin(rolle));
 
     const { dreh = 0, hoch = 0 } = haltung.stock ?? {};
-    gr.stock.quaternion.setFromAxisAngle(achse, laeuft ? dreh : 0);
+    gr.stock.quaternion.setFromAxisAngle(achse, drehe(dreh));
     oben.set(0, (hoch * w) / innen.scale.y, 0).applyQuaternion(drehung.copy(gr.armR.quaternion).invert());
     gr.stock.position.copy(gr.stock.ruhe).add(oben);
     return (haltung.mund ?? 0) * w;
@@ -180,9 +183,12 @@ function ziehe() {
   );
   return topf[Math.floor(Math.random() * topf.length)];
 }
-export function machQuatsch(was = ziehe()) {
+/** false = der 2D-Flix, der kann das nicht. Wer gerade geht oder schon Quatsch macht, macht erst fertig */
+export function machQuatsch(was) {
   const { flix } = spiel;
-  if (!flix.kannQuatsch) return false; // der 2D-Flix
+  if (!flix.kannQuatsch) return false;
+  if (['geht', 'quatsch'].includes(flix.st.modus)) return true;
+  was ??= ziehe();
   zuletzt = was;
   flix.st.quatsch = { was, t: 0 };
   flix.st.modus = 'quatsch';
@@ -193,6 +199,7 @@ export function machQuatsch(was = ziehe()) {
 export function launenWeiter(dt) {
   const hatZeit =
     laune.an &&
+    spiel.flix.kannQuatsch &&
     spiel.flix.st.modus === 'steht' &&
     !spiel.beschaeftigt &&
     !spiel.nah?.schlag &&

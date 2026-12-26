@@ -243,10 +243,11 @@ async function geheInRaum(d) {
   spiel.beschaeftigt = false;
   sage(ORTE[name].empfang, 6);
   warte(2.4).then(() => {
-    spiel.flix.st.modus = 'steht';
+    if (spiel.flix.st.modus === 'winkt') spiel.flix.st.modus = 'steht';
   });
 }
-async function zurueckInDiele() {
+/** Ohne Weg zur Tür: überblenden und da sein */
+export async function zurueckInDiele() {
   spiel.beschaeftigt = true;
   still();
   schweig();

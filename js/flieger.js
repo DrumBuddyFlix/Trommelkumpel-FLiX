@@ -75,6 +75,7 @@ export async function baueSchwarm(welt, { licht, umf, bahnen, groesse }) {
   const arten = Object.keys(ARTEN);
   const ab = Math.floor(Math.random() * arten.length);
   const flieger = bahnen.map((bahn, i) => new Flieger(arten[(i + ab) % arten.length], f.gr, bahn, groesse));
+  flieger.forEach((q) => q.weiter(0)); // durch die Haustür sieht man sie schon, bevor sie losfliegen
   const obj = new THREE.Group();
   obj.add(...flieger.map((q) => q.obj));
   return {
