@@ -217,29 +217,31 @@ async function bereiteVor(browser, adresse, { name, format, gesperrt }) {
         await seite.evaluate(() => !document.querySelector('flix-metronom').timer),
       );
     },
-    /** Ping-Pong-Grooves: jedes Video in jedem Tempo, und beim Wechsel der Zeile bleibt das Tempo */
-    async videoWahl() {
-      await seite.evaluate(() => window.pruefling.oeffneModul('pingpong'));
-      const gewaehlt = await seite.evaluate(() => {
-        const { shadowRoot: r } = document.querySelector('ping-pong-grooves');
-        const stand = () => {
-          const v = r.querySelector('video');
-          return `${v.getAttribute('src').match(/zeile\d/)} ${v.playbackRate.toFixed(2)}`;
-        };
-        return [0, 1].flatMap((zeile) => {
-          r.querySelectorAll('.zeile')[zeile].click();
-          const behalten = stand();
-          const jedes = [...r.querySelectorAll('.tp')].map(
-            (_, i) => (r.querySelectorAll('.tp')[i].click(), stand()),
-          );
-          return [behalten, ...jedes];
-        });
-      });
-      const soll = ['zeile1 1.00', 'zeile1 0.67', 'zeile1 1.00', 'zeile1 1.50'];
-      soll.push('zeile2 1.00', 'zeile2 0.44', 'zeile2 0.67', 'zeile2 1.00');
-      t.pruefe('Videos: jede Zeile in jedem Tempo', gewaehlt.join() === soll.join());
-      await t.bild('pingpong');
-      await t.escape('Video zu, noch am Schlagzeug', 'diele');
+    /** Ping-Pong-Übung: jedes Video in jedem Tempo; soll = je Reiter die Liste „Video Abspieltempo“ */
+    async videoWahl({ modul, tag, reiter, soll, ort }) {
+      await seite.evaluate((id) => window.pruefling.oeffneModul(id), modul);
+      await seite.waitForFunction(
+        (element) => document.querySelector(element)?.shadowRoot?.querySelector('.tp'),
+        tag,
+      );
+      const gewaehlt = await seite.evaluate(
+        ([element, knopf]) => {
+          const { shadowRoot: r } = document.querySelector(element);
+          const video = () => r.querySelector('video');
+          const anzahl = (was) => Array.from({ length: r.querySelectorAll(was).length }, (_, i) => i);
+          return anzahl(knopf).map((i) => {
+            r.querySelectorAll(knopf)[i].click();
+            return anzahl('.tp').map((k) => {
+              r.querySelectorAll('.tp')[k].click();
+              return `${video().getAttribute('src').slice(7, -4)} ${video().playbackRate.toFixed(2)}`;
+            });
+          });
+        },
+        [tag, reiter],
+      );
+      t.pruefe(`${modul}: jedes Video in jedem Tempo`, JSON.stringify(gewaehlt) === JSON.stringify(soll));
+      await t.bild(modul);
+      await t.escape(`${modul} zu, noch da`, ort);
     },
     async uebung(id, ort) {
       await seite.evaluate((i) => window.pruefling.oeffneModul(i), id);

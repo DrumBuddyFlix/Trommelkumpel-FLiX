@@ -1,19 +1,20 @@
 /**
  * ping-pong-rudiments.js – <ping-pong-rudiments>: Rudiments mit Felix im Video (Pad → Training).
  *
- * Drei Videos (Singles, Doubles, Paradiddle, je 60 BPM): oben im Video steht eine Notenzeile mit 2 Takten –
+ * Singles, Doubles und Paradiddle, je aufgenommen in 60, 90 und 120 BPM: oben im Video steht eine Notenzeile mit 2 Takten –
  * das ist das, was DU spielst. Takt 1 und Takt 2 wechseln sich ab (Ping-Pong), immer im Kreis.
  * Die App legt über die Noten im Video:
  *   • einen Rahmen um den Takt, den du gerade spielst, und ein Schildchen „Das spielst du“,
  *   • einen Ball, der im Viertelpuls von Note zu Note hüpft (erst nach dem Einzählen, 70 ms vor dem Ton).
  * Dazu: Leiste zum Springen (ein Takt Vorlauf), „Wiederholen“ und ein Klick aus der App.
- * Tempo (Vorgabe 08.12.2026): Original 60 oder langsamer (50 / 40) – Video verlangsamt (Tonhöhe bleibt), alles läuft mit.
+ * Tempo: 60, 90 und 120 haben eigene Videos; 40 und 50 sind das 60er-Video verlangsamt (Tonhöhe bleibt), alles läuft mit.
  * 💾 Noten sichern: die beiden Takte aus dem Video, abgeschrieben (noten: Snare/Bassdrum im 16tel-Raster, rest = Pause ab hier).
  *
- * Steckbrief je Video (RUDIMENTS): Zeiten in Sekunden, Orte im Video in Pixeln eines 1920×1080-Bilds.
+ * Steckbrief je Rudiment (RUDIMENTS): Zeiten in Sekunden, Orte im Video in Pixeln eines 1920×1080-Bilds.
  *   ersteEins  – die erste „1“ nach dem Einzählen (aus Ton und Bild herausgelesen, Felix prüft)
  *   takte      – wie viele Takte ab der ersten „1“ gespielt werden
  *   box        – weißes Notenfeld [x, y, Breite, Höhe]
+ * feld beschreibt die Notenzeile im 60er-Video; in den anderen ist sie nur verschoben und anders groß (feldIn rechnet um):
  *   takt1/2    – waagrechter Bereich der beiden Takte [von, bis]
  *   schlaege   – x der vier Viertel je Takt (dort landet der Ball)
  *   ball       – y des Balls [unten, oben] und Radius
@@ -26,34 +27,65 @@ import { drumBarsSVG, drumSteps } from './drum-notation.js';
 
 export const RUDIMENTS = [
   {
-    id: 'singles', name: 'Singles', video: 'videos/rudiment-singles-60.mp4', bpm: 60,
-    ersteEins: 9.62, takte: 12,
-    box: [30, 169, 1344, 162], takt1: [60, 675], takt2: [675, 1345],
-    schlaege: [[122, 262, 402, 542], [697, 859, 1020, 1182]], ball: [188, 140, 13],
+    id: 'singles', name: 'Singles',
+    aufnahmen: [
+      { bpm: 60, ersteEins: 9.62, takte: 12, box: [30, 169, 1344, 162] },
+      { bpm: 90, ersteEins: 5.886, takte: 16, box: [27, 203, 1220, 146] },
+      { bpm: 120, ersteEins: 6.932, takte: 20, box: [157, 36, 1346, 162] },
+    ],
+    feld: {
+      takt1: [60, 675], takt2: [675, 1345],
+      schlaege: [[122, 262, 402, 542], [697, 859, 1020, 1182]], ball: [188, 140, 13],
+    },
     noten: [{ sn: 'x.x.x.x.x.x.x.x.', bd: 'x...x...x...x...' }, { sn: '.x.x.x.x.x.x.x.x', bd: 'x...x...x...x...' }],
   },
   {
-    id: 'doubles', name: 'Doubles', video: 'videos/rudiment-doubles-60.mp4', bpm: 60,
-    ersteEins: 8.92, takte: 8,
-    box: [59, 56, 1136, 105], takt1: [80, 640], takt2: [640, 1180],
-    schlaege: [[128, 258, 388, 516], [658, 788, 918, 1048]], ball: [70, 26, 12],
+    id: 'doubles', name: 'Doubles',
+    aufnahmen: [
+      { bpm: 60, ersteEins: 8.92, takte: 8, box: [59, 56, 1136, 105] },
+      { bpm: 90, ersteEins: 6.671, takte: 12, box: [27, 102, 1104, 101] },
+      { bpm: 120, ersteEins: 7.244, takte: 16, box: [17, 33, 1147, 105] },
+    ],
+    feld: {
+      takt1: [80, 640], takt2: [640, 1180],
+      schlaege: [[128, 258, 388, 516], [658, 788, 918, 1048]], ball: [70, 26, 12],
+    },
     noten: [{ sn: 'xx..xx..xx..xx..', bd: 'x...x...x...x...', rest: '..r...r...r...r.' }, { sn: '..xx..xx..xx..xx', bd: 'x...x...x...x...' }],
   },
   {
-    id: 'paradiddle', name: 'Paradiddle', video: 'videos/rudiment-paradiddle-60.mp4', bpm: 60,
-    ersteEins: 9.49, takte: 8,
-    box: [20, 18, 1171, 141], takt1: [40, 620], takt2: [620, 1165],
-    schlaege: [[99, 243, 362, 506], [638, 756, 902, 1020]], ball: [42, 22, 10],
+    id: 'paradiddle', name: 'Paradiddle',
+    aufnahmen: [
+      { bpm: 60, ersteEins: 9.49, takte: 8, box: [20, 18, 1171, 141] },
+      { bpm: 90, ersteEins: 5.919, takte: 10, box: [45, 91, 1170, 141] },
+      { bpm: 120, ersteEins: 7.484, takte: 22, box: [22, 120, 1173, 142] },
+    ],
+    feld: {
+      takt1: [40, 620], takt2: [620, 1165],
+      schlaege: [[99, 243, 362, 506], [638, 756, 902, 1020]], ball: [42, 22, 10],
+    },
     noten: [{ sn: 'x.xx.x..x.xx.x..', bd: 'x...x...x...x...' }, { sn: '.x..x.xx.x..x.xx', bd: 'x...x...x...x...' }],
   },
 ];
+
+const TEMPI = [40, 50, 60, 90, 120];
+const START_BPM = 60;
+/** die Aufnahme in diesem Tempo, sonst die langsamste */
+const aufnahmeFuer = (r, bpm) => r.aufnahmen.find((a) => a.bpm === bpm) ?? r.aufnahmen[0];
+
+/** Notenzeile einer Aufnahme: feld aus dem 60er-Video verschoben und gestreckt */
+function feldIn(r, [x, y, breite, hoehe]) {
+  const [x0, y0, breite0, hoehe0] = r.aufnahmen[0].box;
+  const k = breite / breite0;
+  const fx = (v) => x + (v - x0) * k, fy = (v) => Math.max(12, y + ((v - y0) * hoehe) / hoehe0);
+  const { takt1, takt2, schlaege, ball: [unten, oben, radius] } = r.feld;
+  return { takte: [takt1.map(fx), takt2.map(fx)], schlaege: schlaege.map((z) => z.map(fx)), ball: [fy(unten), fy(oben), radius * k] };
+}
 
 const W = 1920, H = 1080;
 const LEAD = 0.07;   // Ball und Rahmen laufen 70 ms vor dem Ton (Auge braucht etwas Vorlauf; Felix: „ein Ticken früher“)
 const px = (x) => `${(x / W) * 100}%`, py = (y) => `${(y / H) * 100}%`;
 
 const STYLE = `
-.tp small { font-size:.72em; font-weight:600; opacity:.8; }
 :host { display:block; font-family: var(--font, "Fredoka", system-ui, sans-serif); color:#2d3038; --du:#14c9bb; --dot:#ff2f86; }
 * { box-sizing:border-box; min-width:0; }
 button { font: inherit; }
@@ -121,7 +153,7 @@ export class PingPongRudiments extends HTMLElement {
       <div class="timeline" aria-label="Takte: antippen zum Springen"></div>
       <div class="ctrl">
         <button class="btn go">▶ Play</button>
-        <span class="lab">Tempo</span><span class="tempo" role="group" aria-label="Tempo">${[60, 50, 40].map((b, i) => `<button class="btn tp" data-bpm="${b}" aria-pressed="${!i}">${b}${i ? '' : ' <small>(Original)</small>'}</button>`).join('')}</span>
+        <span class="lab">Tempo</span><span class="tempo" role="group" aria-label="Tempo">${TEMPI.map((b) => `<button class="btn tp" data-bpm="${b}" aria-pressed="${b === START_BPM}">${b}</button>`).join('')}</span>
         <button class="btn loop" aria-pressed="false">🔁 Wiederholen</button>
         <flix-symbol kind="klick" class="click" size="50"></flix-symbol><flix-symbol kind="flix" class="along" size="50" pressed></flix-symbol><flix-symbol kind="wirbel" class="counting" size="50"></flix-symbol><flix-symbol kind="auge" class="eye" size="50" pressed></flix-symbol>
         <button class="btn nsave">${SAVE_LABEL}</button>
@@ -150,7 +182,7 @@ export class PingPongRudiments extends HTMLElement {
       const { markup } = drumBarsSVG(this.r.noten.map(drumSteps));
       notenSichern({ markup, css: '', title: `${this.r.name} (Ping-Pong)`, from: 'Ping-Pong-Rudiments', btn: e.currentTarget });
     });
-    this.rate = 1;
+    this.bpm = START_BPM;
     this.v.preservesPitch = true; this.v.webkitPreservesPitch = true;
     this.choose(0);
     this.raf = requestAnimationFrame(() => this.frame());
@@ -158,40 +190,52 @@ export class PingPongRudiments extends HTMLElement {
 
   disconnectedCallback() { cancelAnimationFrame(this.raf); this.stop(); }
 
-  /** Anderes Rudiment: Video tauschen, Rahmen und Leiste neu */
+  /** Anderes Rudiment, das Tempo bleibt */
   choose(i) {
     this.pause();
     this.r = RUDIMENTS[i];
     this.shadowRoot.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.i === i)));
-    this.v.src = this.r.video;
-    this.v.playbackRate = this.rate || 1;                        // gewähltes Tempo bleibt beim Wechsel erhalten
-    this.v.defaultPlaybackRate = this.rate || 1;
-    this.beat = 60 / this.r.bpm;
+    this.lade(aufnahmeFuer(this.r, this.bpm));
+  }
+
+  /** Aufnahme einlegen: Video tauschen, Rahmen und Leiste neu */
+  lade(a) {
+    this.a = a;
+    this.v.src = `videos/rudiment-${this.r.id}-${a.bpm}.mp4`;
+    this.setzeRate();
+    this.beat = 60 / a.bpm;
     this.bar = 4 * this.beat;
-    const [x, y, w, h] = this.r.box;
+    this.feld = feldIn(this.r, a.box);
+    const [x, y, , h] = a.box;
     Object.assign(this.el.mark.style, { top: py(y + 4), height: py(h - 8) });
     Object.assign(this.el.tag.style, { left: px(x), top: py(y + h) });
-    const d = this.r.ball[2] * 2;
+    const d = this.feld.ball[2] * 2;
     Object.assign(this.el.ball.style, { width: px(d), height: py(d) });
-    this.el.tl.innerHTML = `<div class="ein" data-k="-1">Ein</div>${Array.from({ length: this.r.takte }, (_, k) => `<div class="${k % 2 ? 't2' : ''}" data-k="${k}">${(k % 2) + 1}</div>`).join('')}`;
+    this.el.tl.innerHTML = `<div class="ein" data-k="-1">Ein</div>${Array.from({ length: a.takte }, (_, k) => `<div class="${k % 2 ? 't2' : ''}" data-k="${k}">${(k % 2) + 1}</div>`).join('')}`;
     this.scheduled.clear();
   }
 
-  /** Tempo: Original oder langsamer – Video verlangsamt, Klick läuft mit */
-  setTempo(bpm) {
-    this.rate = bpm / this.r.bpm;
+  setzeRate() {
+    this.rate = this.bpm / this.a.bpm;
     this.v.playbackRate = this.rate; this.v.defaultPlaybackRate = this.rate;
-    this.scheduled.clear();
+  }
+
+  /** Tempo: eigene Aufnahme (fängt von vorn an) oder dieselbe langsamer (läuft weiter) */
+  setTempo(bpm) {
+    this.bpm = bpm;
+    const a = aufnahmeFuer(this.r, bpm), lief = this.playing();
+    if (a === this.a) { this.setzeRate(); this.scheduled.clear(); }
+    else { this.pause(); this.lade(a); if (lief) this.play(); }
     this.shadowRoot.querySelectorAll('.tp').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.bpm === bpm)));
   }
 
-  barStart(k) { return this.r.ersteEins + k * this.bar; }
-  end() { return this.barStart(this.r.takte); }
+  barStart(k) { return this.a.ersteEins + k * this.bar; }
+  end() { return this.barStart(this.a.takte); }
   /** Wo stehen wir? k = Takt ab der ersten „1“ (−1 = Einzählen), beat = Viertel im Takt (mit Bruchteil) */
   stateAt(t) {
-    const rel = (t - this.r.ersteEins) / this.bar;
+    const rel = (t - this.a.ersteEins) / this.bar;
     if (rel < -1) return { ph: 'vor' };
-    if (rel >= this.r.takte) return { ph: 'ende' };
+    if (rel >= this.a.takte) return { ph: 'ende' };
     const k = Math.floor(rel);
     return { ph: k < 0 ? 'ein' : 'spiel', k, beat: (rel - k) * 4 };
   }
@@ -228,20 +272,20 @@ export class PingPongRudiments extends HTMLElement {
   frame() {
     let t = this.v.currentTime;
     if (this.opt.loop && this.playing() && t >= this.end()) { this.seek(this.barStart(-1)); t = this.v.currentTime; }
-    const st = this.stateAt(t + LEAD * this.rate), playing = this.playing(), r = this.r;
+    const st = this.stateAt(t + LEAD * this.rate), playing = this.playing(), { takte, schlaege, ball } = this.feld;
     this.scheduleClicks(t);
     const active = st.ph === 'ein' || st.ph === 'spiel';
     const takt = st.ph === 'spiel' ? st.k % 2 : 0;                    // welcher Notentakt dran ist (Einzählen: Vorschau auf Takt 1)
     this.el.mark.hidden = this.el.tag.hidden = !active || !this.opt.eye;   // Auge aus: kein Rahmen, kein Ball
     this.el.ball.hidden = st.ph !== 'spiel' || !this.opt.eye;                          // beim Einzählen hüpft der Ball noch nicht
     if (active) {
-      const [a, b] = takt ? r.takt2 : r.takt1;
+      const [a, b] = takte[takt];
       Object.assign(this.el.mark.style, { left: px(a), width: px(b - a) });
       // Ball: springt im Bogen von Viertel zu Viertel, landet genau auf dem Schlag
-      const q = Math.floor(st.beat), f = st.beat - q, xs = r.schlaege[takt];
-      const nextX = q < 3 ? xs[q + 1] : (st.ph === 'spiel' ? r.schlaege[(takt + 1) % 2][0] : r.schlaege[0][0]);
+      const q = Math.floor(st.beat), f = st.beat - q, xs = schlaege[takt];
+      const nextX = q < 3 ? xs[q + 1] : (st.ph === 'spiel' ? schlaege[(takt + 1) % 2][0] : schlaege[0][0]);
       const x = xs[q] + (nextX - xs[q]) * (f < 0.5 ? 2 * f * f : 1 - (-2 * f + 2) ** 2 / 2);
-      const [low, high] = r.ball, y = low - (low - high) * Math.sin(Math.PI * f);
+      const [low, high] = ball, y = low - (low - high) * Math.sin(Math.PI * f);
       Object.assign(this.el.ball.style, { left: px(x), top: py(y) });
     }
     const txt = { vor: playing ? 'Gleich geht’s los' : 'Bereit', ein: `Einzählen ${Math.floor(st.beat ?? 0) + 1}`, spiel: `Du spielst Takt ${takt + 1}`, ende: 'Geschafft!' }[st.ph];

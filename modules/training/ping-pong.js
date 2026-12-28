@@ -1,17 +1,18 @@
 /**
  * ping-pong.js – <ping-pong-grooves>: Videos zum Abwechseln (Schlagzeug → Training).
  *
- * Ping-Pong: Flix spielt 2 Takte den ganzen Groove, dann bist du 2 Takte dran (im Video läuft nur die Hi-Hat weiter).
+ * Ping-Pong: Flix spielt 2 Takte (bei zweitaktigen Grooves 4) den ganzen Groove, dann bist du genauso lange dran (im Video läuft nur die Hi-Hat weiter).
  * Über dem Video zeigt ein Schild, wer gerade dran ist; darunter eine Tischtennisplatte: links Flix, rechts du – der Ball
  * hüpft im Viertelpuls auf der Seite, die dran ist, und fliegt im letzten Schlag zum anderen (Vorgabe 08.12.2026).
- * Tempo-Wahl: 40, 60 oder 90 BPM, eins davon ist das Original – das Video läuft entsprechend langsamer oder schneller (playbackRate,
+ * Tempo-Wahl: 40, 60, 90 und das Original – das Video läuft entsprechend langsamer oder schneller (playbackRate,
  * Tonhöhe bleibt), Klick und Anzeige laufen mit.
  * Knöpfe oben wählen das Video (die Zeile im Notenheft).
  * Groove-Knöpfe (springen mit einem Takt Vorlauf), „Groove wiederholen“ und „Klick immer dazu“.
  * Fehlt im Video in der Du-Phase die Hi-Hat (duHiHat: false), gibt die App dort einen Klick.
  *
- * Jedes Video hat einen Steckbrief (CLIPS). Die Noten stehen im Video selbst; sobald ein Video ohne eingeblendete
- * Noten vorliegt, zeichnet die App sie unter das Video (notenUnten: true) – mit hüpfendem Punkt im Viertelpuls.
+ * Jedes Video hat einen Steckbrief (CLIPS). Bei manchen stehen die Noten schon im Video; bei den anderen (notenImBild: true)
+ * blendet die App sie als Bild im Bild ein.
+ * Ein Groove ist einen Takt lang (16 Zeichen) oder zwei (32); takte = so lange ist erst Flix und dann das Kind dran.
  * Vorlage: Teststation https://claude.ai/artifact/FzZCPTw8y9a797BrfWnKjy (28.11.2026).
  * JavaScript: el.stop()
  */
@@ -19,6 +20,23 @@ import { studio, loadCountVoice, playVoiceAt } from '../warmup/warmup-kit.js';
 import '../../js/symbole.js';   // Kuhglocke = Klick (Vorgabe 10.12.2026)
 import { notenSichern, SAVE_LABEL } from '../../js/notensichern.js';
 import { drumBarsSVG, drumSteps } from './drum-notation.js';
+
+const FLIX_TAKTE = 2;
+
+/** aus den Videos herausgehört (Zeile 3 +, langsam und schnell stimmen überein) */
+const ZEILE_3 = [
+  { bd: 'x..x.....xx.....', sn: '....x.......x...', duHiHat: true },
+  { bd: 'x..xx...x..xx...', sn: '....x.......x...', duHiHat: true },
+  { bd: 'x..x..x.x..x..x.', sn: '....x.......x...', duHiHat: true },
+  { bd: 'x......x..x..x..', sn: '....x.......x...', duHiHat: true },
+  { bd: 'x.x....x.x.x....', sn: '....x.......x...', duHiHat: true },
+  { bd: 'x.x.....x.x..x..', sn: '...x........x...', duHiHat: true },
+];
+const ZEILE_3_LANG = {
+  bd: 'x.....x.x......x......x.x.......',
+  sn: '....x.......x.......x........x..',
+  takte: 4,
+};
 
 export const CLIPS = [
   {
@@ -31,8 +49,6 @@ export const CLIPS = [
     gemessen: 59.94,
     ersteEins: 9.64,
     einzaehlenTakte: 1,
-    pingPong: { flixTakte: 2, duTakte: 2 },
-    notenUnten: false,
     grooves: [
       { bd: 'x......xx......x', sn: '....x.......x...', duHiHat: true },
       { bd: 'x..x...xx..x...x', sn: '....x.......x...', duHiHat: true },
@@ -50,14 +66,47 @@ export const CLIPS = [
     gemessen: 89.91,           // so schnell läuft es im Video wirklich; sonst eilt der Klick gegen Ende voraus
     ersteEins: 8.005,          // Sekunde der ersten „1“ nach dem Einzählen
     einzaehlenTakte: 1,
-    pingPong: { flixTakte: 2, duTakte: 2 },
-    notenUnten: false,         // Noten sind (noch) im Video eingeblendet
     grooves: [
       { bd: 'x......xx.......', sn: '.x..x.......x...', duHiHat: true },
       { bd: 'x..x..x...x..x..', sn: '....x.......x...', duHiHat: true },
       { bd: 'xx....xx..x.....', sn: '....x.......x...', duHiHat: true },
       { bd: 'xx.......x......', sn: '....x.......x...', duHiHat: false },
     ],
+  },
+  {
+    id: 'stufe8-grooves2-zeile3',
+    zeile: 'Zeile 3 +',
+    titel: '16tel-Grooves · Zeile 3 +',
+    stufe: 8,
+    video: 'videos/stufe8-grooves2-zeile3.mp4',
+    bpm: 75,
+    gemessen: 75,
+    ersteEins: 6.436,
+    einzaehlenTakte: 1,
+    notenImBild: true,
+    grooves: [
+      ...ZEILE_3,
+      { ...ZEILE_3_LANG, duHiHat: true },
+      { bd: 'x..x....x..x....', sn: '......x.......x.', duHiHat: true },
+      { bd: 'x...x...x...x...', sn: '...x..x....x..x.', duHiHat: true },
+      { bd: 'x..x..x.x..x..x.', sn: '..x......x..x...', duHiHat: true },
+      { bd: 'x.....xx...x...x', sn: '...x..........x.', duHiHat: true },
+      { bd: 'x..xx..xx..xx..x', sn: '....x.......x...', duHiHat: true },
+      { bd: 'x..xx..xx..xx..x', sn: '....x.x..x..x..x', duHiHat: true },
+    ],
+  },
+  {
+    id: 'stufe8-grooves2-zeile3-schnell',
+    zeile: 'Zeile 3 + schnell',
+    titel: '16tel-Grooves · Zeile 3 +',
+    stufe: 8,
+    video: 'videos/stufe8-grooves2-zeile3-schnell.mp4',
+    bpm: 120,
+    gemessen: 120,
+    ersteEins: 6.441,
+    einzaehlenTakte: 1,
+    notenImBild: true,
+    grooves: [...ZEILE_3, { ...ZEILE_3_LANG, duHiHat: false }],
   },
 ];
 
@@ -79,7 +128,7 @@ const TABLE = `
 
 const STYLE = `
 .tp small { font-size:.72em; font-weight:600; opacity:.8; }
-:host { display:block; font-family: var(--font, "Fredoka", system-ui, sans-serif); color:#2d3038; --flix:#ff8a1f; --du:#14c9bb; --dot:#ff2f86; --tile:#ffd84a; }
+:host { display:block; font-family: var(--font, "Fredoka", system-ui, sans-serif); color:#2d3038; --flix:#ff8a1f; --du:#14c9bb; }
 * { box-sizing:border-box; min-width:0; }
 button { font: inherit; }
 .wrap { width: 100%; margin: 0 auto; }
@@ -92,12 +141,13 @@ video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; d
 .pill { position:absolute; right:12px; top:12px; display:flex; align-items:center; gap:10px; padding:7px 15px; border-radius:999px;
   font-weight:700; font-size:clamp(.85rem, 2.2vw, 1.2rem); color:#fff; background:rgba(20,16,12,.72); backdrop-filter:blur(6px); transition:background .25s; }
 .pill.flix { background:var(--flix); } .pill.du { background:var(--du); color:#062925; }
-.pips { display:flex; gap:5px; } .pips i { width:10px; height:10px; border-radius:50%; background:currentColor; opacity:.3; } .pips i.on { opacity:1; }
+.pips { display:flex; gap:5px; } .pips i { width:10px; height:10px; border-radius:50%; background:currentColor; opacity:.3; } .pips i.on { opacity:1; } .pips i[hidden] { display:none; }
 .bigplay { position:absolute; inset:0; margin:auto; width:92px; height:92px; border-radius:50%; border:0; background:rgba(255,255,255,.92); color:#17130f; font-size:36px; cursor:pointer; box-shadow:0 6px 24px rgba(0,0,0,.35); }
 .bigplay[hidden] { display:none; }
-.sheet { margin-top:12px; background:#fff; border-radius:16px; padding:6px 10px 2px; box-shadow:0 4px 18px rgba(0,0,0,.15); }
-.sheet[hidden] { display:none; }
-.sheet svg { display:block; width:100%; height:auto; }
+.noten { position:absolute; left:1.5%; bottom:2.5%; width:46%; padding:4px 6px 0; border-radius:6px; background:#fff; box-shadow:0 3px 12px rgba(0,0,0,.35); pointer-events:none; }
+.noten.lang { width:76%; }
+.noten[hidden] { display:none; }
+.noten svg { display:block; width:100%; height:auto; }
 .table { display:block; width:100%; height:auto; margin-top:12px; }
 .table .side-f, .table .side-d { transition: opacity .3s; }
 .zeilen { display:flex; justify-content:center; gap:10px; margin:0 0 12px; }
@@ -119,7 +169,18 @@ video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; d
 `;
 
 const START_BPM = 60;                      // überall erstmal 60 (Vorgabe 10.12.2026)
-const TEMPI = [40, 60, 90];                // für jedes Video; es läuft dann langsamer oder schneller
+/** für jedes Video; es läuft dann langsamer oder schneller */
+const tempi = (clip) => [...new Set([40, 60, 90, clip.bpm])].sort((a, b) => a - b);
+
+/** Notenbild eines Grooves: Hi-Hat in 16teln, wo keine Snare liegt (wie in den Videos), Snare, Bassdrum */
+function notenVon({ bd, sn }) {
+  const hh = [...sn].map((c) => (c === 'x' ? '.' : 'x')).join('');
+  const takte = Array.from({ length: bd.length / 16 }, (_, t) => {
+    const takt = (zeile) => zeile.slice(t * 16, t * 16 + 16);
+    return drumSteps({ hh: takt(hh), sn: takt(sn), bd: takt(bd) });
+  });
+  return drumBarsSVG(takte).markup;
+}
 
 export class PingPongGrooves extends HTMLElement {
   constructor() {
@@ -141,23 +202,27 @@ export class PingPongGrooves extends HTMLElement {
   /** Alles für ein Video neu aufbauen; das gewählte Tempo bleibt */
   baue(c) {
     this.clip = c;
+    if (!tempi(c).includes(this.bpm)) this.bpm = START_BPM;
     this.opt = { loop: false, click: false, count: false, eye: true };
-    this.loopG = 0; this.drawnG = -1; this.clockT = null; this.scheduled.clear();
-    const T0 = c.ersteEins, BEAT = 60 / c.gemessen, BAR = 4 * BEAT, FL = c.pingPong.flixTakte, PER = FL + c.pingPong.duTakte, NG = c.grooves.length;
-    Object.assign(this, { T0, BEAT, BAR, FL, PER, NG, START: T0 - c.einzaehlenTakte * BAR, END: T0 + NG * PER * BAR });
+    this.loopG = 0; this.drawnG = -1; this.sprungZiel = null; this.clockT = null; this.scheduled.clear();
+    const T0 = c.ersteEins, BEAT = 60 / c.gemessen, BAR = 4 * BEAT;
+    // je Groove: Takt, auf dem er anfängt, und wie viele Takte erst Flix und dann das Kind dran ist
+    let ab = 0;
+    this.plan = c.grooves.map(({ takte = FLIX_TAKTE }) => ({ ab: (ab += 2 * takte) - 2 * takte, takte }));
+    Object.assign(this, { T0, BEAT, BAR, NG: c.grooves.length, START: T0 - c.einzaehlenTakte * BAR, END: T0 + ab * BAR });
     this.shadowRoot.innerHTML = `<style>${STYLE}</style><div class="wrap">
-      <div class="title"><b>Ping-Pong-Grooves</b><small>Stufe ${c.stufe} · ${c.titel} · <span class="bpmtxt">${this.bpm}</span> BPM – Flix ist 2 Takte dran, dann du</small></div>
+      <div class="title"><b>Ping-Pong-Grooves</b><small>Stufe ${c.stufe} · ${c.titel} · <span class="bpmtxt">${this.bpm}</span> BPM – erst ist Flix dran, dann du</small></div>
       <div class="zeilen" role="group" aria-label="Video wählen">${CLIPS.map((k) => `<button class="btn zeile" data-id="${k.id}" aria-pressed="${k === c}">${k.zeile}</button>`).join('')}</div>
       <div class="stage">
         <video src="${c.video}" playsinline preload="auto"></video>
-        <div class="pill"><span class="ptxt">Bereit</span><span class="pips"><i></i><i></i></span></div>
+        <div class="pill"><span class="ptxt">Bereit</span><span class="pips"><i></i><i></i><i></i><i></i></span></div>
+        <div class="noten" hidden></div>
         <button class="bigplay" aria-label="Abspielen">▶</button>
       </div>
-      <div class="sheet" ${c.notenUnten ? '' : 'hidden'}><svg class="nb" viewBox="0 -44 560 176" aria-label="Noten des aktuellen Grooves"></svg></div>
       <svg class="table" viewBox="0 0 800 170" aria-label="Tischtennisplatte: wer ist dran?">${TABLE}</svg>
       <div class="ctrl">
         <button class="btn go">▶ Play</button>
-        <span class="lab">Tempo</span><span class="tempo" role="group" aria-label="Tempo">${TEMPI.map((b) => `<button class="btn tp" data-bpm="${b}" aria-pressed="${b === this.bpm}">${b}${b === c.bpm ? ' <small>(Original)</small>' : ''}</button>`).join('')}</span>
+        <span class="lab">Tempo</span><span class="tempo" role="group" aria-label="Tempo">${tempi(c).map((b) => `<button class="btn tp" data-bpm="${b}" aria-pressed="${b === this.bpm}">${b}${b === c.bpm ? ' <small>(Original)</small>' : ''}</button>`).join('')}</span>
         <span class="lab">Groove</span>${c.grooves.map((_, g) => `<button class="btn g" data-g="${g}" aria-pressed="false">${g + 1}</button>`).join('')}
         <button class="btn loop" aria-pressed="false">🔁 Groove wiederholen</button>
         <flix-symbol kind="klick" class="click" size="50"></flix-symbol><flix-symbol kind="flix" class="along" size="50" pressed></flix-symbol><flix-symbol kind="wirbel" class="counting" size="50"></flix-symbol><flix-symbol kind="auge" class="eye" size="50" pressed></flix-symbol>
@@ -168,20 +233,21 @@ export class PingPongGrooves extends HTMLElement {
     const $ = (s) => this.shadowRoot.querySelector(s);
     this.v = $('video');
     this.rate = this.bpm / c.bpm; this.v.defaultPlaybackRate = this.rate; this.v.playbackRate = this.rate;
-    this.el = { pill: $('.pill'), ptxt: $('.ptxt'), pips: [...this.shadowRoot.querySelectorAll('.pips i')], big: $('.bigplay'), go: $('.go'), nb: $('.nb'),
+    this.el = { pill: $('.pill'), ptxt: $('.ptxt'), pips: [...this.shadowRoot.querySelectorAll('.pips i')], big: $('.bigplay'), go: $('.go'), noten: $('.noten'),
       ball: $('.ball'), shadow: $('.bshadow'), sf: $('.side-f'), sd: $('.side-d'), gtxt: $('.gtxt'),
       padF: $('.pad-f .padrot'), padD: $('.pad-d .padrot') };
     this.shadowRoot.querySelectorAll('.tp').forEach((b) => b.addEventListener('click', () => this.setTempo(+b.dataset.bpm)));
     this.shadowRoot.querySelectorAll('.zeile').forEach((b) => b.addEventListener('click', () => {
       if (b.dataset.id === this.clip.id) return;
       this.stop();
+      this.v.removeAttribute('src'); this.v.load();   // altes Video freigeben
       this.baue(CLIPS.find((k) => k.id === b.dataset.id));
     }));
     this.el.big.addEventListener('click', () => this.toggle());
     this.el.go.addEventListener('click', () => this.toggle());
     this.shadowRoot.querySelectorAll('.btn.g').forEach((b) => b.addEventListener('click', () => {
       const g = +b.dataset.g;
-      this.loopG = g;
+      this.loopG = g; this.sprungZiel = g;
       this.seek(g === 0 ? this.START : this.fs(g) - this.BAR);   // ein Takt Vorlauf
       this.play();
     }));
@@ -195,30 +261,27 @@ export class PingPongGrooves extends HTMLElement {
     $('.nsave').addEventListener('click', (e) => this.saveNotes(e.currentTarget));
     this.v.preservesPitch = true; this.v.webkitPreservesPitch = true;
     this.v.addEventListener('seeking', () => this.scheduled.clear());
-    if (c.notenUnten) this.drawSheet(0);
   }
 
   disconnectedCallback() { cancelAnimationFrame(this.raf); this.stop(); }
 
   /* ---------- Zeitplan ---------- */
-  fs(g) { return this.T0 + g * this.PER * this.BAR; }          // Start Flix-Phase
-  ds(g) { return this.fs(g) + this.FL * this.BAR; }            // Start Du-Phase
-  de(g) { return this.fs(g) + this.PER * this.BAR; }           // Ende Groove
+  fs(g) { return this.T0 + this.plan[g].ab * this.BAR; }                            // Start Flix-Phase
+  de(g) { return this.fs(g) + 2 * this.plan[g].takte * this.BAR; }                  // Ende Groove
   stateAt(t) {
     if (t < this.START) return { ph: 'vor', g: 0, beat: 0 };
     if (t < this.T0) return { ph: 'ein', g: 0, beat: (t - this.START) / this.BEAT, bar: 0 };
     if (t >= this.END) return { ph: 'ende', g: this.NG - 1, beat: 0 };
-    const k = Math.floor((t - this.T0) / this.BAR), g = Math.floor(k / this.PER), inG = k - g * this.PER;
-    return { ph: inG < this.FL ? 'flix' : 'du', g, bar: inG < this.FL ? inG : inG - this.FL, beat: ((t - this.T0) / this.BEAT) % 4 };
+    const k = Math.floor((t - this.T0) / this.BAR), g = this.plan.findLastIndex((p) => p.ab <= k);
+    const { ab, takte } = this.plan[g], inG = k - ab;
+    return { ph: inG < takte ? 'flix' : 'du', g, bar: inG % takte, beat: ((t - this.T0) / this.BEAT) % 4 };
   }
 
   /** 💾 Noten sichern: der Groove, der gerade dran ist (sonst Groove 1), sauber abgeschrieben – Hi-Hat in 16teln, wo keine
    *  Snare liegt (wie im Video), Snare, Bassdrum; schwarz auf weiß (Vorgabe 08.12.2026) */
   saveNotes(btn) {
     const st = this.stateAt(this.now()), g = ['flix', 'du'].includes(st.ph) ? st.g : (this.opt.loop ? this.loopG : 0);
-    const gr = this.clip.grooves[g];
-    const hh = [...gr.sn].map((c) => (c === 'x' ? '.' : 'x')).join('');
-    const { markup } = drumBarsSVG([drumSteps({ hh, sn: gr.sn, bd: gr.bd })]);
+    const markup = notenVon(this.clip.grooves[g]);
     notenSichern({ markup, css: '', title: `${this.clip.titel} – Groove ${g + 1}`, from: 'Ping-Pong-Grooves', btn });
   }
 
@@ -266,7 +329,7 @@ export class PingPongGrooves extends HTMLElement {
       if (this.scheduled.has(n)) continue;
       this.scheduled.add(n);
       const tb = this.START + n * this.BEAT;
-      if (tb >= this.END) continue;
+      if (tb >= this.END || (this.opt.loop && tb >= this.de(this.loopG) - 0.01)) continue;   // nach dem Rücksprung kommt die 1 von vorn
       const clickHere = this.needClick(tb);
       const at = studio.now + Math.max(0, tb - t) / this.rate, accent = n % 4 === 0;
       if (this.opt.count && this.voice && ['flix', 'du'].includes(this.stateAt(tb + 0.001).ph)) playVoiceAt(this.voice[((n % 4) + 4) % 4], at);   // Wirbel zählt mit
@@ -276,33 +339,18 @@ export class PingPongGrooves extends HTMLElement {
     }
   }
 
-  /* ---------- Noten unter dem Video (nur wenn das Video selbst keine Noten zeigt) ---------- */
-  drawSheet(g) {
-    const gr = this.clip.grooves[g];
-    const X = (b, s) => 64 + b * 114 + s * 26, Y = { hh: 40, sn: 58, bd: 82 };
-    const head = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="7.5" ry="5.4" transform="rotate(-22 ${x} ${y})" fill="#111"/>`;
-    const cross = (x, y) => `<path d="M${x - 6} ${y - 6}L${x + 6} ${y + 6}M${x - 6} ${y + 6}L${x + 6} ${y - 6}" stroke="#111" stroke-width="2.4"/>`;
-    let s = '';
-    for (let b = 0; b < 4; b++) s += `<rect class="tile" x="${X(b, 0) - 15}" y="-4" width="108" height="136" rx="12" fill="var(--tile)" opacity="0"/>`;
-    for (let i = 0; i < 5; i++) s += `<line x1="14" x2="548" y1="${40 + i * 12}" y2="${40 + i * 12}" stroke="#111" stroke-width="1.6"/>`;
-    s += '<rect x="14" y="40" width="6" height="48" fill="#111"/><rect x="24" y="40" width="2" height="48" fill="#111"/><circle cx="34" cy="58" r="3.2" fill="#111"/><circle cx="34" cy="70" r="3.2" fill="#111"/>';
-    s += '<rect x="542" y="40" width="6" height="48" fill="#111"/><rect x="534" y="40" width="2" height="48" fill="#111"/><circle cx="524" cy="58" r="3.2" fill="#111"/><circle cx="524" cy="70" r="3.2" fill="#111"/>';
-    const syl = ['', 'e', '+', 'd'];
-    for (let b = 0; b < 4; b++) {
-      for (let k = 0; k < 4; k++) {
-        const i = b * 4 + k, x = X(b, k), sn = gr.sn[i] === 'x', bd = gr.bd[i] === 'x';
-        s += sn ? head(x, Y.sn) : cross(x, Y.hh);
-        if (bd) s += head(x, Y.bd);
-        s += `<line x1="${x + 6.5}" x2="${x + 6.5}" y1="${bd ? Y.bd : sn ? Y.sn : Y.hh}" y2="6" stroke="#111" stroke-width="2"/>`;
-        s += `<text x="${x}" y="124" text-anchor="middle" font-size="${k ? 13 : 16}" font-weight="${k ? 400 : 700}" fill="${k ? '#8a7d70' : '#111'}" font-family="Fredoka,sans-serif">${k ? syl[k] : b + 1}</text>`;
-      }
-      s += `<rect x="${X(b, 0) + 5.5}" y="4" width="80" height="6" fill="#111"/><rect x="${X(b, 0) + 5.5}" y="14" width="80" height="5" fill="#111"/>`;
-    }
-    s += `<circle class="dt" cx="${X(0, 0)}" cy="-12" r="9" fill="var(--dot)"/>`;
-    this.el.nb.innerHTML = s;
-    this.el.tiles = [...this.el.nb.querySelectorAll('.tile')];
-    this.el.dot = this.el.nb.querySelector('.dt');
-    this.QX = (q) => X(q, 0);
+  /** Beim Vorlauf nach einem Sprung und beim Wiederholen schon die Noten des Grooves zeigen, der gleich kommt */
+  notenGroove(t, g) {
+    if (this.opt.loop) return this.loopG;
+    if (this.sprungZiel !== null && t >= this.fs(this.sprungZiel)) this.sprungZiel = null;
+    return this.sprungZiel ?? g;
+  }
+
+  /** Noten als Bild im Bild */
+  zeigeNoten(g) {
+    const groove = this.clip.grooves[g];
+    this.el.noten.innerHTML = notenVon(groove);
+    this.el.noten.classList.toggle('lang', groove.bd.length > 16);
     this.drawnG = g;
   }
 
@@ -348,21 +396,20 @@ export class PingPongGrooves extends HTMLElement {
     const txt = { vor: playing ? 'Gleich geht’s los' : 'Bereit', ein: `Einzählen ${Math.floor(st.beat) + 1}`, flix: `Flix ist dran · Groove ${st.g + 1}`, du: 'Du bist dran!', ende: 'Geschafft!' }[st.ph];
     if (this.el.ptxt.textContent !== txt) this.el.ptxt.textContent = txt;
     this.el.pill.className = `pill ${st.ph === 'flix' ? 'flix' : st.ph === 'du' ? 'du' : ''}`;
-    this.el.pips.forEach((p, i) => p.classList.toggle('on', (st.ph === 'flix' || st.ph === 'du') && i <= st.bar));
+    this.el.pips.forEach((p, i) => {
+      p.hidden = i >= this.plan[st.g].takte;
+      p.classList.toggle('on', (st.ph === 'flix' || st.ph === 'du') && i <= st.bar);
+    });
     this.el.big.hidden = playing;
     this.el.go.textContent = playing ? '■ Stop' : '▶ Play';
     this.el.go.classList.toggle('on', playing);
     this.shadowRoot.querySelectorAll('.btn.g').forEach((b, i) => b.setAttribute('aria-pressed', String(i === (this.opt.loop ? this.loopG : st.g) && st.ph !== 'vor')));
-    if (this.clip.notenUnten) {
-      if (st.g !== this.drawnG) this.drawSheet(st.g);
-      const active = ['ein', 'flix', 'du'].includes(st.ph), beat = st.ph === 'ein' ? st.beat % 4 : st.beat, q = Math.floor(beat), f = beat - q;
-      const x0 = this.QX(active ? q : 0), x1 = q < 3 ? this.QX(q + 1) : 530, ff = active ? Math.min(1, f / 0.92) : 0;
-      this.el.dot.setAttribute('cx', x0 + (x1 - x0) * (ff < 0.5 ? 2 * ff * ff : 1 - (-2 * ff + 2) ** 2 / 2));
-      this.el.dot.setAttribute('cy', -10 - 26 * Math.sin(Math.PI * ff));
-      this.el.tiles.forEach((r, i) => r.setAttribute('opacity', active && this.opt.eye && i === q ? (0.55 * Math.max(0, 1 - f * 1.4)).toFixed(3) : 0));
+    if (this.clip.notenImBild) {
+      const g = this.notenGroove(t, st.g);
+      if (g !== this.drawnG) this.zeigeNoten(g);
+      this.el.noten.hidden = st.ph === 'vor' || st.ph === 'ende';
     }
     this.el.ball.style.visibility = this.el.shadow.style.visibility = this.opt.eye ? '' : 'hidden';   // Auge aus: kein Ball
-    if (this.el.dot) this.el.dot.style.visibility = this.opt.eye ? '' : 'hidden';
     this.drawBall(st, t);
     this.raf = requestAnimationFrame(() => this.frame());
   }

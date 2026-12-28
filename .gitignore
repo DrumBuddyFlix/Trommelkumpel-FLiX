@@ -6,3 +6,5 @@ blender/*.sh
 film/
 *.npz
 test-ergebnis/
+# Videos liegen nur im Artifact und im Zweig gh-pages
+videos/

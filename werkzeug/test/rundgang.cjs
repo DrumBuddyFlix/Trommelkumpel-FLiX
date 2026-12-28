@@ -9,6 +9,27 @@ const { chromium } = require('playwright');
 const { AUSGABE, bereiteVor } = require('./schritte.cjs');
 const { ARGUMENTE, starteServer } = require('./server.cjs');
 
+/* ---------- Videos: welches bei welchem Tempo, und wie schnell es läuft ---------- */
+const GROOVE_VIDEOS = {
+  modul: 'pingpong',
+  tag: 'ping-pong-grooves',
+  reiter: '.zeile',
+  soll: [
+    ['zeile1 0.67', 'zeile1 1.00', 'zeile1 1.50'],
+    ['zeile2 0.44', 'zeile2 0.67', 'zeile2 1.00'],
+    ['zeile3 0.53', 'zeile3 0.80', 'zeile3 1.00', 'zeile3 1.20'],
+    ['zeile3-schnell 0.33', 'zeile3-schnell 0.50', 'zeile3-schnell 0.75', 'zeile3-schnell 1.00'],
+  ].map((liste) => liste.map((v) => `stufe8-grooves2-${v}`)),
+};
+const RUDIMENT_VIDEOS = {
+  modul: 'pingpongrudiments',
+  tag: 'ping-pong-rudiments',
+  reiter: '.tab',
+  soll: ['singles', 'doubles', 'paradiddle'].map((name) =>
+    ['60 0.67', '60 0.83', '60 1.00', '90 1.00', '120 1.00'].map((v) => `rudiment-${name}-${v}`),
+  ),
+};
+
 /* ---------- Rundgänge ---------- */
 /** In einen Raum gehen, alles darin aufmachen und wieder schließen, durch seine Tür zurück in den Hauptraum */
 async function besuche(t, raum, dinge, tuer) {
@@ -205,7 +226,7 @@ const RUNDGAENGE = {
     await t.bild('tafel');
     await t.escape('Tafel zu, noch am Schlagzeug', 'diele');
     await t.uebung('groovehaus', 'diele');
-    await t.videoWahl();
+    await t.videoWahl({ ...GROOVE_VIDEOS, ort: 'diele' });
     await t.rhythmusBox('diele');
     await t.klick('#zurueck');
     await t.bis('aufgestanden, Knöpfe weg', (s) => !s.nah && !s.beschaeftigt && !s.leiste);
@@ -286,6 +307,7 @@ const RUNDGAENGE = {
     await t.bis('Übungstafel offen', (s) => s.karten > 0);
     await t.escape('Tafel zu, noch am Pad', 'diele');
     await t.uebung('sticking', 'diele');
+    await t.videoWahl({ ...RUDIMENT_VIDEOS, ort: 'diele' });
     await t.rhythmusBox('diele');
   },
   hof: (t) => besuche(t, 'hof', ['rutsche', 'enten', 'sand', 'holz'], 'raus'),

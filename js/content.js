@@ -208,7 +208,7 @@ export const MODULES = {
   pingpong: {
     title: 'Ping-Pong-Grooves',
     sub: 'Flix ist dran – dann du',
-    text: 'Videos zum Abwechseln: 2 Takte spielt Flix den Groove, 2 Takte spielst du zur Hi-Hat; Leiste zum Springen, Groove wiederholen, Klick',
+    text: 'Videos zum Abwechseln: erst spielt Flix den Groove, dann spielst du zur Hi-Hat; Leiste zum Springen, Groove wiederholen, Klick',
     tag: 'ping-pong-grooves',
     esm: 'modules/training/ping-pong.js',
   },
