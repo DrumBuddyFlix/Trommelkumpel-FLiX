@@ -205,6 +205,7 @@ const RUNDGAENGE = {
     await t.bild('tafel');
     await t.escape('Tafel zu, noch am Schlagzeug', 'diele');
     await t.uebung('groovehaus', 'diele');
+    await t.videoWahl();
     await t.rhythmusBox('diele');
     await t.klick('#zurueck');
     await t.bis('aufgestanden, Knöpfe weg', (s) => !s.nah && !s.beschaeftigt && !s.leiste);

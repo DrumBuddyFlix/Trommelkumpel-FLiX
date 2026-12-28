@@ -217,6 +217,30 @@ async function bereiteVor(browser, adresse, { name, format, gesperrt }) {
         await seite.evaluate(() => !document.querySelector('flix-metronom').timer),
       );
     },
+    /** Ping-Pong-Grooves: jedes Video in jedem Tempo, und beim Wechsel der Zeile bleibt das Tempo */
+    async videoWahl() {
+      await seite.evaluate(() => window.pruefling.oeffneModul('pingpong'));
+      const gewaehlt = await seite.evaluate(() => {
+        const { shadowRoot: r } = document.querySelector('ping-pong-grooves');
+        const stand = () => {
+          const v = r.querySelector('video');
+          return `${v.getAttribute('src').match(/zeile\d/)} ${v.playbackRate.toFixed(2)}`;
+        };
+        return [0, 1].flatMap((zeile) => {
+          r.querySelectorAll('.zeile')[zeile].click();
+          const behalten = stand();
+          const jedes = [...r.querySelectorAll('.tp')].map(
+            (_, i) => (r.querySelectorAll('.tp')[i].click(), stand()),
+          );
+          return [behalten, ...jedes];
+        });
+      });
+      const soll = ['zeile1 1.00', 'zeile1 0.67', 'zeile1 1.00', 'zeile1 1.50'];
+      soll.push('zeile2 1.00', 'zeile2 0.44', 'zeile2 0.67', 'zeile2 1.00');
+      t.pruefe('Videos: jede Zeile in jedem Tempo', gewaehlt.join() === soll.join());
+      await t.bild('pingpong');
+      await t.escape('Video zu, noch am Schlagzeug', 'diele');
+    },
     async uebung(id, ort) {
       await seite.evaluate((i) => window.pruefling.oeffneModul(i), id);
       t.pruefe(

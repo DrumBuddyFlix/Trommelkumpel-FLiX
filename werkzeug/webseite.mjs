@@ -3,8 +3,8 @@ import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-const ORDNER = ['assets', 'audio', 'css', 'js', 'modules', 'vendor', 'welt'];
-const BLEIBT = new Set(['.git', 'videos']); // im Ziel nie löschen
+const ORDNER = ['assets', 'audio', 'css', 'js', 'modules', 'vendor', 'videos', 'welt'];
+const BLEIBT = new Set(['.git', 'videos']); // im Ziel nie löschen; dort liegen auch Videos, die es hier nicht gibt
 const ESBUILD = 'esbuild@0.25.12';
 
 const ziel = process.argv[2];

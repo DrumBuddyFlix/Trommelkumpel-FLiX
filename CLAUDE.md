@@ -45,13 +45,13 @@ Begehbare Lern-App fürs Schlagzeug, läuft ohne Bauschritt direkt im Browser (t
 | `lebendig`, `gras`, `schatten`          | Staub, Feuer, Lichtschein; Wiese; Schatten der Figuren                    |
 | `welt`, `tor`, `spiegel`                | gemeinsame Grundwerte (Uhr, Bildgröße); Blick durch die Haustür; Spiegel  |
 
-Alle übrigen Dateien in `js/`, alles in `modules/` und die Stile in `css/uebungen.css` und `css/spiele.css` stammen unverändert aus der bisherigen App.
+Alle übrigen Dateien in `js/`, alles in `modules/` und die Stile in `css/uebungen.css` und `css/spiele.css` stammen aus der bisherigen App; geändert ist nur `modules/training/ping-pong.js` (mehrere Videos, Tempi 40, 60 und 90).
 
 Ein neuer Raum braucht: Blender-Datei, Eintrag in `orte`, Tür in einem Nachbarraum (`geh`), Vorladen in `raeume` (`NACHBARN`), Startplatz in `werkzeug/wege.mjs`, Namen in `blender/packen.py`, Rundgang im Test.
 
 ## Webseite
 
-`npm run webseite -- <Ordner>` schreibt die App ohne Kommentare, Werkzeuge und Baupläne in einen Ordner; der kommt in den Zweig `gh-pages`. Von dort spielt GitHub die App aus: https://drumbuddyflix.github.io/Trommelkumpel-FLiX/ (nach dem Hochladen etwa eine Minute warten). Die vier Dateien in `videos/` liegen nicht hier und bleiben im Zielordner stehen.
+`npm run webseite -- <Ordner>` schreibt die App ohne Kommentare, Werkzeuge und Baupläne in einen Ordner; der kommt in den Zweig `gh-pages`. Von dort spielt GitHub die App aus: https://drumbuddyflix.github.io/Trommelkumpel-FLiX/ (nach dem Hochladen etwa eine Minute warten). Die Videos zu den Ping-Pong-Grooves liegen in `videos/`; ein neues braucht nur einen Steckbrief in `CLIPS` (`modules/training/ping-pong.js`). Die drei Videos `rudiment-*-60.mp4` fehlen hier noch.
 
 ## Räume bauen
 
