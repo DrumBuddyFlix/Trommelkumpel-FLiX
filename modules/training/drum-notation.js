@@ -5,7 +5,7 @@
  *   drumBarsSVG(bars, { repeat })  bars = [[step, step, … 16 Stück], …]  (16tel-Raster je Takt)
  *                                  step = { hh, sn, bd } (true/false)
  *
- * Regeln: Hi-Hat als Kreuz über der obersten Linie, Snare im 3. Zwischenraum, Bassdrum im 1. Zwischenraum, alle Hälse nach
+ * Regeln: Hi-Hat als Kreuz auf der obersten Linie, Snare auf der mittleren, Bassdrum auf der untersten, alle Hälse nach
  * oben. **Alles, was zu einer Zählzeit gehört, steht unter einem Balken** (Felix' Grundsatz Notenausgabe); 16tel bekommen den
  * zweiten Balken (einzelnes 16tel: Balkenstück zum Nachbarn), punktierte Achtel einen Punkt. Leere Anfänge einer Zählzeit
  * werden mit Pausen gefüllt, Pausen am Ende einer Zählzeit ebenfalls.
@@ -13,7 +13,7 @@
 const INK = '#000';
 const LINE = 8;                         // Linienabstand
 const Y0 = 34;                          // oberste Linie
-const Y = { hh: Y0 - LINE / 2, sn: Y0 + 1.5 * LINE, bd: Y0 + 3.5 * LINE };
+const Y = { hh: Y0, sn: Y0 + 2 * LINE, bd: Y0 + 4 * LINE };   // auf den Linien, wie in den Videos
 const BEAM_Y = Y0 - 30;
 const STEP = 26, BEAT = STEP * 4 + 6, LEFT = 34;
 
@@ -62,7 +62,7 @@ function beatSVG(steps, x0) {
     if (n.s.bd) out += head(x, Y.bd);
     const top = quarter ? BEAM_Y + 4 : BEAM_Y;
     out += `<rect x="${stemX(x) - 0.7}" y="${top}" width="1.4" height="${low(n) - top}" fill="${INK}"/>`;
-    if (n.len === 3) out += `<circle cx="${x + 11}" cy="${n.s.sn ? Y.sn - 3 : Y.bd - 3}" r="2.2" fill="${INK}"/>`;     // Punkt im Zwischenraum
+    if (n.len === 3) out += `<circle cx="${x + 11}" cy="${n.s.sn ? Y.sn - 4 : Y.bd - 4}" r="2.2" fill="${INK}"/>`;     // Punkt im Zwischenraum
   });
   if (quarter) return out;
   if (notes.length === 1) {                       // eine Note allein: Fähnchen statt Balken
