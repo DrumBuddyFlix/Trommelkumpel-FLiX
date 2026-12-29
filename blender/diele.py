@@ -2,9 +2,10 @@
 from durchblick import *
 neu(); X, V_, H_, TR, FI = 3.9, -5.2, 7.0, 2.75, 4.82   # halbe Breite, vorn, hinten, Traufe, First
 KY, KZ = 4.5, 2.92                                      # Vorderwand der Buerokammer und ihre Unterseite
-TREPPE = (-2.4, 1.35, .80); EINSTIEG = -.75             # Oeffnung zum Keller: Mitte und Radius; Winkel der obersten Stufe
+TREPPE = (-1.9, 2.95, .68); EINSTIEG = -.75             # Oeffnung zum Keller: Mitte und Radius; Winkel der obersten Stufe
 LUKE = (2.70, 3.60, 4.95, 5.95)                         # Oeffnung zum Buero
-HOF, STUDIO, NOTEN = .75, 2.55, 3.9                     # Mitte der Tueren
+HOF, STUDIO, NOTEN = .75, 2.55, .75                     # Mitte der Tueren
+RUDI = 4.4                                              # links hinter der Treppe
 bohle = BOHLE(); balken = BALKEN(); diele = DIELE(); fuge = lack('#1a0f08', .95, .01)
 def aussicht():
     k = N('aussicht'); g = k.n('NewGeometry'); s = k.n('SeparateXYZ'); k.l(g.outputs['Position'], s.inputs[0]); n = k.noise(g.outputs['Position'], 2.2, 3); z = k.math('ADD', s.outputs[2], k.math('MULTIPLY', k.math('SUBTRACT', n, .5), .8))
@@ -168,10 +169,10 @@ def rudi(x, y, z, rot):
     for q in (-1, 1):
         kugel(.02, lack('#120c08', .08, .06), (q*.09, -.27, .09), **g); kugel(.06, f, (q*.17, -.10, .10), (1.3, .4, .7), 3, (0, q*-.5, 0), **g); a = holz('#d6b98c', '#a5855a', .6, .1)
         schlauch([(q*.07, -.12, .15), (q*.20, -.13, .27), (q*.34, -.15, .33), (q*.43, -.17, .50)], .02, a, 8, radien=[.024, .022, .018, .006], **g); [schlauch([p, (p[0]+q*.02, p[1]-.03, p[2]+.17)], .012, a, 6, radien=[.015, .004], **g) for p in ((q*.20, -.13, .27), (q*.31, -.145, .315))]
-gR = dict(gr='moeb', weit=Matrix.Translation((-X+.12, .85, 1.56)) @ Matrix.Rotation(L_, 4, 'Z'))      # Tafel fuer Rudi
+gR = dict(gr='moeb', weit=Matrix.Translation((-X+.12, RUDI, 1.56)) @ Matrix.Rotation(L_, 4, 'Z'))      # Tafel fuer Rudi
 for i in range(6): kiste(.192, .035, 1.42, holz('#a9713f', '#6f4422', .8, .12), (-.49+i*.196, 0, 0), **gR)
 for q in (-1, 1): kiste(.09, .06, 1.50, lack('#1f6b4a', .4), (q*.62, -.01, 0), **gR); kiste(1.33, .065, .09, lack('#1f6b4a', .4), (0, -.012, q*.74), **gR)
-rudi(-X+.17, .85, 1.74, L_); schildchen('RUDI', -X+.17, .85, 1.10, .46, .17, lack('#e8a33a', .4), lack('#4a2410', .6), L_, tief=.02, s=.58)
+rudi(-X+.17, RUDI, 1.74, L_); schildchen('RUDI', -X+.17, RUDI, 1.10, .46, .17, lack('#e8a33a', .4), lack('#4a2410', .6), L_, tief=.02, s=.58)
 # Bilder / Plakate
 for x, y, rot, c, t in ((X-.13, -.75, R_, '#d99a1f', 'GROOVE'), (X-.13, -4.1, R_, '#1f8a7a', 'BEAT'), (-X+.13, -.62, L_, '#c9462a', 'ROCK')): schildchen(t, x, y, 1.65, .5, .68, lack(c, .55), lack('#fff0d2', .6), rot, tief=.02, s=.2)
 # Leiter ins Buero, hinten rechts in der Ecke
@@ -184,7 +185,7 @@ def wandlampe(x, y, rot):
     M = Matrix.Translation((x, y, 1.75)) @ Matrix.Rotation(rot, 4, 'Z'); g = dict(gr='moeb', weit=M); rohr(.05, .02, MESSING(), (0, 0, 0), (PI/2, 0, 0), **g); schlauch([(0, -.01, 0), (0, -.12, -.03), (0, -.15, .06)], .01, MESSING(), 8, **g)
     dreh([(.10, .05), (.055, .22)], gluehen('#ffcf8a', 2.0), (0, -.15, 0), seg=28, **g); p = M @ Vector((0, -.19, .14)); lampe('POINT', p+(M.to_3x3() @ Vector((0, -.12, 0))), '#ffc587', 10, .09); GLIMM.append(tuple(p))
 GLIMM = []
-for a in ((-X+.13, 2.95, L_), (X-.13, -3.6, R_), (X-.13, 1.55, R_), (-X+.13, -1.75, L_), (HOF-.78, H_-.13, 0), (HOF+.72, H_-.13, 0), (X-.13, 5.3, R_)): wandlampe(*a)
+for a in ((-X+.13, 2.3, L_), (X-.13, -3.6, R_), (X-.13, 1.55, R_), (-X+.13, -1.75, L_), (HOF-.78, H_-.13, 0), (HOF+.72, H_-.13, 0), (X-.13, 5.3, R_)): wandlampe(*a)
 # Sonne von links vorn durch die Fenster, Himmel
 lampe('SUN', (0, 0, 9), '#ffdcb0', 10, .012).rotation_euler = (Vector((.86, .40, -.40))).to_track_quat('-Z', 'Y').to_euler()
 for x, y, r, b in ((-X-.13, -3.05, L_, 1.1), (X+.13, -2.45, R_, 1.1), (X+.13, .55, R_, .9), (-X-.13, NOTEN, L_, 1.0)):

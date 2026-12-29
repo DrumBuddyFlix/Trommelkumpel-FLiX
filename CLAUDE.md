@@ -35,7 +35,7 @@ Begehbare Lern-App fürs Schlagzeug, läuft ohne Bauschritt direkt im Browser (t
 | `kiefer`                                | wie sich Flix’ Mund schließt                                              |
 | `ablauf`, `spiel`, `hilfen`             | Zeitabläufe und Sprechblase; gemeinsamer Zustand; Rechenhelfer            |
 | `popup`                                 | Holztafel und Übungsfenster                                               |
-| `auswahl`                               | Sprechblasen zum Antippen, auf die Flix nach dem Reinkommen zeigt         |
+| `auswahl`                               | nach dem Reinkommen: Wer bist du? Was machen wir? (Blasen zum Antippen)   |
 | `uebezeit`                              | Stoppuhr-Fenster, kleine Uhr; zählt nur, solange geübt wird               |
 | `uebeplan`                              | Übeplan in drei Dritteln. **Neue Übungen für den Plan: Liste `DRITTEL`**  |
 | `quatsch`                               | was Flix aus Langeweile macht; seltene Einlagen haben wenige Lose         |
@@ -45,13 +45,13 @@ Begehbare Lern-App fürs Schlagzeug, läuft ohne Bauschritt direkt im Browser (t
 | `lebendig`, `gras`, `schatten`          | Staub, Feuer, Lichtschein; Wiese; Schatten der Figuren                    |
 | `welt`, `tor`, `spiegel`                | gemeinsame Grundwerte (Uhr, Bildgröße); Blick durch die Haustür; Spiegel  |
 
-Alle übrigen Dateien in `js/`, alles in `modules/` und die Stile in `css/uebungen.css` und `css/spiele.css` stammen aus der bisherigen App; geändert sind nur `modules/training/ping-pong.js` und `ping-pong-rudiments.js` (mehr Videos und Tempi).
+Alle übrigen Dateien in `js/`, alles in `modules/` und die Stile in `css/uebungen.css` und `css/spiele.css` stammen aus der bisherigen App; geändert sind nur `modules/training/ping-pong.js` und `ping-pong-rudiments.js` (mehr Videos und Tempi), `groove-haus-daten.js` (mehr Türen), `drum-notation.js` (Notenlinien) und für die Sextolen im Fill-O-Mat `koordi-bandit.js`, `takt-zettel.js` und `warmup-kit.js` in `modules/warmup/`. `js/stufe.js` und `js/voice-lines.js` (Stufen, Sätze) sind ebenfalls angepasst.
 
 Ein neuer Raum braucht: Blender-Datei, Eintrag in `orte`, Tür in einem Nachbarraum (`geh`), Vorladen in `raeume` (`NACHBARN`), Startplatz in `werkzeug/wege.mjs`, Namen in `blender/packen.py`, Rundgang im Test.
 
 ## Webseite
 
-`npm run webseite -- <Ordner>` schreibt die App ohne Kommentare, Werkzeuge und Baupläne in einen Ordner; der kommt in den Zweig `gh-pages`. Von dort spielt GitHub die App aus: https://drumbuddyflix.github.io/Trommelkumpel-FLiX/ (nach dem Hochladen etwa eine Minute warten). Die 13 Videos der beiden Ping-Pong-Übungen (`videos/`) liegen nicht hier, sondern im Artifact, und kommen von Hand in den Zielordner; dort bleiben sie stehen. Ein neues Groove-Video braucht nur einen Steckbrief in `CLIPS` (`modules/training/ping-pong.js`).
+`npm run webseite -- <Ordner>` schreibt die App ohne Kommentare, Werkzeuge und Baupläne in einen Ordner; der kommt in den Zweig `gh-pages`. Von dort spielt GitHub die App aus: https://drumbuddyflix.github.io/Trommelkumpel-FLiX/ (nach dem Hochladen etwa eine Minute warten). Die 27 Videos der beiden Ping-Pong-Übungen (`videos/`) liegen nicht hier, sondern im Artifact, und kommen von Hand in den Zielordner; dort bleiben sie stehen. Ein neues Groove-Video braucht einen Steckbrief in `CLIPS` (`modules/training/ping-pong.js`) und die langsamen Fassungen aus `werkzeug/langsam.sh` (Ton gestreckt und weicher).
 
 ## Räume bauen
 

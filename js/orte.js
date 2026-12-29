@@ -22,15 +22,16 @@ const TROMMELN = {
  *   mitte             von hier ist das Spiegelbild des Raums aufgenommen (wie in blender/<raum>.py)
  *   licht, umf, hell  Lichtrichtung und -farbe, Umgebungslicht, Gesamthelligkeit
  *   dinge             Antippbares: m = Mitte, h = halbe Größe, tuer = leuchtet am Rand, griff = leicht zu treffen,
- *                     geh = Raum hinter der Tür, steigt = Meter, die es dabei hinauf oder hinunter geht, ueb = Übungstafel des Raums, modul = Übung, klein = kleines Pop-up,
+ *                     boden = auch der Boden darin zählt, nurBei = erst antippbar, wenn man vor diesem Ding steht,
+ *                     geh = Raum hinter der Tür, steigt = Meter, die es dabei hinauf oder hinunter geht,
+ *                     ueb = Übungstafel, die gleich aufgeht, modul = Übung, klein = kleines Pop-up,
  *                     blick + ziel = dorthin gehen und dorthin schauen, satz = was dann dasteht, stimme = Aufnahme dazu
  *   Übungsplatz       ein Ding, an das man sich setzt: genau = exakt auf blick, schlag = Flächen zum Draufhauen,
  *                     flix = dort schaut Flix zu, rhythmusbox = elektronisches Metronom statt des großen
  *   schwarm           was hier herumfliegt: groesse, bahnen = je Flieger mitte und weite, vielleicht = so viele höchstens, jedes Mal anders
- *   station           Übungstafel zum Raum oder Übungsplatz; damit erscheinen unten die Knöpfe
+ *   station           Übungstafel zum Übungsplatz; damit erscheinen unten die Knöpfe
  *   empfang           Begrüßung beim Betreten eines Nebenraums
- *   plaetze           leuchtende Kreise am Boden; ding = was beim Antippen passiert.
- *                     Mit tafel steht dort statt des Kreises eine Kreidetafel, und alles bis radius (der Teppich) ist antippbar
+ *   plaetze           Teppiche zum Antippen: alles bis radius; ding = was dann passiert, tafel = die Kreidetafel darauf
  */
 export const ORTE = {
   aussen: {
@@ -115,18 +116,18 @@ export const ORTE = {
         klein: 'ofen',
       },
       rudi: {
-        m: [-3.6, 1.35, -0.85],
+        m: [-3.6, 1.35, -4.4],
         h: [0.42, 1.12, 0.72],
-        blick: [-2.0, 1.6, 0.15],
-        ziel: [-3.6, 1.3, -0.85],
+        blick: [-2.0, 1.6, -4.5],
+        ziel: [-3.6, 1.3, -4.4],
         satz: 'Das ist Rudi. Er präsentiert das Rudiment der Woche!',
       },
       noten: {
-        m: [-3.9, 1.08, -3.9],
+        m: [-3.9, 1.08, -0.75],
         h: [0.3, 1.12, 0.62],
         tuer: 1,
-        blick: [-2.1, 1.45, -3.4],
-        ziel: [-3.9, 1.2, -3.9],
+        blick: [-2.2, 1.45, -0.5],
+        ziel: [-3.9, 1.2, -0.75],
         geh: 'noten',
       },
       studio: {
@@ -146,10 +147,10 @@ export const ORTE = {
         geh: 'hof',
       },
       keller: {
-        m: [-2.4, 0.5, -1.35],
-        h: [0.95, 0.55, 0.95],
-        blick: [-1.45, 1.75, -0.45],
-        ziel: [-2.4, -0.4, -1.45],
+        m: [-1.9, 0.5, -2.95],
+        h: [0.83, 0.55, 0.83],
+        blick: [-1.05, 1.75, -2.15],
+        ziel: [-1.9, -0.4, -3.05],
         geh: 'keller',
         steigt: -1.1,
         griff: 1,
@@ -187,15 +188,9 @@ export const ORTE = {
         ding: 'set',
         tafel: { zeilen: ['Schlag-', 'zeug'], x: 1.0, z: 2.45, dreh: -0.2 },
       },
-      { x: 3.2, z: -2.45, dreh: -1.57, ding: 'studio' },
-      { x: -3.1, z: -3.9, dreh: 1.57, ding: 'noten' },
-      { x: 0.75, z: -6.15, ding: 'hof' },
-      { x: -1.5, z: -0.5, dreh: 0.75, ding: 'keller' },
-      { x: 3.05, z: -3.75, ding: 'buero' },
     ],
   },
   studio: {
-    station: 'studio',
     empfang: 'Willkommen im Studio! Tipp aufs Mischpult.',
     mitte: [0, 1.35, 0.6],
     hell: 1.12,
@@ -211,26 +206,31 @@ export const ORTE = {
     ],
     umf: 1.7,
     dinge: {
-      pult: { m: [-0.38, 0.74, -0.98], h: [1.34, 0.78, 0.7], ueb: 1 },
-      band: { m: [2.24, 0.85, -0.26], h: [0.62, 0.98, 0.6], modul: 'tonband' },
-      kabel: { m: [-2.85, 1.45, -0.15], h: [0.26, 0.52, 0.92], klein: 'kabel' },
-      mikro: { m: [-0.35, 1.32, -3.58], h: [0.22, 0.36, 0.3], modul: 'vocalchain', griff: 1 },
-      block: { m: [0.5, 1.08, -3.95], h: [0.32, 0.2, 0.28], klein: 'block', griff: 1 },
-      metro: { m: [1.08, 0.97, -4.25], h: [0.18, 0.22, 0.18], klein: 'metro', griff: 1 },
-    },
-    plaetze: [
-      { x: -0.38, z: 0.1, ding: 'spiel' },
-      { x: 1.5, z: 0.42, dreh: -0.86, ding: 'baender' },
-      { x: -2.1, z: -0.05, dreh: 1.57, ding: 'wand' },
-      { x: -0.38, z: -2.95, ding: 'gesang' },
-    ],
-    spiel: { blick: [-0.38, 1.42, 0.1], ziel: [-0.38, 0.92, -1.1], satz: 'Tipp aufs Pult, dann geht’s los!' },
-    baender: { blick: [1.5, 1.35, 0.42], ziel: [2.2, 1.12, -0.26], satz: 'Tipp auf die Bandmaschine.' },
-    wand: { blick: [-1.95, 1.45, -0.1], ziel: [-3, 1.42, -0.15], satz: 'Magst du ein Kabel wickeln?' },
-    gesang: {
-      blick: [-0.4, 1.45, -2.85],
-      ziel: [-0.15, 1.15, -4.2],
-      satz: 'Hier wird gesungen. Tipp aufs Mikrofon!',
+      pult: { m: [-0.38, 0.74, -0.98], h: [1.34, 0.78, 0.7], ueb: 'studio' },
+      band: {
+        m: [2.24, 0.85, -0.26],
+        h: [0.62, 0.98, 0.6],
+        blick: [1.5, 1.35, 0.42],
+        ziel: [2.2, 1.12, -0.26],
+        modul: 'tonband',
+      },
+      kabel: {
+        m: [-2.85, 1.45, -0.15],
+        h: [0.26, 0.52, 0.92],
+        blick: [-1.95, 1.45, -0.1],
+        ziel: [-3, 1.42, -0.15],
+        klein: 'kabel',
+      },
+      block: { m: [0.5, 1.08, -3.95], h: [0.32, 0.2, 0.28], klein: 'block', griff: 1, nurBei: 'mikro' },
+      // die ganze Gesangskabine samt Fenster und Tür
+      mikro: {
+        m: [0.375, 1.22, -3.7],
+        h: [1.95, 1.25, 1.27],
+        boden: 1,
+        blick: [-0.4, 1.45, -2.85],
+        ziel: [-0.15, 1.15, -4.2],
+        modul: 'vocalchain',
+      },
     },
   },
   hof: {
@@ -296,12 +296,6 @@ export const ORTE = {
         geh: 'diele',
       },
     },
-    plaetze: [
-      { x: -2.1, z: -0.9, dreh: 0.2, ding: 'rutsche' },
-      { x: 0, z: 0.55, ding: 'enten' },
-      { x: 1.45, z: 1.0, dreh: -1.4, ding: 'sand' },
-      { x: 2.4, z: -1.5, dreh: -1.4, ding: 'holz' },
-    ],
   },
   noten: {
     empfang: 'Willkommen in der Notenwerkstatt!',
@@ -356,12 +350,6 @@ export const ORTE = {
         geh: 'diele',
       },
     },
-    plaetze: [
-      { x: -1.4, z: -1.35, ding: 'blatt' },
-      { x: 1.15, z: -1.7, ding: 'kueche' },
-      { x: -0.85, z: 0.25, dreh: 1.57, ding: 'lego' },
-      { x: 1.3, z: 0.95, dreh: -0.95, ding: 'staffelei' },
-    ],
   },
   keller: {
     empfang: 'Willkommen im Proberaum! Hier darf es laut sein.',
@@ -415,31 +403,17 @@ export const ORTE = {
         geh: 'diele',
         steigt: 1,
       },
-      raus: {
-        m: [0, 1.05, 3.3],
-        h: [0.6, 1.15, 0.25],
-        tuer: 1,
-        blick: [0, 1.45, 2.3],
-        ziel: [0, 1.2, 3.3],
-        geh: 'diele',
-      },
     },
-    plaetze: [
-      { x: -1.55, z: 0.35, dreh: 1.57, ding: 'gehoer' },
-      { x: 0.55, z: -1.75, ding: 'pult' },
-      { x: 1.75, z: -1.3, dreh: -1.57, ding: 'werkbank' },
-      { x: -0.75, z: 1.75, dreh: 1.9, ding: 'lauscher' },
-    ],
   },
   buero: {
     empfang: 'Unser Büro unterm Dach. Was magst du machen?',
-    mitte: [0, 1.4, 0.2],
+    mitte: [0, 1.4, 1],
     hell: 1.08,
-    steh: [0, 1.5, 2.9],
-    grund: [0, 1.05, -1],
-    hinten: 1.4,
-    flix: [-0.5, 0, 0.95],
-    flixHoch: [-0.38, 0, 0.8],
+    steh: [0, 1.5, 4.75],
+    grund: [0, 1.05, -0.4],
+    hinten: 2.6,
+    flix: [-0.5, 0, 2.75],
+    flixHoch: [-0.38, 0, 2.6],
     licht: [
       [0.45, 0.7, -0.55],
       [1.25, 1.08, 0.86],
@@ -454,43 +428,38 @@ export const ORTE = {
         klein: 'computer',
       },
       fernseher: {
-        m: [-2.78, 0.65, -0.15],
-        h: [0.4, 0.75, 1.05],
-        blick: [-0.35, 1.4, -0.2],
-        ziel: [-2.8, 0.9, -0.15],
+        m: [-3.0, 0.65, -0.6],
+        h: [0.85, 0.75, 0.95],
+        blick: [-1.05, 1.4, 1.2],
+        ziel: [-3.0, 0.9, -0.6],
         klein: 'fernseher',
       },
       platten: {
-        m: [2.4, 0.6, 0.5],
-        h: [0.95, 0.75, 1.15],
-        blick: [1.0, 1.45, 0.35],
-        ziel: [2.75, 0.8, 0.45],
+        m: [2.75, 0.6, 0.2],
+        h: [1.05, 0.75, 1.0],
+        blick: [1.35, 1.45, 1.4],
+        ziel: [3.0, 0.8, -0.1],
         klein: 'platten',
       },
       maschinen: {
-        m: [3.35, 0.5, -1.95],
-        h: [0.25, 0.6, 0.65],
-        blick: [1.95, 1.3, -1.4],
-        ziel: [3.4, 0.55, -1.95],
+        m: [2.9, 0.65, -3.35],
+        h: [0.62, 0.72, 0.75],
+        tuer: 1,
+        blick: [2.1, 1.3, -1.75],
+        ziel: [2.9, 0.6, -3.45],
         klein: 'maschinen',
         griff: 1,
       },
       luke: {
-        m: [2.05, 0.5, 2.5],
+        m: [2.24, 0.5, 3.41],
         h: [0.6, 0.65, 0.6],
-        blick: [1.1, 1.45, 2.0],
-        ziel: [2.05, 0.2, 2.5],
+        blick: [1.3, 1.45, 2.9],
+        ziel: [2.24, 0.2, 3.41],
         geh: 'diele',
         steigt: -1,
         griff: 1,
       },
     },
-    plaetze: [
-      { x: 0, z: -0.45, ding: 'computer' },
-      { x: -0.45, z: -0.15, dreh: 1.57, ding: 'fernseher' },
-      { x: 1.3, z: 0.1, dreh: -1.57, ding: 'platten' },
-      { x: 2.3, z: -1.8, dreh: -1.57, ding: 'maschinen' },
-    ],
   },
 };
 

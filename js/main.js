@@ -45,10 +45,6 @@ function beckenSchwingen(welt, t) {
 }
 function raumWeiter(dt, t) {
   const { welt } = spiel;
-  if (welt.marken) {
-    welt.marken.zeige(auge);
-    welt.marken.visible = !spiel.beschaeftigt;
-  }
   welt.U.puls.value = spiel.beschaeftigt ? 0 : 0.1 + 0.42 * (0.5 - 0.5 * Math.cos((t * Math.PI * 2) / 4.2));
   welt.pendel?.gruppe.quaternion.setFromAxisAngle(welt.pendel.achse, Math.sin(t * Math.PI) * 0.34);
   welt.spulen?.forEach((s) => s.gruppe.quaternion.setFromAxisAngle(s.achse, -t * 0.55));

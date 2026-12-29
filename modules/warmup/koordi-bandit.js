@@ -43,9 +43,9 @@ function pickFigure(size, not) {
 }
 const NAMES = { R: 'rechts', L: 'links', F: 'Fuß' };
 const CELL = 72;
-/** Notenwert-Knöpfe: 4 Viertel · 8 Achtel · 12 Triolen · 16 Sechzehntel · 32 Zweiunddreißigstel */
-const VAL_LABEL = { 4: 'Viertel', 8: 'Achtel', 12: 'Triolen', 16: '16tel', 32: '32tel' };
-const PER_BEAT = { 4: 1, 8: 2, 12: 3, 16: 4, 32: 8 };
+/** Notenwert-Knöpfe: 4 Viertel · 8 Achtel · 12 Triolen · 16 Sechzehntel · 24 Sextolen · 32 Zweiunddreißigstel */
+const VAL_LABEL = { 4: 'Viertel', 8: 'Achtel', 12: 'Triolen', 16: '16tel', 24: 'Sextolen', 32: '32tel' };
+const PER_BEAT = { 4: 1, 8: 2, 12: 3, 16: 4, 24: 6, 32: 8 };
 /** Was in der Schublade liegt, falls stufe.js nichts hat */
 const SCHUBLADE = { sizes: [3, 4, 5], values: [8, 16] };                    // Höhe eines Walzenfelds in px
 

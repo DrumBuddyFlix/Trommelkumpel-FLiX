@@ -152,7 +152,6 @@ export async function oeffneMetronom() {
 const KLEINES = {
   kabel: ['kabel', 'openKabel'],
   block: ['vocalbooth', 'openTextblock'],
-  metro: ['vocalbooth', 'openBoothMetronom'],
   ofen: ['ofen', 'openOfen'],
   holz: ['ofen', 'openHolzhacken'],
   rutsche: ['rutsche', 'openRutsche'],

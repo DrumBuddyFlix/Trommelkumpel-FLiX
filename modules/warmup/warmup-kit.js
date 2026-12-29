@@ -61,13 +61,13 @@ export function staffSVG({ notes, value = 8, lines = 1, timeSig = null, repeatSt
   if (chalk) marker = true;                                   // Kreide: ebenso handgemacht-zittrig
   // group: so viele Noten unter einen Balken – oder eine Liste ungleicher Gruppen, z. B. [2, 2, 3] für 7/8
   const sizes = Array.isArray(group) ? group.filter((g) => g > 0) : null;
-  // value: 4 Viertel · 8 Achtel · 12 Achteltriolen · 16 Sechzehntel · 32 Zweiunddreißigstel (12/32 seit 22.12.2026)
-  const perGroup = sizes ? Math.max(...sizes) : (group || ({ 32: 8, 16: 4, 12: 3, 8: 2 }[value] ?? 1));
+  // value: 4 Viertel · 8 Achtel · 12 Achteltriolen · 16 Sechzehntel · 24 Sextolen · 32 Zweiunddreißigstel
+  const perGroup = sizes ? Math.max(...sizes) : (group || ({ 32: 8, 24: 6, 16: 4, 12: 3, 8: 2 }[value] ?? 1));
   const chunks = [];
   for (let i = 0, k = 0; i < notes.length; k++) { const len = sizes ? sizes[k % sizes.length] : perGroup; chunks.push([i, len]); i += len; }
   const groupOf = notes.map((_, i) => chunks.findIndex(([a, len]) => i >= a && i < a + len));
-  const gap = { 32: 17, 16: 22, 12: 26, 8: 30 }[value] ?? 40;
-  const beams = { 32: 3, 16: 2, 12: 1, 8: 1 }[value] ?? 0;
+  const gap = { 32: 17, 24: 19, 16: 22, 12: 26, 8: 30 }[value] ?? 40;
+  const beams = { 32: 3, 24: 2, 16: 2, 12: 1, 8: 1 }[value] ?? 0;
   const groupGap = perGroup > 1 ? 12 : 0;
   const mid = 50;
   const lineYs = lines === 5 ? [34, 42, 50, 58, 66] : [mid];
@@ -115,10 +115,12 @@ export function staffSVG({ notes, value = 8, lines = 1, timeSig = null, repeatSt
       for (let b = 0; b < beams; b++) parts.push(`<path d="M${h.x + 5.7},${h.y - stemH + b * 6} q8,5 6,14" fill="none" stroke="currentColor" stroke-width="1.6" class="flag"/>`);
     }
   }
-  // Triolen: eine kleine 3 über je drei Noten (nach Zählzeit, nicht nach Balken – Figuren dürfen über den Schlag laufen)
-  if (value === 12) for (let k = 0; k + 2 < heads.length; k += 3) {
-    const tri = heads.slice(k, k + 3), y = Math.min(...tri.map((h) => h.stemTop)) - 5;
-    parts.push(`<text x="${(tri[0].x + tri[2].x) / 2 + 5}" y="${y}" class="tup">3</text>`);
+  // Triolen und Sextolen: eine kleine 3 oder 6 über jeder Zählzeit (nicht nach Balken – Figuren dürfen über den Schlag laufen);
+  // ein angefangener Schlag bekommt nur dann eine Zahl, wenn sonst gar keine dastünde
+  const tupel = { 12: 3, 24: 6 }[value];
+  if (tupel) for (let k = 0; k === 0 || k + tupel <= heads.length; k += tupel) {
+    const schlag = heads.slice(k, k + tupel), y = Math.min(...schlag.map((h) => h.stemTop)) - 5;
+    parts.push(`<text x="${(schlag[0].x + schlag.at(-1).x) / 2 + 5}" y="${y}" class="tup">${tupel}</text>`);
   }
   heads.forEach((h) => {
     parts.push(`<g class="note" data-i="${h.i + offset}" data-s="${h.s}">

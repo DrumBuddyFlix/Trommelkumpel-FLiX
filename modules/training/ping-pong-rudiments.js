@@ -7,7 +7,7 @@
  *   • einen Rahmen um den Takt, den du gerade spielst, und ein Schildchen „Das spielst du“,
  *   • einen Ball, der im Viertelpuls von Note zu Note hüpft (erst nach dem Einzählen, 70 ms vor dem Ton).
  * Dazu: Leiste zum Springen (ein Takt Vorlauf), „Wiederholen“ und ein Klick aus der App.
- * Tempo: 60, 90 und 120 haben eigene Videos; 40 und 50 sind das 60er-Video verlangsamt (Tonhöhe bleibt), alles läuft mit.
+ * Tempo: 60, 90 und 120 sind einzeln aufgenommen; 40 und 50 sind das 60er-Video, gestreckt und im Ton weicher (werkzeug/langsam.sh).
  * 💾 Noten sichern: die beiden Takte aus dem Video, abgeschrieben (noten: Snare/Bassdrum im 16tel-Raster, rest = Pause ab hier).
  *
  * Steckbrief je Rudiment (RUDIMENTS): Zeiten in Sekunden, Orte im Video in Pixeln eines 1920×1080-Bilds.
@@ -69,8 +69,13 @@ export const RUDIMENTS = [
 
 const TEMPI = [40, 50, 60, 90, 120];
 const START_BPM = 60;
-/** die Aufnahme in diesem Tempo, sonst die langsamste */
-const aufnahmeFuer = (r, bpm) => r.aufnahmen.find((a) => a.bpm === bpm) ?? r.aufnahmen[0];
+/** die Aufnahme in diesem Tempo, sonst die gestreckte Fassung der langsamsten; datei = Ende des Dateinamens, aus = woraus sie gemacht ist */
+function aufnahmeFuer(r, bpm) {
+  const a = r.aufnahmen.find((x) => x.bpm === bpm);
+  if (a) return { ...a, datei: bpm, aus: a };
+  const langsamste = r.aufnahmen[0];
+  return { ...langsamste, bpm, ersteEins: (langsamste.ersteEins * langsamste.bpm) / bpm, datei: `${langsamste.bpm}-${bpm}`, aus: langsamste };
+}
 
 /** Notenzeile einer Aufnahme: feld aus dem 60er-Video verschoben und gestreckt */
 function feldIn(r, [x, y, breite, hoehe]) {
@@ -177,13 +182,13 @@ export class PingPongRudiments extends HTMLElement {
       if (d) { this.seek(this.barStart(Math.max(-1, +d.dataset.k - 1))); this.play(); }   // ein Takt Vorlauf
     });
     this.v.addEventListener('seeking', () => this.scheduled.clear());
+    this.v.addEventListener('error', () => { if (this.v.getAttribute('src')) { this.pause(); this.fehlt = true; } });   // Datei nicht da
     this.shadowRoot.querySelectorAll('.tp').forEach((b) => b.addEventListener('click', () => this.setTempo(+b.dataset.bpm)));
     $('.nsave').addEventListener('click', (e) => {
       const { markup } = drumBarsSVG(this.r.noten.map(drumSteps));
       notenSichern({ markup, css: '', title: `${this.r.name} (Ping-Pong)`, from: 'Ping-Pong-Rudiments', btn: e.currentTarget });
     });
     this.bpm = START_BPM;
-    this.v.preservesPitch = true; this.v.webkitPreservesPitch = true;
     this.choose(0);
     this.raf = requestAnimationFrame(() => this.frame());
   }
@@ -201,8 +206,9 @@ export class PingPongRudiments extends HTMLElement {
   /** Aufnahme einlegen: Video tauschen, Rahmen und Leiste neu */
   lade(a) {
     this.a = a;
-    this.v.src = `videos/rudiment-${this.r.id}-${a.bpm}.mp4`;
-    this.setzeRate();
+    this.v.src = `videos/rudiment-${this.r.id}-${a.datei}.mp4`;
+    this.v.currentTime = 0;
+    this.fehlt = false;
     this.beat = 60 / a.bpm;
     this.bar = 4 * this.beat;
     this.feld = feldIn(this.r, a.box);
@@ -215,17 +221,15 @@ export class PingPongRudiments extends HTMLElement {
     this.scheduled.clear();
   }
 
-  setzeRate() {
-    this.rate = this.bpm / this.a.bpm;
-    this.v.playbackRate = this.rate; this.v.defaultPlaybackRate = this.rate;
-  }
-
-  /** Tempo: eigene Aufnahme (fängt von vorn an) oder dieselbe langsamer (läuft weiter) */
+  /** Tempo: Bei derselben Aufnahme geht es an derselben Stelle weiter, eine andere fängt von vorn an */
   setTempo(bpm) {
+    if (bpm === this.bpm) return;
+    const lief = this.playing(), vorher = this.a, schlag = (this.v.currentTime - vorher.ersteEins) / this.beat;
+    this.pause();
     this.bpm = bpm;
-    const a = aufnahmeFuer(this.r, bpm), lief = this.playing();
-    if (a === this.a) { this.setzeRate(); this.scheduled.clear(); }
-    else { this.pause(); this.lade(a); if (lief) this.play(); }
+    this.lade(aufnahmeFuer(this.r, bpm));
+    if (this.a.aus === vorher.aus) this.seek(this.a.ersteEins + schlag * this.beat);
+    if (lief) this.play();
     this.shadowRoot.querySelectorAll('.tp').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.bpm === bpm)));
   }
 
@@ -253,15 +257,15 @@ export class PingPongRudiments extends HTMLElement {
 
   /** Klick aus der App auf jedes Viertel (Betonung auf der 1) */
   scheduleClicks(t) {
-    if (!(this.opt.click || this.opt.count) || !this.playing() || !studio.ctx) return;
-    const T = this.barStart(-1), n0 = Math.ceil((t - T) / this.beat - 1e-6), n1 = Math.floor((t + 0.15 * this.rate - T) / this.beat);
+    if (!(this.opt.click || this.opt.count) || !this.playing() || !this.v.readyState || this.v.seeking || !studio.ctx) return;
+    const T = this.barStart(-1), n0 = Math.ceil((t - T) / this.beat - 1e-6), n1 = Math.floor((t + 0.15 - T) / this.beat);
     for (let n = Math.max(0, n0); n <= n1; n++) {
       if (this.scheduled.has(n)) continue;
       this.scheduled.add(n);
       const tb = T + n * this.beat;
       if (tb >= this.end()) continue;
       const clickHere = this.opt.click;
-      const at = studio.now + Math.max(0, tb - t) / this.rate, accent = n % 4 === 0;
+      const at = studio.now + Math.max(0, tb - t), accent = n % 4 === 0;
       if (this.opt.count && this.voice && ['spiel'].includes(this.stateAt(tb + 0.001).ph)) playVoiceAt(this.voice[((n % 4) + 4) % 4], at);   // Wirbel zählt mit
       if (!clickHere) continue;
       studio.drum('cowbell', at, studio.out, accent ? 0.85 : 0.6);   // Klick = Kuhglocke
@@ -272,7 +276,7 @@ export class PingPongRudiments extends HTMLElement {
   frame() {
     let t = this.v.currentTime;
     if (this.opt.loop && this.playing() && t >= this.end()) { this.seek(this.barStart(-1)); t = this.v.currentTime; }
-    const st = this.stateAt(t + LEAD * this.rate), playing = this.playing(), { takte, schlaege, ball } = this.feld;
+    const st = this.stateAt(t + LEAD), playing = this.playing(), { takte, schlaege, ball } = this.feld;
     this.scheduleClicks(t);
     const active = st.ph === 'ein' || st.ph === 'spiel';
     const takt = st.ph === 'spiel' ? st.k % 2 : 0;                    // welcher Notentakt dran ist (Einzählen: Vorschau auf Takt 1)
@@ -288,7 +292,7 @@ export class PingPongRudiments extends HTMLElement {
       const [low, high] = ball, y = low - (low - high) * Math.sin(Math.PI * f);
       Object.assign(this.el.ball.style, { left: px(x), top: py(y) });
     }
-    const txt = { vor: playing ? 'Gleich geht’s los' : 'Bereit', ein: `Einzählen ${Math.floor(st.beat ?? 0) + 1}`, spiel: `Du spielst Takt ${takt + 1}`, ende: 'Geschafft!' }[st.ph];
+    const txt = this.fehlt ? 'Dieses Video fehlt gerade' : { vor: playing ? 'Gleich geht’s los' : 'Bereit', ein: `Einzählen ${Math.floor(st.beat ?? 0) + 1}`, spiel: `Du spielst Takt ${takt + 1}`, ende: 'Geschafft!' }[st.ph];
     if (this.el.pill.textContent !== txt) this.el.pill.textContent = txt;
     this.el.pill.classList.toggle('du', st.ph === 'spiel');
     this.el.big.hidden = playing;

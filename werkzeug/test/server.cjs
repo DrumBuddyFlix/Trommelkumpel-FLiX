@@ -11,6 +11,7 @@ const ARTEN = {
   css: 'text/css',
   svg: 'image/svg+xml',
   webp: 'image/webp',
+  mp4: 'video/mp4',
   woff2: 'font/woff2',
 };
 const ARGUMENTE = [
@@ -29,7 +30,12 @@ function starteServer() {
     );
     fs.readFile(datei, (fehler, inhalt) => {
       const art = ARTEN[path.extname(datei).slice(1)] ?? 'application/octet-stream';
-      antwort.writeHead(fehler ? 404 : 200, { 'content-type': art, 'cache-control': 'no-store' }).end(inhalt);
+      const kopf = { 'content-type': art, 'cache-control': 'no-store' };
+      const stueck = /bytes=(\d+)-(\d*)/.exec(anfrage.headers.range); // Videos holt der Browser in Stücken, sonst kann er nicht springen
+      if (fehler || !stueck) return antwort.writeHead(fehler ? 404 : 200, kopf).end(inhalt);
+      const [von, bis] = [Number(stueck[1]), Number(stueck[2] || inhalt.length - 1)];
+      kopf['content-range'] = `bytes ${von}-${bis}/${inhalt.length}`;
+      antwort.writeHead(206, kopf).end(inhalt.subarray(von, bis + 1));
     });
   });
   return new Promise((ok) => server.listen(0, () => ok(server)));

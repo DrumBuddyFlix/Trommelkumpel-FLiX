@@ -289,11 +289,26 @@ button {
     0 0 0 2px #5c3515,
     0 2px 0 1px #4a2a10;
 }
-#zurueck {
+#kopfleiste {
   position: fixed;
   left: max(16px, env(safe-area-inset-left));
   top: 16px;
+  display: flex;
+  gap: 16px;
+  pointer-events: none;
+}
+#kopfleiste button {
   padding-left: 15px;
+  pointer-events: auto;
+}
+/* Handy hochkant: nur die Zeichen, sonst reicht der Platz neben der Uhr nicht */
+@media (max-width: 520px) {
+  #kopfleiste button {
+    padding-right: 15px;
+  }
+  #kopfleiste span {
+    display: none;
+  }
 }
 #leiste {
   position: fixed;
@@ -380,7 +395,7 @@ button {
 }
 
 /* ---- Pop-ups ---- */
-.offen #zurueck,
+.offen #kopfleiste button,
 .offen #leiste,
 .offen .blase,
 .offen .tempo {

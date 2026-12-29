@@ -4,10 +4,10 @@
  * Ping-Pong: Flix spielt 2 Takte (bei zweitaktigen Grooves 4) den ganzen Groove, dann bist du genauso lange dran (im Video läuft nur die Hi-Hat weiter).
  * Über dem Video zeigt ein Schild, wer gerade dran ist; darunter eine Tischtennisplatte: links Flix, rechts du – der Ball
  * hüpft im Viertelpuls auf der Seite, die dran ist, und fliegt im letzten Schlag zum anderen (Vorgabe 08.12.2026).
- * Tempo-Wahl: 40, 60, 90 und das Original – das Video läuft entsprechend langsamer oder schneller (playbackRate,
- * Tonhöhe bleibt), Klick und Anzeige laufen mit.
+ * Tempo-Wahl: 40, 60, 90 und das Original. Langsamer als das Original: eigene Datei mit gestrecktem, weicherem Ton
+ * (werkzeug/langsam.sh); schneller: das Original läuft schneller (playbackRate, Tonhöhe bleibt). Klick und Anzeige laufen mit.
  * Knöpfe oben wählen das Video (die Zeile im Notenheft).
- * Groove-Knöpfe (springen mit einem Takt Vorlauf), „Groove wiederholen“ und „Klick immer dazu“.
+ * Groove-Knöpfe (springen genau an die Stelle, an der Flix ihn spielt), „Groove wiederholen“ und „Klick immer dazu“.
  * Fehlt im Video in der Du-Phase die Hi-Hat (duHiHat: false), gibt die App dort einen Klick.
  *
  * Jedes Video hat einen Steckbrief (CLIPS). Bei manchen stehen die Noten schon im Video; bei den anderen (notenImBild: true)
@@ -25,7 +25,7 @@ const FLIX_TAKTE = 2;
 
 /** aus den Videos herausgehört (Zeile 3 +, langsam und schnell stimmen überein) */
 const ZEILE_3 = [
-  { bd: 'x..x.....xx.....', sn: '....x.......x...', duHiHat: true },
+  { bd: 'x..x.....xx.....', sn: '....x..x....x...', duHiHat: true },
   { bd: 'x..xx...x..xx...', sn: '....x.......x...', duHiHat: true },
   { bd: 'x..x..x.x..x..x.', sn: '....x.......x...', duHiHat: true },
   { bd: 'x......x..x..x..', sn: '....x.......x...', duHiHat: true },
@@ -169,8 +169,14 @@ video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; d
 `;
 
 const START_BPM = 60;                      // überall erstmal 60 (Vorgabe 10.12.2026)
-/** für jedes Video; es läuft dann langsamer oder schneller */
+/** für jedes Video */
 const tempi = (clip) => [...new Set([40, 60, 90, clip.bpm])].sort((a, b) => a - b);
+/** Welche Datei bei diesem Tempo läuft, um wie viel sie gegenüber dem Original gedehnt ist und wie schnell sie abgespielt wird */
+const aufnahmeFuer = ({ video, bpm: original }, bpm) =>
+  bpm < original
+    ? { datei: video.replace('.mp4', `-${bpm}.mp4`), dehnung: original / bpm, rate: 1 }
+    : { datei: video, dehnung: 1, rate: bpm / original };
+const VORSPRUNG = 0.03;                    // Sekunden, die Bild und Sprünge vor dem Ton liegen
 
 /** Notenbild eines Grooves: Hi-Hat in 16teln, wo keine Snare liegt (wie in den Videos), Snare, Bassdrum */
 function notenVon({ bd, sn }) {
@@ -187,7 +193,6 @@ export class PingPongGrooves extends HTMLElement {
     super();
     this.attachShadow({ mode: 'open' });
     this.bpm = START_BPM;
-    this.rate = 1;                           // Abspieltempo des Videos (1 = Original)
     this.loopG = 0;
     this.scheduled = new Set();
     this.clockT = null; this.clockAt = 0;   // nach dem Videoende läuft eine eigene Uhr weiter (letzte Du-Phase)
@@ -204,17 +209,15 @@ export class PingPongGrooves extends HTMLElement {
     this.clip = c;
     if (!tempi(c).includes(this.bpm)) this.bpm = START_BPM;
     this.opt = { loop: false, click: false, count: false, eye: true };
-    this.loopG = 0; this.drawnG = -1; this.sprungZiel = null; this.clockT = null; this.scheduled.clear();
-    const T0 = c.ersteEins, BEAT = 60 / c.gemessen, BAR = 4 * BEAT;
+    this.loopG = 0; this.drawnG = -1; this.clockT = null;
     // je Groove: Takt, auf dem er anfängt, und wie viele Takte erst Flix und dann das Kind dran ist
     let ab = 0;
     this.plan = c.grooves.map(({ takte = FLIX_TAKTE }) => ({ ab: (ab += 2 * takte) - 2 * takte, takte }));
-    Object.assign(this, { T0, BEAT, BAR, NG: c.grooves.length, START: T0 - c.einzaehlenTakte * BAR, END: T0 + ab * BAR });
     this.shadowRoot.innerHTML = `<style>${STYLE}</style><div class="wrap">
       <div class="title"><b>Ping-Pong-Grooves</b><small>Stufe ${c.stufe} · ${c.titel} · <span class="bpmtxt">${this.bpm}</span> BPM – erst ist Flix dran, dann du</small></div>
       <div class="zeilen" role="group" aria-label="Video wählen">${CLIPS.map((k) => `<button class="btn zeile" data-id="${k.id}" aria-pressed="${k === c}">${k.zeile}</button>`).join('')}</div>
       <div class="stage">
-        <video src="${c.video}" playsinline preload="auto"></video>
+        <video playsinline preload="auto"></video>
         <div class="pill"><span class="ptxt">Bereit</span><span class="pips"><i></i><i></i><i></i><i></i></span></div>
         <div class="noten" hidden></div>
         <button class="bigplay" aria-label="Abspielen">▶</button>
@@ -232,7 +235,7 @@ export class PingPongGrooves extends HTMLElement {
     </div>`;
     const $ = (s) => this.shadowRoot.querySelector(s);
     this.v = $('video');
-    this.rate = this.bpm / c.bpm; this.v.defaultPlaybackRate = this.rate; this.v.playbackRate = this.rate;
+    this.lade();
     this.el = { pill: $('.pill'), ptxt: $('.ptxt'), pips: [...this.shadowRoot.querySelectorAll('.pips i')], big: $('.bigplay'), go: $('.go'), noten: $('.noten'),
       ball: $('.ball'), shadow: $('.bshadow'), sf: $('.side-f'), sd: $('.side-d'), gtxt: $('.gtxt'),
       padF: $('.pad-f .padrot'), padD: $('.pad-d .padrot') };
@@ -247,11 +250,11 @@ export class PingPongGrooves extends HTMLElement {
     this.el.go.addEventListener('click', () => this.toggle());
     this.shadowRoot.querySelectorAll('.btn.g').forEach((b) => b.addEventListener('click', () => {
       const g = +b.dataset.g;
-      this.loopG = g; this.sprungZiel = g;
-      this.seek(g === 0 ? this.START : this.fs(g) - this.BAR);   // ein Takt Vorlauf
+      this.loopG = g;
+      this.seek(this.fs(g) - VORSPRUNG);
       this.play();
     }));
-    $('.loop').addEventListener('click', (e) => { this.opt.loop = !this.opt.loop; e.currentTarget.setAttribute('aria-pressed', String(this.opt.loop)); this.loopG = this.stateAt(this.now()).g; });
+    $('.loop').addEventListener('click', (e) => { this.opt.loop = !this.opt.loop; e.currentTarget.setAttribute('aria-pressed', String(this.opt.loop)); this.loopG = this.stateAt(this.now() + VORSPRUNG).g; });
     $('.click').addEventListener('change', (e) => { this.opt.click = e.currentTarget.pressed; });
     // Symbol-Ecke wie überall (Vorgabe 17.12.2026): Flix-Kopf = Flix im Video zu hören, Wirbel zählt mit, Auge = Mitleuchten
     $('.along').addEventListener('change', (e) => { this.v.muted = !e.currentTarget.pressed; });
@@ -261,9 +264,23 @@ export class PingPongGrooves extends HTMLElement {
     $('.nsave').addEventListener('click', (e) => this.saveNotes(e.currentTarget));
     this.v.preservesPitch = true; this.v.webkitPreservesPitch = true;
     this.v.addEventListener('seeking', () => this.scheduled.clear());
+    const { v } = this;
+    v.addEventListener('error', () => { if (v === this.v && v.getAttribute('src')) { this.pause(); this.fehlt = true; } });   // Datei nicht da
   }
 
   disconnectedCallback() { cancelAnimationFrame(this.raf); this.stop(); }
+
+  /** Datei zum gewählten Tempo einlegen und den Zeitplan darauf umrechnen */
+  lade() {
+    const c = this.clip, { datei, dehnung, rate } = aufnahmeFuer(c, this.bpm);
+    if (this.v.getAttribute('src') !== datei) this.v.src = datei;
+    this.fehlt = false;
+    this.rate = rate; this.v.defaultPlaybackRate = rate; this.v.playbackRate = rate;
+    const T0 = c.ersteEins * dehnung, BEAT = (60 / c.gemessen) * dehnung, BAR = 4 * BEAT;
+    const letzter = this.plan.at(-1), takte = letzter.ab + 2 * letzter.takte;
+    Object.assign(this, { T0, BEAT, BAR, START: T0 - c.einzaehlenTakte * BAR, END: T0 + takte * BAR });
+    this.scheduled.clear();
+  }
 
   /* ---------- Zeitplan ---------- */
   fs(g) { return this.T0 + this.plan[g].ab * this.BAR; }                            // Start Flix-Phase
@@ -271,7 +288,7 @@ export class PingPongGrooves extends HTMLElement {
   stateAt(t) {
     if (t < this.START) return { ph: 'vor', g: 0, beat: 0 };
     if (t < this.T0) return { ph: 'ein', g: 0, beat: (t - this.START) / this.BEAT, bar: 0 };
-    if (t >= this.END) return { ph: 'ende', g: this.NG - 1, beat: 0 };
+    if (t >= this.END) return { ph: 'ende', g: this.plan.length - 1, beat: 0 };
     const k = Math.floor((t - this.T0) / this.BAR), g = this.plan.findLastIndex((p) => p.ab <= k);
     const { ab, takte } = this.plan[g], inG = k - ab;
     return { ph: inG < takte ? 'flix' : 'du', g, bar: inG % takte, beat: ((t - this.T0) / this.BEAT) % 4 };
@@ -285,14 +302,15 @@ export class PingPongGrooves extends HTMLElement {
     notenSichern({ markup, css: '', title: `${this.clip.titel} – Groove ${g + 1}`, from: 'Ping-Pong-Grooves', btn });
   }
 
-  /** Tempo wählen: Das Video läuft langsamer oder schneller (Tonhöhe bleibt), alles andere läuft mit */
+  /** Tempo wählen: An derselben Stelle der Übung geht es weiter */
   setTempo(bpm) {
-    const t = this.now();
+    if (bpm === this.bpm) return;
+    const schlag = (this.now() + VORSPRUNG - this.T0) / this.BEAT, lief = this.playing();
+    this.pause();
     this.bpm = bpm;
-    this.rate = bpm / this.clip.bpm;
-    this.v.playbackRate = this.rate;
-    if (this.clockT !== null) { this.clockT = t; this.clockAt = performance.now(); }
-    this.scheduled.clear();
+    this.lade();
+    this.seek(this.T0 + schlag * this.BEAT - VORSPRUNG);
+    if (lief) this.play();
     this.shadowRoot.querySelectorAll('.tp').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.bpm === bpm)));
     this.shadowRoot.querySelector('.bpmtxt').textContent = bpm;
   }
@@ -308,6 +326,7 @@ export class PingPongGrooves extends HTMLElement {
   }
   pause() { this.v.pause(); this.clockT = null; }
   stop() { this.pause(); }
+  /** Ist die Datei noch unterwegs, merkt sich das Video die Stelle selbst und fängt dort an */
   seek(t) {
     this.scheduled.clear();
     if (t > this.v.duration - 0.05) { this.clockT = t; this.clockAt = performance.now(); return; }
@@ -323,7 +342,7 @@ export class PingPongGrooves extends HTMLElement {
     return this.opt.click || (st.ph === 'du' && !this.clip.grooves[st.g].duHiHat);
   }
   scheduleClicks(t) {
-    if (!this.playing() || !studio.ctx) return;
+    if (!this.playing() || !this.v.readyState || this.v.seeking || !studio.ctx) return;
     const n0 = Math.ceil((t - this.START) / this.BEAT - 1e-6), n1 = Math.floor((t + 0.15 * this.rate - this.START) / this.BEAT);
     for (let n = n0; n <= n1; n++) {
       if (this.scheduled.has(n)) continue;
@@ -337,13 +356,6 @@ export class PingPongGrooves extends HTMLElement {
       studio.drum('cowbell', at, studio.out, accent ? 0.85 : 0.6);   // Klick = Kuhglocke
       setTimeout(() => this.shadowRoot.querySelector('.click')?.ping(), Math.max(0, (at - studio.now) * 1000));
     }
-  }
-
-  /** Beim Vorlauf nach einem Sprung und beim Wiederholen schon die Noten des Grooves zeigen, der gleich kommt */
-  notenGroove(t, g) {
-    if (this.opt.loop) return this.loopG;
-    if (this.sprungZiel !== null && t >= this.fs(this.sprungZiel)) this.sprungZiel = null;
-    return this.sprungZiel ?? g;
   }
 
   /** Noten als Bild im Bild */
@@ -383,17 +395,17 @@ export class PingPongGrooves extends HTMLElement {
     this.el.padD.setAttribute('transform', `rotate(${hitter === 'd' ? -35 * swing : 0})`);
     this.el.sf.style.opacity = st.ph === 'du' || st.ph === 'ein' ? '.35' : '1';
     this.el.sd.style.opacity = st.ph === 'du' || st.ph === 'ein' ? '1' : '.35';
-    const g = `Groove ${st.g + 1} von ${this.NG}`;
+    const g = `Groove ${st.g + 1} von ${this.plan.length}`;
     if (this.el.gtxt.textContent !== g) this.el.gtxt.textContent = g;
   }
 
   frame() {
     let t = this.now();
     if (this.clockT !== null && t >= this.END) this.clockT = null;
-    if (this.opt.loop && this.playing() && t >= this.de(this.loopG) - 0.02 && t < this.de(this.loopG) + 0.5) { this.seek(this.fs(this.loopG) - 0.02); t = this.now(); }
-    const st = this.stateAt(t), playing = this.playing();
+    if (this.opt.loop && this.playing() && t >= this.de(this.loopG) - VORSPRUNG && t < this.de(this.loopG) + 0.5) { this.seek(this.fs(this.loopG) - VORSPRUNG); t = this.now(); }
+    const st = this.stateAt(t + VORSPRUNG), playing = this.playing();
     this.scheduleClicks(t);
-    const txt = { vor: playing ? 'Gleich geht’s los' : 'Bereit', ein: `Einzählen ${Math.floor(st.beat) + 1}`, flix: `Flix ist dran · Groove ${st.g + 1}`, du: 'Du bist dran!', ende: 'Geschafft!' }[st.ph];
+    const txt = this.fehlt ? 'Dieses Video fehlt gerade' : { vor: playing ? 'Gleich geht’s los' : 'Bereit', ein: `Einzählen ${Math.floor(st.beat) + 1}`, flix: `Flix ist dran · Groove ${st.g + 1}`, du: 'Du bist dran!', ende: 'Geschafft!' }[st.ph];
     if (this.el.ptxt.textContent !== txt) this.el.ptxt.textContent = txt;
     this.el.pill.className = `pill ${st.ph === 'flix' ? 'flix' : st.ph === 'du' ? 'du' : ''}`;
     this.el.pips.forEach((p, i) => {
@@ -405,8 +417,7 @@ export class PingPongGrooves extends HTMLElement {
     this.el.go.classList.toggle('on', playing);
     this.shadowRoot.querySelectorAll('.btn.g').forEach((b, i) => b.setAttribute('aria-pressed', String(i === (this.opt.loop ? this.loopG : st.g) && st.ph !== 'vor')));
     if (this.clip.notenImBild) {
-      const g = this.notenGroove(t, st.g);
-      if (g !== this.drawnG) this.zeigeNoten(g);
+      if (st.g !== this.drawnG) this.zeigeNoten(st.g);
       this.el.noten.hidden = st.ph === 'vor' || st.ph === 'ende';
     }
     this.el.ball.style.visibility = this.el.shadow.style.visibility = this.opt.eye ? '' : 'hidden';   // Auge aus: kein Ball

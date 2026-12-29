@@ -18,7 +18,7 @@ import { schau, schwenke } from './blickfeld.js';
 import { fehler, hinweis, sage, schweig } from './ablauf.js';
 import { andereFiguren } from './figuren.js';
 import { gangBeenden, geheVor, geheZu, tasten } from './laufen.js';
-import { begruesse, geheDurch, geheInsHaus, verabschiede, weiter, zurueck } from './szenen.js';
+import { begruesse, geheDurch, geheInsHaus, nachHause, verabschiede, weiter, zurueck } from './szenen.js';
 import { schwung, spiel, station } from './spiel.js';
 import { schliesseAuswahl } from './auswahl.js';
 import { getrommelt, oeffneZeitwahl, schliesseFenster, setzeZurueck } from './uebezeit.js';
@@ -43,15 +43,19 @@ function geheZurueck() {
   vergissVorhaben();
   zurueck();
 }
+function geheNachHause() {
+  vergissVorhaben();
+  nachHause();
+}
 export function leisteWeiter() {
   $('leiste').hidden = spiel.beschaeftigt || !station();
 }
 export function benutze(id) {
   const o = ORTE[spiel.ort];
-  const d = o.dinge[id] ?? o[id];
+  const d = o.dinge[id];
   if (d.geh) return geheDurch(d);
   if (id === 'metronom') return oeffneMetronom();
-  if (d.ueb) return oeffneUebungen(station());
+  if (d.ueb) return oeffneUebungen(d.ueb);
   if (id === 'ofen') spiel.welt.feuer.material.uniforms.mehr.value = 1;
   if (d.modul || d.klein) return geheHinUndOeffne(d);
   if (d !== spiel.nah) geheVor(d);
@@ -120,8 +124,9 @@ function getroffeneFlaeche(flaechen, p) {
 const imKasten = (p, { m, h }, rand = 0.05) =>
   ['x', 'y', 'z'].every((a, i) => Math.abs(p[a] - m[i]) < h[i] + rand);
 function getroffenesDing(p, weite) {
-  const dinge = Object.entries(ORTE[spiel.ort].dinge);
-  const genau = p.y >= BODEN_BIS && dinge.find(([, d]) => imKasten(p, d));
+  const alle = ORTE[spiel.ort].dinge;
+  const dinge = Object.entries(alle).filter(([, d]) => !d.nurBei || spiel.nah === alle[d.nurBei]);
+  const genau = dinge.find(([, d]) => (p.y >= BODEN_BIS || d.boden) && imKasten(p, d));
   if (genau) return genau[0];
   for (const [id, d] of dinge) {
     if (!d.griff && Math.max(...d.h) >= 0.5) continue; // Kleines trifft man auch knapp daneben
@@ -165,8 +170,7 @@ function getippt(x, y) {
   if (boden && katze?.hungrig) return katze.fuettere(p.x, p.z);
   const platz = ORTE[spiel.ort].plaetze?.find(
     (q) =>
-      (boden && Math.hypot(q.x - p.x, q.z - p.z) < (q.radius ?? 0.4)) ||
-      teil === spiel.welt.teil[`tafel_${q.ding}`],
+      (boden && Math.hypot(q.x - p.x, q.z - p.z) < q.radius) || teil === spiel.welt.teil[`tafel_${q.ding}`],
   );
   if (platz) return benutze(platz.ding);
   const ding = getroffenesDing(p, weite);
@@ -256,6 +260,7 @@ bild.addEventListener(
 /* ---------- Knöpfe ---------- */
 $('los').onclick = begruesse;
 $('zurueck').onclick = geheZurueck;
+$('home').onclick = geheNachHause;
 $('uebKnopf').onclick = () => {
   still();
   oeffneUebungen(station());

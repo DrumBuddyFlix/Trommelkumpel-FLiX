@@ -1,8 +1,9 @@
 /**
  * stufe.js – die eine Schwierigkeitsstufe für die ganze App (Vorgabe 22.12.2026).
  *
- * Gewählt wird sie einmal am Anfang im Pop-up mit der Uhr („Wer bist du heute?“), nicht mehr in den einzelnen
- * Übungen. Jede Übung fragt hier nach, was auf der Stufe gilt – so lassen sich pro Stufe gezielt Tücken hinterlegen.
+ * Flix fragt danach, sobald man im Hauptraum steht („Wer bist du heute?“, js/auswahl.js); ändern kann man sie im
+ * Fenster mit der Uhr, nicht in den einzelnen Übungen. Jede Übung fragt hier
+ * nach, was auf der Stufe gilt – so lassen sich pro Stufe gezielt Tücken hinterlegen.
  *   0 Beobachter  – Einstieg: in Ruhe schauen und mitmachen
  *   1 Forscher    – mittel: ausprobieren
  *   2 Abenteurer  – schwer: mit Tücken
@@ -30,12 +31,12 @@ const REGELN = {
     { fuehrungshand: false, dichte: 0.44 },
   ],
   // Fill-O-Mat (Vorgabe 22.12.2026): welche Gruppengrößen und Notenwerte in der Schublade liegen
-  // Notenwerte: 4 Viertel · 8 Achtel · 12 Triolen · 16 Sechzehntel · 32 Zweiunddreißigstel
+  // Notenwerte: 4 Viertel · 8 Achtel · 12 Triolen · 16 Sechzehntel · 24 Sextolen · 32 Zweiunddreißigstel
   fillomat: [
     { sizes: [3, 4, 5], values: [4, 8] },
     { sizes: [3, 4, 5], values: [8, 16] },
-    { sizes: [3, 4, 5, 7], values: [8, 16, 12] },
-    { sizes: [3, 4, 5, 7, 9], values: [16, 12, 32] },
+    { sizes: [3, 4, 5, 7], values: [8, 12, 16, 24] },
+    { sizes: [3, 4, 5, 7, 9], values: [12, 16, 24, 32] },
   ],
   // Eselsbrücke: wie viele Brückenstücke fehlen (bisher „Mutprobe“ in der Übung)
   wackelbruecke: ['hase', 'hase', 'abenteurer', 'abenteurer'],

@@ -10,7 +10,6 @@ import { baueSchild } from './schild.js';
 import { baueKatze } from './katze.js';
 import { baueSchwarm } from './flieger.js';
 import { baueSpiegel } from './spiegel.js';
-import { baueMarken } from './gehen.js';
 import { ORTE, wegX } from './orte.js';
 import { kamera, renderer, szene } from './buehne.js';
 import { geradeaus, stand, stelleStandpunkt, winkelNeu, zoomZurueck } from './blickfeld.js';
@@ -75,7 +74,7 @@ const AUSSTATTUNG = {
       schein([w.kopf.feuer], 3.2, [1, 0.42, 0.12], 0.3),
       staub([-3, 0.3, 1], [2, 2.6, 5], 80),
     );
-    const schild = baueSchild([-3.74, 0.82, -0.85], Math.PI / 2);
+    const schild = baueSchild([-3.74, 0.82, -4.4], Math.PI / 2);
     w.obj.add(schild.obj);
     beimWegraeumen(w, schild.weg);
     kommtNach(w, 'katze', baueKatze(w));
@@ -84,7 +83,7 @@ const AUSSTATTUNG = {
     w.obj.add(staub([-3, 0.4, -2.8], [3, 2.6, 2.6], 80, [1, 0.8, 0.6]));
   },
   buero(w) {
-    w.obj.add(staub([-2.6, 0.4, -3], [2.6, 2.2, 2.4], 70, [1, 0.9, 0.7]));
+    w.obj.add(staub([-3, 0.4, -3], [3, 2.2, 4.6], 90, [1, 0.9, 0.7]));
   },
   studio(w) {
     w.obj.add(staub([-2.4, 0.4, -1.8], [2.4, 2.4, 2.6], 80, [1, 0.85, 0.65]));
@@ -109,14 +108,7 @@ function statteAus(w, name) {
     const [x, y, z, ...achse] = pendel;
     w.pendel = { gruppe: anDrehpunkt(w, w.teil.pendel, [x, y, z]), achse: v3(...achse) };
   }
-  const plaetze = ORTE[name].plaetze ?? [];
-  const kreise = plaetze.filter((p) => !p.tafel);
-  if (kreise.length) {
-    w.marken = baueMarken(kreise);
-    w.obj.add(w.marken);
-  }
-  for (const { ding, tafel } of plaetze) {
-    if (!tafel) continue;
+  for (const { ding, tafel } of ORTE[name].plaetze ?? []) {
     const t = baueKreidetafel(tafel);
     w.obj.add(t.obj);
     w.teil[`tafel_${ding}`] = t.brett; // damit ein Tipp darauf nicht durch sie hindurchgeht

@@ -14,7 +14,7 @@ const STEH = {
     hof: [0, 2.6],
     noten: [0, 2.75],
     keller: [0, 2.75],
-    buero: [0, 2.9],
+    buero: [0, 4.75],
   },
   aus = {};
 /** Teile einer Raumdatei mit einer Funktion ecke(i), die einen Punkt in Metern liefert */

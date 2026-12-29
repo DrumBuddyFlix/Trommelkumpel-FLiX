@@ -1,5 +1,5 @@
-/** gehen.js – überall hinlaufen: Wegkarte je Raum, kürzester Weg um Möbel herum, weiche Linie, leuchtende Plätze am Boden */
-import { THREE, zeit, zusatz } from './welt.js';
+/** gehen.js – überall hinlaufen: Wegkarte je Raum, kürzester Weg um Möbel herum, weiche Linie */
+import { THREE, zusatz } from './welt.js';
 import { WEGE, RASTER } from './wege.js';
 import { ORTE } from './orte.js';
 const UM_DIE_TAFEL = 0.42; // Meter
@@ -18,7 +18,6 @@ function karte(ort) {
 /** Um die Kreidetafeln läuft man herum; sie stehen nicht in den gebackenen Räumen */
 function sperreTafeln(ort, w, f) {
   for (const { tafel } of ORTE[ort].plaetze ?? []) {
-    if (!tafel) continue;
     for (let i = 0; i < f.length; i++) {
       const [x, z] = mitte(w, i);
       if (Math.hypot(x - tafel.x, z - tafel.z) < UM_DIE_TAFEL) f[i] = 0;
@@ -161,37 +160,6 @@ export function linie(P) {
       return [P[j - 1][0] + (P[j][0] - P[j - 1][0]) * u, P[j - 1][1] + (P[j][1] - P[j - 1][1]) * u];
     },
   };
-}
-/* ---------- Leuchtende Plätze: Ring mit zwei Fußsohlen, ein Netz je Raum ---------- */
-export function baueMarken(plaetze) {
-  const g = new THREE.InstancedBufferGeometry(),
-    e = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-  g.index = e.index;
-  g.setAttribute('position', e.attributes.position);
-  g.setAttribute('uv', e.attributes.uv);
-  const p = new Float32Array(plaetze.length * 4);
-  plaetze.forEach((q, i) => p.set([q.x, q.z, q.dreh ?? 0, q.gross ?? 0.62], i * 4));
-  g.setAttribute('o', new THREE.InstancedBufferAttribute(p, 4));
-  g.instanceCount = plaetze.length;
-  const m = new THREE.Mesh(
-    g,
-    new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      polygonOffset: true,
-      polygonOffsetFactor: -2,
-      polygonOffsetUnits: -20,
-      uniforms: { zeit, auge: { value: new THREE.Vector3() } },
-      vertexShader: `attribute vec4 o; uniform vec3 auge; varying vec2 q; varying float nah; void main(){ q = uv * 2. - 1.; float s = sin(o.z), c = cos(o.z); vec2 p = mat2(c, -s, s, c) * position.xz * o.w; nah = smoothstep(.45, 1.0, distance(auge.xz, o.xy)); gl_Position = projectionMatrix * viewMatrix * vec4(p.x + o.x, .034, p.y + o.y, 1.); }`,
-      fragmentShader: `uniform float zeit; varying vec2 q; varying float nah; float ell(vec2 p, vec2 r){ return (length(p / r) - 1.) * min(r.x, r.y); }
-    void main(){ float r = length(q), w = fwidth(r) * 1.2, a = 1. - smoothstep(.045 - w, .045 + w, abs(r - .84)); vec2 p = vec2(abs(q.x) - .23, q.y); float f = min(ell(p - vec2(.02, .20), vec2(.155, .235)), ell(p - vec2(-.01, -.28), vec2(.120, .145))); a = max(a, 1. - smoothstep(-w, w, f));
-      float puls = fract(zeit * .42), z = (1. - smoothstep(.02, .10, abs(r - .84 - puls * .16))) * (1. - puls) * .7, s = exp(-max(0., r - .1) * 2.2) * .30 * step(r, 1.); vec3 c = mix(vec3(1., .72, .28), vec3(1., .95, .80), a); a = max(max(a * .92, z), s) * (1. - smoothstep(.94, 1., r)) * nah; if(a < .01) discard; gl_FragColor = vec4(c, a); }`,
-    }),
-  );
-  m.frustumCulled = false;
-  m.renderOrder = 2.5;
-  m.zeige = (k) => m.material.uniforms.auge.value.copy(k);
-  return m;
 }
 /** Kurzer Ring dort, wo man hingetippt hat */
 export function baueTipp() {

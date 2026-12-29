@@ -58,6 +58,7 @@ const sagImFenster = (...saetze) => sag($('zeitSatz'), ...saetze);
 
 export function oeffneZeitwahl() {
   baueFenster();
+  markiereStufe(stufeIndex());
   $('zeitwahl').classList.remove('schrumpft');
   $('zeitwahl').hidden = false;
   if (!minuten) sagImFenster('zeitfrage');
@@ -116,13 +117,12 @@ function baueFenster() {
     waehleStufe,
   );
   markiereMinuten(minuten);
-  markiereStufe(stufeIndex());
 }
 function waehleMinuten(m) {
   minuten = m;
   uhr.set(m);
   markiereMinuten(m);
-  sagImFenster(`min${m}`, 'stufeFrage');
+  sagImFenster(`min${m}`, 'startDruecken');
 }
 function waehleStufe(i) {
   setStufe(i);

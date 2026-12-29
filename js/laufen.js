@@ -218,8 +218,7 @@ export function tastenLauf(dt) {
     p.z += b;
   }
   const platz =
-    ORTE[spiel.ort].plaetze?.find((q) => Math.hypot(q.x - stand.x, q.z - stand.z) < (q.radius ?? 0.5)) ??
-    null;
+    ORTE[spiel.ort].plaetze?.find((q) => Math.hypot(q.x - stand.x, q.z - stand.z) < q.radius) ?? null;
   if (platz === spiel.platz) return;
   spiel.platz = platz;
   hinweis(platz ? 'Eingabetaste drücken' : '');

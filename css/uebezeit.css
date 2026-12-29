@@ -31,6 +31,8 @@
   position: fixed;
   left: 0;
   top: 0;
+}
+#auswahl > div {
   display: grid;
   gap: 16px;
 }
@@ -65,6 +67,20 @@
 #auswahl button + button {
   animation-delay: 0.18s;
 }
+#auswahl button[aria-pressed='true'] {
+  outline: 3px solid #2bb3a3;
+}
+/* Handy quer: vier Blasen sollen untereinander passen */
+@media (max-height: 480px) {
+  #auswahl > div {
+    gap: 8px;
+  }
+  #auswahl button {
+    min-height: 0;
+    padding-block: 5px 7px;
+    font-size: 17px;
+  }
+}
 /* Zipfel zu Flix hin */
 #auswahl:not(.unten) button::after {
   content: '';
@@ -84,9 +100,15 @@
 #auswahl button:active {
   transform: scale(0.97);
 }
-#auswahl svg {
+#auswahl svg,
+#auswahl i {
   grid-row: span 2;
   width: 44px;
+}
+#auswahl i {
+  font-size: 34px;
+  font-style: normal;
+  text-align: center;
 }
 #auswahl small {
   font-size: 14px;

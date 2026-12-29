@@ -98,6 +98,7 @@ module.exports.richteEin = async () => {
     lage: () => ({
       ort: spiel.ort,
       auswahl: !document.getElementById('auswahl').hidden,
+      frage: document.querySelector('#auswahl:not([hidden]) > :not([hidden])')?.id,
       zeitwahl: !document.getElementById('zeitwahl').hidden,
       plan: !document.getElementById('plan').hidden,
       planSchritt: document.getElementById('miniSchritt').textContent,
@@ -108,6 +109,7 @@ module.exports.richteEin = async () => {
       katze: spiel.welt.katze?.tut,
       beschaeftigt: spiel.beschaeftigt,
       nah: !!spiel.nah,
+      heimweg: spiel.heimweg,
       offen: popup.popOffen(),
       laedt: document.getElementById('modulHost').hasAttribute('aria-busy'),
       hinweis: !document.getElementById('hinweis').hidden,

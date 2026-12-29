@@ -89,6 +89,12 @@ async function bereiteVor(browser, adresse, { name, format, gesperrt }) {
       await t.tippe(0.45, 0.45);
       await t.bis('direkt im Hauptraum', (s) => s.ort === 'diele' && !s.beschaeftigt);
     },
+    /** „Wer bist du heute?“ beantworten; nr = 1 Beobachter … 4 Meister */
+    async waehleStufe(nr) {
+      await t.bis('Flix fragt: Wer bist du heute?', (s) => s.frage === 'wahlStufe');
+      await t.klick(`#wahlStufe button:nth-child(${nr})`);
+      await t.bis('dann: Was machen wir heute?', (s) => s.frage === 'wahlHeute');
+    },
     /** Mehrmals wischen; gibt zurück, wohin man danach schaut */
     wische: (dx, dy, male) =>
       seite.evaluate(

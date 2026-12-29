@@ -16,14 +16,14 @@ import '../../js/symbole.js';   // Kuhglocke = Klick, Flix-Kopf = Flix spielt mi
 const NAMES = { R: 'rechte Hand', L: 'linke Hand', F: 'Fuß' };
 /** R / L / F und Zählsilben unter den Noten klein (etwa halb so groß wie vorher) – auf dem Zettel und in der Ablage */
 const SMALL_CSS = `.staff .stick { font-size:10px; font-weight:800; } .staff .cnt { font-size:10px; }`;
-const SYL = { 4: [''], 8: ['', '+'], 12: ['', 'e', 'd'], 16: ['', 'e', '+', 'd'], 32: ['', '', '', '', '', '', '', ''] };
-/** Notenwerte (Vorgabe 22.12.2026, Stufen im Fill-O-Mat): 4 Viertel · 8 Achtel · 12 Achteltriolen · 16 Sechzehntel · 32 Zweiunddreißigstel */
-export const VALUES = [4, 8, 12, 16, 32];
-const PER_BEAT = { 4: 1, 8: 2, 12: 3, 16: 4, 32: 8 };
+const SYL = { 4: [''], 8: ['', '+'], 12: ['', 'e', 'd'], 16: ['', 'e', '+', 'd'], 24: ['', '', '', '', '', ''], 32: ['', '', '', '', '', '', '', ''] };
+/** Notenwerte (Vorgabe 22.12.2026, Stufen im Fill-O-Mat): 4 Viertel · 8 Achtel · 12 Achteltriolen · 16 Sechzehntel · 24 Sextolen · 32 Zweiunddreißigstel */
+export const VALUES = [4, 8, 12, 16, 24, 32];
+const PER_BEAT = { 4: 1, 8: 2, 12: 3, 16: 4, 24: 6, 32: 8 };
 const normV = (v) => (VALUES.includes(v) ? v : 8);
 /** Achtel-Taktarten (6/8, 7/8) gehen nur mit Achteln und 16teln sauber auf */
 export const meterFits = (m, v) => METERS[m]?.d === 4 || v === 8 || v === 16;
-export const UNIT_NAME = { 4: 'Viertel', 8: 'Achtel', 12: 'Triolen', 16: 'Sechzehntel', 32: 'Zweiunddreißigstel' };
+export const UNIT_NAME = { 4: 'Viertel', 8: 'Achtel', 12: 'Triolen', 16: 'Sechzehntel', 24: 'Sextolen', 32: 'Zweiunddreißigstel' };
 
 /** Taktarten: Zähler/Nenner und wie die Schläge unter Balken zusammengehören (in Achteln) */
 export const METERS = {

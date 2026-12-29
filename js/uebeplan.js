@@ -150,16 +150,18 @@ function naechster() {
   zeichne(`Stark! Weiter geht’s mit: ${schritte[dran].titel}`);
   $('plan').hidden = false;
 }
-/** Durch die Türen in den Raum der Übung, zu ihrem Platz und aufmachen */
+/** Durch die Türen in den Raum der Übung, zu ihrem Platz und aufmachen; „Home“ bricht das ab */
 async function fuehreHin({ raum, ding, modul }) {
   if (spiel.ort !== raum && spiel.ort !== 'diele') {
     const tuer = Object.values(ORTE[spiel.ort].dinge).find((d) => d.geh === 'diele');
     await (tuer ? geheDurch(tuer) : zurueckInDiele());
   }
+  if (spiel.heimweg) return;
   if (spiel.ort !== raum) await geheDurch(ORTE.diele.dinge[raum]);
-  if (spiel.ort !== raum) return; // hat nicht geladen, das steht schon da
+  if (spiel.heimweg || spiel.ort !== raum) return; // nicht geladen: das steht schon da
   const platz = ORTE[raum].dinge[ding];
   if (platz && spiel.nah !== platz) await geheVor(platz);
+  if (spiel.heimweg) return;
   still(); // „Tipp aufs Pad“ passt hier nicht
   await oeffneModul(modul);
 }

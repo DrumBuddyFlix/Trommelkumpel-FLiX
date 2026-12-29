@@ -15,10 +15,10 @@ const GROOVE_VIDEOS = {
   tag: 'ping-pong-grooves',
   reiter: '.zeile',
   soll: [
-    ['zeile1 0.67', 'zeile1 1.00', 'zeile1 1.50'],
-    ['zeile2 0.44', 'zeile2 0.67', 'zeile2 1.00'],
-    ['zeile3 0.53', 'zeile3 0.80', 'zeile3 1.00', 'zeile3 1.20'],
-    ['zeile3-schnell 0.33', 'zeile3-schnell 0.50', 'zeile3-schnell 0.75', 'zeile3-schnell 1.00'],
+    ['zeile1-40 1.00', 'zeile1 1.00', 'zeile1 1.50'],
+    ['zeile2-40 1.00', 'zeile2-60 1.00', 'zeile2 1.00'],
+    ['zeile3-40 1.00', 'zeile3-60 1.00', 'zeile3 1.00', 'zeile3 1.20'],
+    ['zeile3-schnell-40 1.00', 'zeile3-schnell-60 1.00', 'zeile3-schnell-90 1.00', 'zeile3-schnell 1.00'],
   ].map((liste) => liste.map((v) => `stufe8-grooves2-${v}`)),
 };
 const RUDIMENT_VIDEOS = {
@@ -26,7 +26,7 @@ const RUDIMENT_VIDEOS = {
   tag: 'ping-pong-rudiments',
   reiter: '.tab',
   soll: ['singles', 'doubles', 'paradiddle'].map((name) =>
-    ['60 0.67', '60 0.83', '60 1.00', '90 1.00', '120 1.00'].map((v) => `rudiment-${name}-${v}`),
+    ['60-40 1.00', '60-50 1.00', '60 1.00', '90 1.00', '120 1.00'].map((v) => `rudiment-${name}-${v}`),
   ),
 };
 
@@ -58,6 +58,8 @@ const RUNDGAENGE = {
     await t.tippe(0.45, 0.45);
     await t.bis('durch die Tür im Hauptraum', (s) => s.ort === 'diele' && !s.beschaeftigt);
     await t.bis('Sprechblasen offen, Flix zeigt darauf', (s) => s.auswahl && s.flix === 'zeigt');
+    await t.bild('wer-bist-du');
+    await t.waehleStufe(3);
     await t.bild('hauptraum');
     await t.klick('#wahlUmgucken');
     await t.bis('umgucken: Blasen zu', (s) => !s.auswahl && s.flix === 'steht' && !s.beschaeftigt);
@@ -77,6 +79,10 @@ const RUNDGAENGE = {
     await t.bis('Tipp unterwegs: sofort am Pad', (s) => s.nah && !s.beschaeftigt, 12);
     await t.klick('#zurueck');
     await t.bis('zurück in der Mitte', (s) => !s.nah && !s.beschaeftigt);
+    await t.benutze('hof');
+    await t.pause(0.5);
+    await t.klick('#home');
+    await t.bis('Home auf dem Weg zur Tür: am Startplatz', (s) => s.ort === 'diele' && !s.heimweg && !s.nah);
     await t.wirbelRunde();
   },
   async hauptraum(t) {
@@ -95,6 +101,7 @@ const RUNDGAENGE = {
   /** Übezeit einstellen: Die Uhr läuft nur beim Üben und meldet sich, wenn sie um ist */
   async uebezeit(t) {
     await t.direktRein();
+    await t.waehleStufe(1);
     await t.klick('#wahlZeit');
     await t.bis('Stoppuhr offen, Blasen zu', (s) => s.zeitwahl && !s.auswahl);
     await t.klick('#minuten .chip');
@@ -124,6 +131,7 @@ const RUNDGAENGE = {
   /** Übeplan: vorschlagen, hinführen, weiterschicken, bis alles geschafft ist */
   async uebeplan(t) {
     await t.direktRein();
+    await t.waehleStufe(1);
     await t.klick('#wahlPlan');
     await t.bis('Plan offen, Blasen zu', (s) => s.plan && !s.auswahl);
     await t.klick('#planAnders');
@@ -319,17 +327,29 @@ const RUNDGAENGE = {
     await t.benutze('studio');
     await t.bis('im Studio', (s) => s.ort === 'studio' && !s.beschaeftigt);
     await t.bild('studio');
+    t.pruefe('keine Knöpfe unten', !(await t.lage()).leiste);
+    await t.tippeAufPunkt(-0.4, 0.8, -0.5);
+    await t.bis('Tipp aufs Pult: Übungstafel offen', (s) => s.karten > 0);
+    await t.escape('Tafel zu, noch im Studio', 'studio');
     for (const [ding, name] of [
       ['band', 'Tonband'],
       ['kabel', 'Kabel'],
-      ['block', 'Textblock'],
-      ['metro', 'Studio-Metronom'],
     ]) {
       await t.benutze(ding);
-      await t.bis(`${name} offen`, (s) => s.offen);
+      await t.bis(`${name} offen`, (s) => s.offen && !s.laedt);
       await t.bild(ding);
       await t.escape(`${name} zu, noch im Studio`, 'studio');
     }
+    await t.klick('#zurueck');
+    await t.bis('in der Mitte', (s) => !s.nah && !s.beschaeftigt);
+    await t.tippeAufPunkt(0.1, 1.9, -2.6);
+    await t.bis('Tipp aufs Fenster der Kabine: am Mikro, Fenster offen', (s) => s.nah && s.offen && !s.laedt);
+    await t.bild('mikro');
+    await t.escape('Mikro zu, noch im Studio', 'studio');
+    await t.tippeAufPunkt(0.5, 1.08, -3.95);
+    await t.bis('Textblock offen', (s) => s.offen);
+    await t.bild('block');
+    await t.escape('Textblock zu, noch im Studio', 'studio');
     await t.laufeZu(1.5, 0.9); // Wirbel sitzt jetzt seitlich
     await t.pause(3);
     await t.schauenDenGastAn();

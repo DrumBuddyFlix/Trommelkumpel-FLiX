@@ -29,8 +29,8 @@ export const LINES = {
   pad:          { text: 'Ab ans Übungspad! Wollen wir uns erst aufwärmen oder gleich trainieren?', file: 'pad.mp3' },
   set:          { text: 'Ab ans Schlagzeug! Wollen wir uns erst aufwärmen oder gleich trainieren?', file: 'set.mp3' },
   aussuchen:    { text: 'Such dir was aus!', file: 'aussuchen.mp3' },
-  // Stufe im Uhr-Pop-up (Vorgabe 22.12.2026) – noch ohne Aufnahme
-  stufeFrage:   { text: 'Und wer bist du heute: Beobachter, Forscher, Abenteurer oder Meister?', file: null },
+  // Stufe, gleich nach dem Reinkommen – noch ohne Aufnahme
+  stufeFrage:   { text: 'Wer bist du heute: Beobachter, Forscher, Abenteurer oder Meister?', file: null },
   stufe0:       { text: 'Beobachter! Wir schauen uns alles in Ruhe an.', file: null },
   stufe1:       { text: 'Forscher! Wir probieren aus und entdecken was Neues.', file: null },
   stufe2:       { text: 'Abenteurer! Jetzt gibt es ein paar Tücken.', file: null },
