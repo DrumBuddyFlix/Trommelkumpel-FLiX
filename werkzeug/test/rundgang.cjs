@@ -97,6 +97,13 @@ const RUNDGAENGE = {
     await t.klick('#figKnopf');
     await t.bis('2D-Figuren da', (s) => s.knopf === '2D');
     await t.bild('2d-figuren');
+    await t.klick('#home');
+    await t.bis('Home: am Startplatz', (s) => !s.heimweg && !s.nah && !s.beschaeftigt);
+    await t.tippeAufPunkt(-3.8, 1.6, -0.75);
+    await t.bis(
+      'vom Startplatz durch die Tür zur Notenwerkstatt',
+      (s) => s.ort === 'noten' && !s.beschaeftigt,
+    );
   },
   /** Übezeit einstellen: Die Uhr läuft nur beim Üben und meldet sich, wenn sie um ist */
   async uebezeit(t) {

@@ -126,10 +126,11 @@ const imKasten = (p, { m, h }, rand = 0.05) =>
 function getroffenesDing(p, weite) {
   const alle = ORTE[spiel.ort].dinge;
   const dinge = Object.entries(alle).filter(([, d]) => !d.nurBei || spiel.nah === alle[d.nurBei]);
-  const genau = dinge.find(([, d]) => (p.y >= BODEN_BIS || d.boden) && imKasten(p, d));
+  const genau = p && dinge.find(([, d]) => (p.y >= BODEN_BIS || d.boden) && imKasten(p, d));
   if (genau) return genau[0];
   for (const [id, d] of dinge) {
-    if (!d.griff && Math.max(...d.h) >= 0.5) continue; // Kleines trifft man auch knapp daneben
+    // Kleines trifft man auch knapp daneben, eine Tür auch durch ihre Scheibe
+    if (!d.griff && !d.tuer && Math.max(...d.h) >= 0.5) continue;
     kasten.setFromCenterAndSize(treffer.set(...d.m), v3(...d.h).multiplyScalar(2));
     if (trifftVor(weite)) return id;
   }
@@ -165,8 +166,7 @@ function getippt(x, y) {
   if (figur) return gruesse(figur);
   const { katze } = spiel.welt;
   if (katze && trifftVor(weite, katze.kasten)) return katze.wecke();
-  if (!p) return;
-  const boden = p.y > BODEN_AB && p.y < BODEN_BIS;
+  const boden = p && p.y > BODEN_AB && p.y < BODEN_BIS;
   if (boden && katze?.hungrig) return katze.fuettere(p.x, p.z);
   const platz = ORTE[spiel.ort].plaetze?.find(
     (q) =>
@@ -175,6 +175,7 @@ function getippt(x, y) {
   if (platz) return benutze(platz.ding);
   const ding = getroffenesDing(p, weite);
   if (ding) return benutze(ding);
+  if (!p) return;
   if (spiel.nah?.schlag) return; // knapp neben die Trommel getippt: sitzen bleiben
   if (boden) {
     tippRing.bei(p.x, p.z);
