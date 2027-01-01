@@ -1,4 +1,6 @@
 /** klang.js – Flix' Aufnahmen (mit Lautstärke für den Mund) und einfache Trommelklänge */
+import { klingtTrotzLautlos } from './lautlos.js';
+
 let ctx, raus, mess, daten, laufend;
 const dateien = {};
 const aufnahmen = {};
@@ -21,6 +23,7 @@ const entschluessele = (name) =>
 export const ladeStimmen = (namen) => Promise.all(namen.map(ladeStimme));
 /** Erst nach einem Tipp erlaubt */
 export function wecke() {
+  klingtTrotzLautlos();
   if (!ctx) {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     ctx.uiSounds = true; // Flix’ Stimme zählt nicht als Üben (activity.js)

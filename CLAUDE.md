@@ -41,11 +41,12 @@ Begehbare Lern-App fürs Schlagzeug, läuft ohne Bauschritt direkt im Browser (t
 | `quatsch`                               | was Flix aus Langeweile macht; seltene Einlagen haben wenige Lose         |
 | `flieger`                               | Trommeln, Becken, Noten und Glocken mit Flügeln; Bahnen in `orte`         |
 | `katze`, `katzenkoerper`, `katzenlaute` | was die Katze tut; wie sie aussieht und sich hält; Miau und Schnurren     |
+| `klang`, `lautlos`                      | Flix’ Aufnahmen und Trommelklänge; Ton auf iPhone und iPad trotz lautlos  |
 | `laden`, `stoffe`                       | Räume und Bilder holen; Oberflächen                                       |
 | `lebendig`, `gras`, `schatten`          | Staub, Feuer, Lichtschein; Wiese; Schatten der Figuren                    |
 | `welt`, `tor`, `spiegel`                | gemeinsame Grundwerte (Uhr, Bildgröße); Blick durch die Haustür; Spiegel  |
 
-Alle übrigen Dateien in `js/`, alles in `modules/` und die Stile in `css/uebungen.css` und `css/spiele.css` stammen aus der bisherigen App; geändert sind nur `modules/training/ping-pong.js` und `ping-pong-rudiments.js` (mehr Videos und Tempi), `groove-haus-daten.js` (mehr Türen), `drum-notation.js` (Notenlinien), `modules/werkstatt/staffelei.js` (Klang nach Farbfläche aufgeteilt) und für die Sextolen im Fill-O-Mat `koordi-bandit.js`, `takt-zettel.js` und `warmup-kit.js` in `modules/warmup/`. `js/stufe.js` und `js/voice-lines.js` (Stufen, Sätze) sind ebenfalls angepasst.
+Alle übrigen Dateien in `js/`, alles in `modules/` und die Stile in `css/uebungen.css` und `css/spiele.css` stammen aus der bisherigen App; geändert sind nur `modules/training/ping-pong.js` und `ping-pong-rudiments.js` (mehr Videos und Tempi), `groove-haus-daten.js` (mehr Türen), `drum-notation.js` (Notenlinien), `modules/werkstatt/staffelei.js` (Klang nach Farbfläche aufgeteilt) und für die Sextolen im Fill-O-Mat `koordi-bandit.js`, `takt-zettel.js` und `warmup-kit.js` in `modules/warmup/`. `js/stufe.js` und `js/voice-lines.js` (Stufen, Sätze) sowie `modules/studio/studio-audio.js` (nutzt `lautlos`) sind ebenfalls angepasst.
 
 Ein neuer Raum braucht: Blender-Datei, Eintrag in `orte`, Tür in einem Nachbarraum (`geh`), Vorladen in `raeume` (`NACHBARN`), Startplatz in `werkzeug/wege.mjs`, Namen in `blender/packen.py`, Rundgang im Test.
 

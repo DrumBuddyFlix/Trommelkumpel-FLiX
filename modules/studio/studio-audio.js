@@ -1,4 +1,5 @@
 import { kanal } from '../../js/kanaele.js';
+import { klingtTrotzLautlos } from '../../js/lautlos.js';
 /**
  * studio-audio.js – Klangbasis der Producer-Ecke (Step-Sequencer, Live-Mixer).
  *
@@ -20,7 +21,7 @@ export class Studio {
   /** Aus einem Klick heraus aufrufen (Browser-Regel für Ton). */
   async unlock() {
     this.ensureContext();
-    keepIosAudioAlive();
+    klingtTrotzLautlos();
     // iPhone/iPad melden nach einem Anruf, Sperrbildschirm oder einer Sprachaufnahme auch 'interrupted' – dann ebenfalls aufwecken
     // resume() und der stille Mini-Ton müssen noch im Tipp selbst passieren (vor dem ersten await) –
     // sonst zählt es auf iPhone/iPad nicht als Benutzer-Aktion und der Ton bleibt aus
@@ -51,7 +52,7 @@ export class Studio {
     const until = performance.now() + ms;
     this.watchdog = setInterval(() => {
       if (performance.now() > until) { clearInterval(this.watchdog); return; }
-      if (ctx.state !== 'running') { keepIosAudioAlive(); ctx.resume().catch(() => {}); stuck = 0; return; }
+      if (ctx.state !== 'running') { klingtTrotzLautlos(); ctx.resume().catch(() => {}); stuck = 0; return; }
       const now = ctx.currentTime;
       if (now > last) { last = now; stuck = 0; return; }
       if (++stuck >= 2 && !kicked) {                    // ~0,5 s keine Bewegung trotz 'running'
@@ -64,7 +65,6 @@ export class Studio {
   /** AudioContext und Ausgang anlegen, ohne den Ton zu starten. */
   ensureContext() {
     if (!this.ctx) {
-      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* älteres iOS */ }
       this.ctx = new (window.AudioContext || window.webkitAudioContext)();
       // fällt der Ton-Kontext später aus (Anruf, Sperrbildschirm, andere Wiedergabe), gleich wieder aufwecken
       this.ctx.addEventListener?.('statechange', () => { if (this.primed && !this.kicking && this.ctx.state !== 'running' && this.ctx.state !== 'closed') this.watchClock(3000); });
@@ -318,27 +318,10 @@ export function sharedAudioContext() {
   return shared.ctx;
 }
 
-/*
- * iPhone/iPad: Mit Lautlos-Schalter ist Web-Audio (Klicks, Drums) stumm, normale Audio-Dateien (Flix' Stimme) aber nicht.
- * Eine stille, in Schleife laufende Audio-Datei schaltet die Seite auf „Wiedergabe“ – dann klingen auch die Klicks.
- * Nur auf iOS; startet beim ersten Tipp (unlock). Zusätzlich: Jeder Tipp weckt einen unterbrochenen Audio-Kontext auf.
- */
-const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const SILENCE = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
-let iosKeeper = null;
-function keepIosAudioAlive() {
-  if (!IS_IOS) return;
-  if (!iosKeeper) {
-    iosKeeper = new Audio(SILENCE);
-    iosKeeper.loop = true;
-    iosKeeper.setAttribute('playsinline', '');
-    iosKeeper.setAttribute('x-webkit-airplay', 'deny');
-  }
-  if (iosKeeper.paused) iosKeeper.play().catch(() => { /* klappt beim nächsten Tipp */ });
-}
+/* Jeder Tipp weckt einen unterbrochenen Audio-Kontext auf */
 ['pointerdown', 'pointerup', 'keydown', 'touchend', 'click'].forEach((t) => document.addEventListener(t, () => {
   if (!shared?.ctx) return;
-  keepIosAudioAlive();
+  klingtTrotzLautlos();
   if (shared.ctx.state !== 'running') shared.ctx.resume().catch(() => {});
 }, true));
 
