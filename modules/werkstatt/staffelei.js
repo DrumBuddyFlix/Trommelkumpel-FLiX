@@ -8,25 +8,17 @@
  *   als Option „🔁 Loop“ (an/aus); Malen startet Pad + Arpeggio auch ohne Loop, beide laufen an derselben Uhr.
  * Die fünf Farben bilden zusammen EINEN sanften Akkord (Am9: A C E G H) – jede Farbe ist ein Ton, in ihrer Lage:
  *   Himmelblau = A (ganz tief) · Mint = E · Lavendel = C · Pfirsich = G · Rosa = H (hoch)
- * Leeres Blatt: nur der Rhythmus. Sobald gemalt wird, klingen zwei Schichten (Vorgabe, 29.11.2026):
- *   – ein weicher Pad-Klang: jede Farbe hält ihren Ton,
- *   – ein Glocken-Arpeggio in 16teln: eine Schleife aus allen gemalten Farbtönen in allen offenen Lagen, jede Runde
- *     neu gemischt (bei 1–2 Farben kräftiger, damit man es gut hört). Es wächst mit den Farben
- *     über drei Oktaven (Vorgabe, 30.11.2026): 1–2 Farben = mittlere Lage, ab der 3. Farbe kommt die hohe dazu,
- *     ab der 4. auch die tiefe. Die tiefe Lage klingt öfter und kräftiger, die hohe seltener und leiser – so bleibt
- *     es weich und ruhig; erst mit allen fünf Farben wird es mit ein paar 32teln etwas lebhafter.
- * Seit 10.12.2026: jede Farbe = genau ein Ton (Grundton im Pad + derselbe Ton in drei Oktaven), keine Partnertöne mehr.
- * Früher (30.11.2026): Jede Farbe hatte einen Partnerton aus derselben Harmonie:
- *   – ab 3 Farben läuft ein zweites, ruhigeres Arpeggio in Achteln mit, das durch die Partnertöne auf und ab wandert,
- *   – ab 4 Farben erklingen manche Töne als Intervall (Farbton + Partnerton),
- *   – mit allen 5 Farben kommen auf 1 und 3 ab und zu weiche, gebrochene Akkorde dazu.
- *   Wie oft das passiert, hängt davon ab, wie voll das Bild ist (`fullness`): Vollgemalt darf es viel Musik sein.
+ * Leeres Blatt: nur der Rhythmus. Sobald gemalt wird, klingen zwei Schichten (Vorgabe, 01.01.2027):
+ *   – ein liegender, weicher Klang: jede Farbe hält ihren Ton,
+ *   – ein Glocken-Arpeggio mit genau 16 Anschlägen pro Takt.
+ * Jede Farbe ist genau EIN Ton, der nur in Oktaven springt – keine Quinten, Quarten oder Partnertöne, auch nicht als Oberton.
+ * Beide Schichten werden nach der Fläche aufgeteilt, die eine Farbe auf dem Blatt einnimmt:
+ *   1 Farbe = alles · 2 gleich große = je die Hälfte · 3 gleich große = 5, 5 und 6 Anschläge, die 6 wandert von Takt zu Takt.
+ *   Ein kleiner Farbfleck zählt mindestens MIN_SHARE, damit jeder neue Ton sofort zu hören ist.
  * Zwei Pinsel in Flix' Hand: fein und dick – antippen zum Wechseln, der gewählte leuchtet.
  * Radierer (auf der Palette): dünnt wolkig aus wie ein feuchtes Tuch – und nimmt dabei auch den Klang der Farben
- *   an dieser Stelle zurück. Dafür merkt sich ein grobes Raster (48×32), wo wie viel von welcher Farbe liegt.
- * Alles wird in Prozent verteilt: Der Anteil einer Farbe am Bild (gezählte Pinseltupfer) ist ihr Anteil
- *   an der Pad-Lautstärke, an den Arpeggio-Noten (so oft wird sie gewürfelt) und an deren Lautstärke.
- *   1 Farbe = 100 % · 2 Farben gleich viel = je 50 % · usw.
+ *   an dieser Stelle zurück.
+ * Ein grobes Raster (48×32) merkt sich, welche Farbe wo liegt. Übermalen gibt die Stelle nach und nach der neuen Farbe.
  * JavaScript: el.stop()
  */
 import { moduleStudio, Clock, atAudioTime, mtof } from '../studio/studio-audio.js';
@@ -40,17 +32,15 @@ const COLORS = [
   { id: 'rosa', name: 'Rosa', rgb: [255, 170, 205], css: '#ffaacd', tone: 'H', midi: 71 },
 ];
 const BPM = 72;
-const PRESENT = 8;                       // ab so vielen Pinseltupfern zählt eine Farbe
-const PAD_LEVEL = 0.07;                  // Pad bei 100 % Anteil
-const ARP_LEVEL = 0.03;                  // Arpeggio-Glocke bei 100 % Anteil
-/** Arpeggio-Lagen (Oktaven über dem Farbton) je nach Zahl der gemalten Farben: mittel → + hoch → + tief */
-// Vorgabe 10.12.2026: jede Farbe ist genau EIN Ton – tiefer Grundton (Pad) und derselbe Ton über drei Oktaven, von Anfang an
-const arpOctaves = () => [0, 12, 24];
+const PRESENT = 4;                       // ab so vielen gefüllten Rasterzellen zählt eine Farbe
+const PAD_LEVEL = 0.07;                  // liegender Klang, alle Farben zusammen
+const MIN_SHARE = 0.15;                  // so viel Klang bekommt auch ein kleiner Farbfleck, damit man den neuen Ton hört
+const ARP_LEVEL = 0.042;                 // Arpeggio-Glocke
+/** Arpeggio-Lagen (Oktaven über dem Farbton) */
+const ARP_OCTAVES = [0, 12, 24];
 /** Je Lage: wie oft sie gewürfelt wird (Gewicht) und wie laut sie klingt – tief öfter und kräftiger, hoch seltener und leiser */
 const LAGE = { 0: { weight: 0.36, gain: 1.15 }, 12: { weight: 0.4, gain: 1 }, 24: { weight: 0.24, gain: 0.62 } };
-const ARP2_LEVEL = 0.018;                // zweites Arpeggio (Achtel)
-const FULL = 1500;                       // so viele dicke Tupfer = „Bild ist voll“
-const GW = 48, GH = 32;                  // Raster, in dem gemerkt wird, wo welche Farbe liegt (für den Radierer)
+const GW = 48, GH = 32;                  // Raster, in dem gemerkt wird, welche Farbe wo liegt
 /** Pinsel: Radius als Anteil der Blattbreite */
 const BRUSHES = { fein: 0.02, dick: 0.05 };
 
@@ -147,12 +137,12 @@ export class FarbStaffelei extends HTMLElement {
     super();
     this.attachShadow({ mode: 'open' });
     this.studio = moduleStudio();
-    this.amount = Object.fromEntries(COLORS.map((c) => [c.id, 0]));     // Summe je Farbe (= Summe ihres Rasters)
+    this.amount = Object.fromEntries(COLORS.map((c) => [c.id, 0]));     // Fläche je Farbe in Zellen (= Summe ihres Rasters)
     this.cover = Object.fromEntries(COLORS.map((c) => [c.id, new Float32Array(GW * GH)]));
     this.erasing = false;
-    this.walk = 0; this.walkDir = 1;      // zweites Arpeggio: wandert durch die Partnertöne
     this.color = COLORS[0];
     this.brush = 'dick';
+    this.credit = {};                     // Arpeggio: angespartes Guthaben je Farbe
     this.pads = null;                     // je Farbe ein gehaltener Pad-Ton (nur während die Musik läuft)
   }
 
@@ -282,11 +272,19 @@ export class FarbStaffelei extends HTMLElement {
 
   radius() { return this.canvas.width * BRUSHES[this.brush]; }
 
-  /** Rasterzelle zu einem Punkt auf dem Blatt */
-  cell(x, y) {
-    const cx = Math.min(GW - 1, Math.max(0, Math.floor(x / this.canvas.width * GW)));
-    const cy = Math.min(GH - 1, Math.max(0, Math.floor(y / this.canvas.height * GH)));
-    return [cx, cy];
+  /** Farbe im Raster verteilen: Rund um den Punkt geht ein Teil jeder Zelle an `color` über (ohne `color`: wird Papier) */
+  spread(x, y, radius, strength, color = null) {
+    const size = this.canvas.width / GW, cx = x / size - 0.5, cy = (y / this.canvas.height) * GH - 0.5, r = radius / size;
+    for (let gy = Math.max(0, Math.ceil(cy - r)); gy <= Math.min(GH - 1, cy + r); gy++) {
+      for (let gx = Math.max(0, Math.ceil(cx - r)); gx <= Math.min(GW - 1, cx + r); gx++) {
+        const part = strength * Math.max(0, 1 - Math.hypot(gx - cx, gy - cy) / r);      // in der Mitte am stärksten, außen sanft
+        COLORS.forEach(({ id }) => {
+          const now = this.cover[id][gy * GW + gx], change = ((id === color?.id ? 1 : 0) - now) * part;
+          this.cover[id][gy * GW + gx] = now + change;
+          this.amount[id] = Math.max(0, this.amount[id] + change);
+        });
+      }
+    }
   }
 
   dab(x, y) {
@@ -298,12 +296,9 @@ export class FarbStaffelei extends HTMLElement {
     c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
     c.globalCompositeOperation = 'source-over';
     const was = this.amount[this.color.id] >= PRESENT;
-    const w = BRUSHES[this.brush] / BRUSHES.dick;                         // ein feiner Tupfer zählt weniger
-    const [gx, gy] = this.cell(x, y);
-    this.cover[this.color.id][gy * GW + gx] += w;
-    this.amount[this.color.id] += w;
+    this.spread(x, y, r, 0.25, this.color);
     if (!was && this.amount[this.color.id] >= PRESENT) {
-      this.updatePalette();
+      this.updatePalette(); this.updatePads();
       const n = this.present().length;
       this.say(['', 'Ein Ton! Hörst du ihn?', 'Zwei Farben – sie teilen sich den Klang.', 'Drei Farben – das wird ein Akkord!', 'Vier! Fast der ganze Klang.', 'Alle fünf – der ganze Akkord klingt!'][n], 2600);
     }
@@ -315,21 +310,8 @@ export class FarbStaffelei extends HTMLElement {
     const g = c.createRadialGradient(x, y, 0, x, y, r);
     g.addColorStop(0, 'rgba(255,253,246,.2)'); g.addColorStop(0.6, 'rgba(255,253,246,.1)'); g.addColorStop(1, 'rgba(255,253,246,0)');
     c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
-    const [gx, gy] = this.cell(x, y), rc = Math.max(1, Math.round(r / this.canvas.width * GW));
-    for (let yy = gy - rc; yy <= gy + rc; yy++) for (let xx = gx - rc; xx <= gx + rc; xx++) {
-      if (xx < 0 || yy < 0 || xx >= GW || yy >= GH) continue;
-      const d = Math.hypot(xx - gx, yy - gy) / (rc + 0.5);
-      if (d >= 1) continue;
-      const k = 0.14 * (1 - d);                                           // in der Mitte am stärksten, außen sanft
-      COLORS.forEach((col) => {
-        const cov = this.cover[col.id], i = yy * GW + xx, take = cov[i] * k;
-        cov[i] -= take; this.amount[col.id] = Math.max(0, this.amount[col.id] - take);
-      });
-    }
+    this.spread(x, y, r, 0.14);
   }
-
-  /** Wie voll das Bild ist (0 … 1) – je voller, desto vielschichtiger die Musik */
-  fullness() { return Math.min(1, COLORS.reduce((t, c) => t + this.amount[c.id], 0) / FULL); }
 
   /** Farben, die schon auf dem Blatt sind – geordnet nach Tonhöhe */
   present() { return COLORS.filter((c) => this.amount[c.id] >= PRESENT); }
@@ -341,6 +323,7 @@ export class FarbStaffelei extends HTMLElement {
   clear() {
     const c = this.ctx; c.fillStyle = '#fffdf6'; c.fillRect(0, 0, this.canvas.width, this.canvas.height);
     COLORS.forEach((col) => { this.amount[col.id] = 0; this.cover[col.id].fill(0); });
+    this.credit = {};
     this.updatePalette();
     this.say('Ein frisches Blatt. Nur der Rhythmus – bis du malst.');
   }
@@ -393,37 +376,38 @@ export class FarbStaffelei extends HTMLElement {
     o.connect(lp).connect(g).connect(this.studio.out); o.start(t); o.stop(t + 1);
   }
 
-  /** Anteil jeder gemalten Farbe am Bild (0…1, zusammen 1) – Grundlage für Pad, Arpeggio und Lautstärke */
+  /** Klanganteil jeder gemalten Farbe (0…1, zusammen 1): ihr Anteil am Bild, kleine Flecken auf MIN_SHARE angehoben.
+   *  Grundlage für Pad, Arpeggio und Lautstärke */
   shares() {
     const p = this.present();
-    const sum = p.reduce((t, c) => t + this.amount[c.id], 0);
-    return p.map((c) => ({ c, share: this.amount[c.id] / sum }));
+    const painted = p.reduce((t, c) => t + this.amount[c.id], 0);
+    const raised = p.map((c) => Math.max(MIN_SHARE, this.amount[c.id] / painted));
+    const sum = raised.reduce((t, x) => t + x, 0);
+    return p.map((c, i) => ({ c, share: raised[i] / sum }));
   }
 
-  /** Weicher Pad-Ton je Farbe: zwei leicht verstimmte Oszillatoren, dunkel gefiltert, mit etwas Hall */
+  /** Liegender Ton je Farbe: reiner Grundton mit leiser Oktave (kein Oberton, der nach Quinte klingt), mit etwas Hall */
   startPads() {
     if (this.pads) return;
     const st = this.studio, c = st.ctx, dest = this.bus(), now = c.currentTime;
     this.pads = Object.fromEntries(COLORS.map((col) => {
       const g = c.createGain(); g.gain.value = 0;
-      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; lp.Q.value = 0.3;
-      lp.connect(g); g.connect(dest); g.connect(this.wet);
-      const f = mtof(col.midi);
-      // klar statt verschwommen (Vorgabe 10.12.2026): kein Sägezahn, keine Verstimmung – Dreieck + Sinus, genau der Farbton
-      const oscs = [['triangle', 0], ['sine', 0]].map(([type, cents], k) => {
-        const o = c.createOscillator(); o.type = type; o.frequency.value = f; o.detune.value = cents;
-        const lv = c.createGain(); lv.gain.value = [0.6, 0.6][k];
-        o.connect(lv).connect(lp); o.start(now); return o;
+      g.connect(dest); g.connect(this.wet);
+      const oscs = [[1, 1], [2, 0.3]].map(([times, level]) => {
+        const o = c.createOscillator(); o.frequency.value = mtof(col.midi) * times;
+        const lv = c.createGain(); lv.gain.value = level;
+        o.connect(lv).connect(g); o.start(now); return o;
       });
       return [col.id, { g, oscs }];
     }));
   }
 
-  /** Pad-Lautstärken an die Anteile anpassen (weich gleitend) */
+  /** Pad-Lautstärken an die Anteile anpassen (weich gleitend). Die Wurzel hält den Akkord insgesamt gleich laut
+   *  und lässt auch den kleineren Anteil deutlich mitklingen */
   updatePads() {
     if (!this.pads) return;
     const t = this.studio.ctx.currentTime, share = Object.fromEntries(this.shares().map((x) => [x.c.id, x.share]));
-    COLORS.forEach((col) => this.pads[col.id].g.gain.setTargetAtTime(PAD_LEVEL * (share[col.id] ?? 0), t, 0.35));
+    COLORS.forEach((col) => this.pads[col.id].g.gain.setTargetAtTime(PAD_LEVEL * Math.sqrt(share[col.id] ?? 0), t, 0.35));
   }
 
   stopPads() {
@@ -460,36 +444,11 @@ export class FarbStaffelei extends HTMLElement {
       if (e % 2 === 0) this.shaker(t, e % 4 ? 0.6 : 1);
     }
     if (e % 4 === 0) this.updatePads();
-    // Arpeggio in 16teln: Farbe nach ihrem Anteil würfeln, Lautstärke = ihr Anteil
+    // Arpeggio: genau ein Anschlag je 16tel, leicht betont auf den Vierteln
     const sh = this.shares();
     if (!sh.length) return;
-    const pick = this.nextArp(sh), { share, lage } = pick;
-    const n = sh.length, full = this.fullness();
-    // Lautstärke: bei wenigen Farben kräftiger (sonst hört man das Arpeggio kaum), mehr Anteil = etwas lauter
-    const level = ARP_LEVEL * (0.55 + 0.45 * share) * LAGE[lage].gain * (n <= 2 ? 1.7 : n === 3 ? 1.25 : 1);
-    this.bell(pick.c.midi + lage, t, level * (e % 4 ? 0.8 : 1));
-    // ab 4 Farben: manche Töne als Intervall (Farbton + Partnerton)
-    // (früher: Partnerton als Intervall dazu – raus, damit jede Farbe nur ihren eigenen Ton hat)
-    // ganz voll (alle fünf Farben): ab und zu eine 32tel dazwischen – etwas lebhafter
-    if (n === 5 && Math.random() < 0.22) {
-      const x = sh[Math.floor(Math.random() * sh.length)], l2 = this.lage(x.c, sh.length);
-      this.bell(x.c.midi + l2, t + 60 / BPM / 8, ARP_LEVEL * x.share * LAGE[l2].gain * 0.7);
-    }
-    // ab 3 Farben: zweites Arpeggio in Achteln (auf den „e“ und „d“), wandert durch die Partnertöne auf und ab
-    if (n >= 3 && e % 2 === 1) {
-      const pool = sh.map((x) => x.c.midi + 12).filter((m) => m <= 88).sort((a, b) => a - b);   // nur die Farbtöne selbst
-      if (pool.length) {
-        if (this.walk >= pool.length - 1) this.walkDir = -1;
-        if (this.walk <= 0) this.walkDir = 1;
-        this.walk = Math.max(0, Math.min(pool.length - 1, this.walk + this.walkDir));
-        this.bell(pool[this.walk], t, ARP2_LEVEL * (0.5 + 0.5 * full));
-      }
-    }
-    // alle 5 Farben: auf 1 und 3 ab und zu ein weicher, gebrochener Akkord aus drei Farbtönen
-    if (n === 5 && (e === 0 || e === 8) && Math.random() < 0.25 + 0.5 * full) {
-      const pickN = [...sh].sort(() => Math.random() - 0.5).slice(0, 3).map((x) => x.c.midi + 12).sort((a, b) => a - b);
-      pickN.forEach((m, k) => this.bell(m, t + k * 0.03, ARP_LEVEL * 0.5));
-    }
+    const pick = this.nextArp(sh);
+    this.bell(pick.c.midi + pick.lage, t, ARP_LEVEL * LAGE[pick.lage].gain * (e % 4 ? 0.8 : 1));
     atAudioTime(this.studio, t, () => {
       if (!this.clock?.running) return;
       const b = this.shadowRoot.querySelector(`.blob[data-c="${COLORS.indexOf(pick.c)}"]`);
@@ -497,30 +456,23 @@ export class FarbStaffelei extends HTMLElement {
     });
   }
 
-  /** Nächster Arpeggio-Ton: eine Schleife aus allen Farbtönen in allen offenen Lagen, jede Runde neu gemischt.
-   *  So kommt jeder Ton dran (auch neu dazugekommene); Farben mit großem Anteil stehen öfter in der Schleife. */
+  /** Nächster Arpeggio-Ton: Jede Farbe spart mit jedem 16tel ihren Anteil an, die mit dem größten Guthaben ist dran.
+   *  So stimmt die Aufteilung auch über die Taktgrenze (3 gleiche Farben: 6-5-5, dann 5-6-5, dann 5-5-6).
+   *  Eine neue Farbe ist sofort dran, und die Aufteilung beginnt von vorn. */
   nextArp(sh) {
-    const key = sh.map((x) => `${x.c.id}:${x.share.toFixed(1)}`).join('|');
-    if (!this.loop?.length || this.loopKey !== key) {
-      const pool = [];
-      sh.forEach((x) => {
-        const times = Math.max(1, Math.round(x.share * sh.length * 1.5));
-        arpOctaves(sh.length).filter((o) => x.c.midi + o <= 93).forEach((lage) => {
-          for (let k = 0; k < times; k++) pool.push({ c: x.c, share: x.share, lage });
-        });
-      });
-      for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-      // nicht zweimal derselbe Ton am Rundenwechsel
-      if (pool.length > 1 && this.lastArp && pool[0].c === this.lastArp.c && pool[0].lage === this.lastArp.lage) pool.push(pool.shift());
-      this.loop = pool; this.loopKey = key;
-    }
-    this.lastArp = this.loop.shift();
+    const fresh = sh.find((x) => !(x.c.id in this.credit));
+    if (fresh) this.credit = {};
+    this.credit = Object.fromEntries(sh.map(({ c, share }) => [c.id, (this.credit[c.id] ?? 0) + share]));
+    const pick = fresh ?? sh.reduce((best, x) => (this.credit[x.c.id] > this.credit[best.c.id] + 1e-6 ? x : best));
+    this.credit[pick.c.id] -= 1;
+    const last = this.lastArp?.c === pick.c ? this.lastArp.lage : null;      // nicht zweimal genau derselbe Ton
+    this.lastArp = { c: pick.c, lage: this.lage(pick.c, last) };
     return this.lastArp;
   }
 
-  /** Lage (Oktave über dem Farbton) würfeln – nach den Gewichten in LAGE, nur unter der Obergrenze */
-  lage(color, n) {
-    const lagen = arpOctaves(n).filter((o) => color.midi + o <= 93);
+  /** Lage (Oktave über dem Farbton) würfeln – nach den Gewichten in LAGE, nur unter der Obergrenze, ohne `except` */
+  lage(color, except = null) {
+    const lagen = ARP_OCTAVES.filter((o) => color.midi + o <= 93 && o !== except);
     let r = Math.random() * lagen.reduce((t, o) => t + LAGE[o].weight, 0);
     return lagen.find((o) => (r -= LAGE[o].weight) <= 0) ?? lagen[lagen.length - 1];
   }
