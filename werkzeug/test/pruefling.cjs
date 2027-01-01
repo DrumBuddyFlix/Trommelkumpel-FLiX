@@ -115,6 +115,11 @@ module.exports.richteEin = async () => {
       hinweis: !document.getElementById('hinweis').hidden,
       leiste: !document.getElementById('leiste').hidden,
       flix: spiel.flix.st.modus,
+      zeigtAuf: spiel.flix.st.zeigtAuf,
+      // ein ungültiger Winkel lässt ein Körperteil verschwinden (die 2D-Figuren haben keine Gelenke)
+      koerperHeil: [spiel.flix, spiel.wirbel].every((f) =>
+        Object.values(f.gr ?? {}).every((g) => g.matrixWorld.elements.every(Number.isFinite)),
+      ),
       flixAmPlatz: !!spiel.nah?.flix && abstandZu(spiel.nah.flix) < 0.15,
       knopf: document.getElementById('figKnopf').textContent,
       karten: document.querySelectorAll('#popup:not([hidden]) .karte').length,

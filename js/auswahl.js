@@ -54,7 +54,7 @@ export function auswahlFolgt() {
   if (spiel.ort !== 'diele' || spiel.beschaeftigt || spiel.nah || popOffen()) return schliesseAuswahl();
   const gemeint = blasen.findIndex((b) => b.matches(':hover, :focus-visible'));
   const dran = gemeint < 0 ? Math.floor(zeit.value / JE_BLASE) % blasen.length : gemeint;
-  spiel.flix.st.zeigtAuf = dran;
+  spiel.flix.st.zeigtAuf = dran / (blasen.length - 1); // 0 = oberste, 1 = unterste
   blasen.forEach((b, i) => b.classList.toggle('gemeint', i === dran));
 
   rechts.setFromMatrixColumn(kamera.matrixWorld, 0);

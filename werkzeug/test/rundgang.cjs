@@ -59,10 +59,12 @@ const RUNDGAENGE = {
     await t.bis('durch die Tür im Hauptraum', (s) => s.ort === 'diele' && !s.beschaeftigt);
     await t.bis('Sprechblasen offen, Flix zeigt darauf', (s) => s.auswahl && s.flix === 'zeigt');
     await t.bild('wer-bist-du');
+    await t.bis('Flix zeigt auf die unterste Blase', (s) => s.zeigtAuf === 1);
     await t.waehleStufe(3);
     await t.bild('hauptraum');
     await t.klick('#wahlUmgucken');
     await t.bis('umgucken: Blasen zu', (s) => !s.auswahl && s.flix === 'steht' && !s.beschaeftigt);
+    await t.bis('alle Arme und Beine noch dran', (s) => s.koerperHeil);
     await t.benutze('haustuer');
     await t.bis('durch die Haustür in den Garten', (s) => s.ort === 'aussen' && !s.beschaeftigt);
   },

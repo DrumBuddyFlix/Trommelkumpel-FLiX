@@ -7,7 +7,7 @@ import { KIEFER_TEILE, kieferVersatz } from './kiefer.js';
 
 const GROESSE = 0.268; // damit ist Flix gut 1,2 m hoch
 const WINKEN = 1.5; // Winkel des winkenden Arms
-const ZEIGEN = [0.95, 0.5, 0.05]; // Winkel des Arms mit dem Stock: auf jede Sprechblase, von oben nach unten
+const ZEIGEN = { oben: 0.95, unten: 0.05 }; // Winkel des Arms mit dem Stock: auf die oberste und die unterste Sprechblase
 
 /** Jedem Punkt mitgeben, wohin er rückt, wenn der Mund zugeht */
 function haengeKieferEin({ teile, gelenke }) {
@@ -57,14 +57,14 @@ export async function baueFlix() {
     mu = 0,
     gehn = 0,
     zeigt = 0,
-    zeigArm = ZEIGEN[0];
+    zeigArm = ZEIGEN.oben;
   f.bewege = (dt, gast) => {
     t += dt;
     const k = 1 - Math.exp(-dt * 7);
     w = misch(w, st.modus === 'winkt' ? 1 : 0, k);
     gehn = misch(gehn, st.modus === 'geht' ? 1 : 0, k);
     zeigt = misch(zeigt, st.modus === 'zeigt' ? 1 : 0, k);
-    zeigArm = misch(zeigArm, ZEIGEN[st.zeigtAuf ?? 0], k);
+    zeigArm = misch(zeigArm, misch(ZEIGEN.oben, ZEIGEN.unten, st.zeigtAuf ?? 0), k);
     mu = misch(mu, st.laut, 1 - Math.exp(-dt * 26));
     const blick = gastblick(dt, gast, st.modus !== 'geht');
     const s = Math.sin(t * 7.6) * gehn,
