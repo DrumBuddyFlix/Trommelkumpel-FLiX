@@ -17,17 +17,23 @@
 <canvas id="bild" aria-label="3D-Welt von Trommelkumpel Flix"></canvas>
 <div id="blende" aria-hidden="true"></div>
 
+<nav id="kopfleiste">
 <button id="zurueck" class="holz" hidden aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Zurück</span></button>
+<button id="home" class="holz" hidden aria-label="Home: zum Hauptraum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v10h4.5v-5.5h3V20H18V10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Home</span></button>
+</nav>
 <p id="blase" class="blase" aria-live="polite" hidden></p>
 <p id="hinweis" class="hinweis" hidden></p>
 <button id="figKnopf" class="holz" hidden aria-label="Figuren wechseln">3D</button>
 <nav id="leiste" hidden><button id="uebKnopf" class="holz">Übungen</button><button id="metKnopf" class="holz">Metronom</button></nav>
 <button id="miniuhr" class="holz" hidden aria-label="Übezeit einstellen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2.5M9.5 2h5M18 7l1.6-1.6" fill="none" stroke="#fff3da" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="13.5" r="8.2" fill="#7a4420" stroke="#fff3da" stroke-width="2.2"/><path d="M12 9v4.7l3 2" fill="none" stroke="#ffc27a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="miniZiffern">--:--</span><small id="miniSchritt"></small></button>
 <output id="tempo" class="tempo" hidden></output>
-<div id="auswahl" role="group" aria-label="Was machen wir heute?" hidden>
+<div id="auswahl" hidden>
+<div id="wahlStufe" role="group" aria-label="Wer bist du heute?" hidden></div>
+<div id="wahlHeute" role="group" aria-label="Was machen wir heute?" hidden>
   <button id="wahlZeit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2.5M9.5 2h5M18 7l1.6-1.6" fill="none" stroke="#c14a1a" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="13.5" r="8.2" fill="#fffaf0" stroke="#c14a1a" stroke-width="2.2"/><path d="M12 9v4.7l3 2" fill="none" stroke="#2b2118" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Übezeit festlegen</b><small>Die Uhr läuft, wenn du übst</small></button>
   <button id="wahlUmgucken"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.6" fill="#d6f1ec" stroke="#17796c" stroke-width="2.2"/><path d="M15 15l6 6" stroke="#17796c" stroke-width="3.2" stroke-linecap="round"/><path d="M6.8 9.2a3.4 3.4 0 0 1 2.6-2.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg><b>Erst mal umgucken</b><small>Lauf herum und tipp alles an</small></button>
   <button id="wahlPlan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="18" rx="3" fill="#fff3d6" stroke="#8a5210" stroke-width="2.2"/><rect x="8.5" y="1.8" width="7" height="4.4" rx="1.6" fill="#e8a01c" stroke="#8a5210" stroke-width="1.8"/><path d="M7.6 11l1.5 1.5 2.4-2.8M7.6 17l1.5 1.5 2.4-2.8M14 11.4h3M14 17.4h3" fill="none" stroke="#2b2118" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Übeplan vorschlagen</b><small>Flix stellt dir was zusammen</small></button>
+</div>
 </div>
 
 <div id="popup" class="popup" role="dialog" aria-modal="true" hidden>
