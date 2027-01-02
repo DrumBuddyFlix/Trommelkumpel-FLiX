@@ -10,11 +10,11 @@ const DATEIEN = { hof: ['hof', 'hof_laub'] };
 // Startplätze wie `steh` in js/orte.js
 const STEH = {
     diele: [0, 4.72],
-    studio: [0, 3.1],
-    hof: [0, 2.6],
-    noten: [0, 2.75],
-    keller: [0, 2.75],
-    buero: [0, 4.75],
+    studio: [0.1, 5.3],
+    hof: [0, 4.6],
+    noten: [0, 4.95],
+    keller: [0, 4.95],
+    buero: [0, 5],
   },
   aus = {};
 /** Teile einer Raumdatei mit einer Funktion ecke(i), die einen Punkt in Metern liefert */

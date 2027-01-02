@@ -227,7 +227,7 @@ const RUNDGAENGE = {
     await t.direktRein();
     await t.pause(2);
     await t.schauenDenGastAn();
-    await t.tippeAufPunkt(1.0, 0.2, 2.47); // Kreidetafel
+    await t.tippeAufPunkt(0.9, 0.2, 1.97); // Kreidetafel
     await t.bis('Tipp auf die Tafel: auf dem Hocker', (s) => s.nah && !s.beschaeftigt && s.leiste);
     await t.bild('hocker');
     await t.allesImBild();
@@ -316,7 +316,7 @@ const RUNDGAENGE = {
     await t.direktRein();
     await t.klick('#wahlUmgucken');
     await t.schau(0.4, 0); // hochkant liegt der Teppich neben dem Bild
-    await t.tippeAufPunkt(-1.4, 0.01, 2.45);
+    await t.tippeAufPunkt(-1.9, 0.01, 1.75);
     await t.bis('Tipp auf den Teppich: am Pad', (s) => s.nah && !s.beschaeftigt && s.leiste);
     await t.bild('sitzplatz');
     t.pruefe('Pad klingt', (await t.schlageAuf(['pad'])).length === 1);

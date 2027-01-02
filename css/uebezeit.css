@@ -81,6 +81,25 @@
     font-size: 17px;
   }
 }
+/* Handy hochkant: unten in zwei Spalten, damit Flix, Pad und Schlagzeug frei bleiben */
+@media (max-aspect-ratio: 4/5) {
+  #auswahl.unten #wahlStufe {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: min(92vw, 440px);
+  }
+  #auswahl.unten button {
+    grid-template-columns: 36px auto;
+    gap: 0 8px;
+    min-height: 64px;
+    padding-inline: 10px;
+    font-size: 18px;
+  }
+  #auswahl.unten :is(svg, i) {
+    width: 36px;
+    font-size: 28px;
+  }
+}
 /* Zipfel zu Flix hin */
 #auswahl:not(.unten) button::after {
   content: '';

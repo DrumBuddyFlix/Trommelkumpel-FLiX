@@ -99,8 +99,8 @@ gruen = lack('#1f8a7a', .4); [kiste(FO-FU+.10, .09, .07, gruen, (q*FB/2, KY+.01,
 schildchen('BÜRO', 0, KY-.02, KZ+.15, .74, .20, lack('#e8a33a', .4), lack('#4a2410', .6), 0, s=.62, gr='decke')
 buero_von_unten(-1.25, X-.06, KY+.10, H_-.05, KZ+.08, LUKE)
 for x, y in ((-X+.08, H_-.08), (X-.08, H_-.08), (-X+.08, V_+.08), (X-.08, V_+.08)): rohr(.15, TR+.2, bohle, (x, y, TR/2), gr='wand', seg=20)
-# ---- Uebungsplatz (Pad vor Spiegel) links, Schlagzeug rechts; beim Reinkommen steht man dazwischen
-SN, ST = Vector((.906, -.423, 0)), Vector((.423, .906, 0)); SP = Vector((-2.95, -1.95, 0)); PADv = SP+SN*.80; HOC = SP+SN*1.42; STA = PADv+ST*.60; PAD, SET = (PADv.x, PADv.y), (1.95, -2.2); SB, SH, SZ = .92, 1.72, 1.02
+# ---- Uebungsplatz (Pad vor Spiegel) links, Schlagzeug rechts; beide so weit hinten und innen, dass man sie vom Eingang aus auch auf einem hochkant gehaltenen Handy sieht
+SN, ST = Vector((1, 0, 0)), Vector((0, 1, 0)); PADv = Vector((-1.65, -1.05, 0)); SP = PADv-SN*1.50-ST*.25; HOC = PADv+SN*.62; STA = PADv+ST*.60; PAD, SET = (PADv.x, PADv.y), (1.5, -.9); SB, SH, SZ = .92, 1.72, 1.02
 # ---- Teppiche, weit auseinander
 teppich(*PAD, .92, [(0, '#d9683a'), (.80, '#f2d9b0'), (.84, '#c4512a'), (.93, '#f2d9b0'), (.96, '#a83f1f')], 'koralle')
 teppich(*SET, 1.16, [(0, '#1f8073'), (.72, '#f0dcb4'), (.75, '#196a60'), (.88, '#f0dcb4'), (.91, '#12574f')], 'petrol')
@@ -108,7 +108,7 @@ teppich(.35, 2.35, 1.25, [(0, '#e0a13c'), (.14, '#1f8a7a'), (.30, '#ead2a0'), (.
 teppich(-2.25, 5.45, .95, [(0, '#8a3a2a'), (.6, '#d9b888'), (.66, '#6f2c22'), (.9, '#d9b888'), (.94, '#5a231c')], 'ofen')
 # ---- Instrumente
 notenbild(f'{OUT}/noten.png'); notenbild(f'{OUT}/noten2.png', 'Groove')
-uebungspad(*PAD, .72, dreh_=1.13); notenstaender(STA.x, STA.y, 1.02, .15, f'{OUT}/noten.png'); schlagzeug(*SET, -.38)
+uebungspad(*PAD, .72, dreh_=PI/2); notenstaender(STA.x, STA.y, 1.02, .15, f'{OUT}/noten.png'); schlagzeug(*SET, -.38)
 dreibein(HOC.x, HOC.y, .44, STAHL(), 'inst', .24, a0=.5); kissen(.36, .36, .09, leder('#7e3517', '#a5502a'), (HOC.x, HOC.y, .49), prall=.35, gr='inst', sub=3)
 def spiegel():
     """Standspiegel im Holzrahmen; die Glasflaeche zeichnet das Web (js/spiegel.js)"""
@@ -196,7 +196,7 @@ for o in teile[('wand', 'fest')]:           # Aussicht laesst die Sonne durch
 AUSo = [o for o in teile[('wand', 'fest')] if o.data.materials[0] == AUS]
 for o in AUSo: teile[('wand', 'fest')].remove(o); teile.setdefault(('wand', 'aus'), []).append(o)
 if MODUS == 'probe':
-    SICHT = {'1': ((0, -4.72, 1.5), (0, 0, 1.02), 960, 640, 80), '2': ((.2, 1.2, 1.55), (.6, 6.5, 1.1), 900, 620, 72), '3': ((-1.35, .1, 1.7), (-2.45, 1.5, -1.2), 640, 640, 66), '4': ((3.0, 4.15, 1.5), (3.15, 5.6, 3.4), 640, 640, 66), '5': ((-.5, 1.6, 1.5), (-3.6, 4.2, 1.1), 640, 640, 70)}
+    SICHT = {'1': ((0, -4.72, 1.5), (0, 0, 1.02), 960, 640, 80), '2': ((.2, 1.2, 1.55), (.6, 6.5, 1.1), 900, 620, 72), '3': ((-1.35, .1, 1.7), (-2.45, 1.5, -1.2), 640, 640, 66), '4': ((3.0, 4.15, 1.5), (3.15, 5.6, 3.4), 640, 640, 66), '5': ((-.5, 1.6, 1.5), (-3.6, 4.2, 1.1), 640, 640, 70), '6': ((0, -4.72, 1.5), (0, 0, 1.02), 390, 664, 82)}
     for n in os.environ.get('SICHT', '1'): von, nach, b_, h_, wi = SICHT[n]; probe('d'+n, von, nach, b_, h_, 12, wi)
 else:
     G = fuege()

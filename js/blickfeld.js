@@ -62,10 +62,11 @@ export function schauWeiter(dt) {
 function sollWinkel(o) {
   const form = kamera.aspect;
   const hoch = form < 0.8;
-  if (o?.weit && (!spiel.nah || spiel.nah.frei)) {
-    return klemm((Math.atan(Math.tan((43.5 * Math.PI) / 180) / form) * 360) / Math.PI, 54, 80);
-  }
   if (spiel.ort === 'aussen' || spiel.ort === 'start') return hoch ? 58 : 50;
+  // Überblick: im Hauptraum immer so breit wie nötig, in den anderen Räumen nur hochkant
+  if (o && (o.weit || hoch) && (!spiel.nah || spiel.nah.frei)) {
+    return klemm((Math.atan(Math.tan((43.5 * Math.PI) / 180) / form) * 360) / Math.PI, 54, 84);
+  }
   if (!hoch) return 56;
   return form < 0.6 ? 74 : 64;
 }

@@ -2,7 +2,7 @@
 Besucher kommt von -y; Rueckwand des Regieraums y=H_, dahinter die Kabine"""
 from moebel import *
 MODUS = sys.argv[1] if len(sys.argv) > 1 else 'probe'
-neu(); X, V_, H_, H = 3.0, -3.6, 2.5, 2.85; KX0, KX1, KY0, KY1, KH = -1.55, 2.3, H_+.16, 4.95, 2.45
+neu(); X, V_, H_, H = 3.0, -5.8, 2.5, 2.85; KX0, KX1, KY0, KY1, KH = -1.55, 2.3, H_+.16, 4.95, 2.45
 brett = holz('#b98352', '#7c5030', .55, .30); boden = holz('#a4744c', '#5a3b24', .28, .4, .8, .05); nuss = holz('#8a5a38', '#47291a', .42, .25); hell = holz('#d9aa72', '#a87844', .5, .3); balken = holz('#7f5534', '#40261a', .65, .25); fuge = lack('#150d08', .95, .01)
 ALU = lambda c: lack(c, .30, .11, .03)        # hell gebuerstet; echtes Metall wuerde hier nur das dunkle Holz spiegeln
 g = dict(gr='moeb'); L_, R_, V0, H0 = PI/2, -PI/2, PI, 0
@@ -170,14 +170,15 @@ for i, q in enumerate((-1, 1)):
 kiste(.20, .05, .085, ALU('#d0d4d9'), (0, -.02, .335), b=.012, **gd); [rohr(.014, .05, CHROM(), (q*.15, -.02, .36), (PI/2, 0, 0), **gd) for q in (-1, 1)]
 for q in (-1, 1): stab(Md @ Vector((q*.29, -.024, .56)), Md @ Vector((q*.16, -.024, .36)), .0025, lack('#4a2417', .4), 5, gr='inst'); stab(Md @ Vector((q*.15, -.024, .347)), Md @ Vector((q*.09, -.042, .347)), .0025, lack('#4a2417', .4), 5, gr='inst')
 # ---------------- Kabelwand links
+KABEL = .40
 def kabelrolle(y, z, c, r, n=6):
     x = -X+.10; q = dict(gr='inst'); st = lack(c, .42)
     stab((-X, y, z), (x+.10, y, z+.02), .010, MESSING(), **q); kugel(.016, MESSING(), (x+.10, y, z+.022), sub=2, **q)
     for i in range(n): d = .012*(i-n/2); schlauch([(x+.02+d+.010*math.sin(a*2+i), y+(r+.008*math.sin(i*2.1))*math.sin(a), z+.012-(r*1.5+.012*math.cos(i*1.7))*(1-math.cos(a))) for a in [j*2*PI/18 for j in range(18)]], .0085, st, 7, True, 2, **q)
     schlauch([(x+.045, y-.035, z-r*1.2), (x+.06, y+.0, z-r*1.25), (x+.045, y+.035, z-r*1.2)], .012, SCHWARZ(), 6, **q); e = (x+.03, y+r*.7, z-r*3.35); schlauch([(x+.02, y+r*.75, z-r*2.2), (x+.03, y+r*.85, z-r*2.8), e], .0085, st, 7, **q); rohr(.013, .06, CHROM(), (e[0], e[1], e[2]-.03), seg=12, **q)
-kiste(1.55, .04, .14, nuss, (-X+.02, .15, 1.80), (0, 0, L_), b=.012, **g)
-for i, (c, r) in enumerate((('#20222a', .115), ('#d8332a', .10), ('#2a78cf', .115), ('#f0bf3a', .10), ('#2f9e55', .11), ('#ee7f2c', .10))): kabelrolle(-.48+i*.255, 1.80, c, r)
-schildchen('KABEL', -X+.03, .15, 2.02, .5, .15, lack('#ead9b8', .6), lack('#4a2410', .6), L_, tief=.02, s=.62)
+kiste(1.55, .04, .14, nuss, (-X+.02, KABEL, 1.80), (0, 0, L_), b=.012, **g)
+for i, (c, r) in enumerate((('#20222a', .115), ('#d8332a', .10), ('#2a78cf', .115), ('#f0bf3a', .10), ('#2f9e55', .11), ('#ee7f2c', .10))): kabelrolle(KABEL-.63+i*.255, 1.80, c, r)
+schildchen('KABEL', -X+.03, KABEL, 2.02, .5, .15, lack('#ead9b8', .6), lack('#4a2410', .6), L_, tief=.02, s=.62)
 schlauch([(-2.93, .55, .02), (-2.6, .35, .016), (-2.35, .62, .016), (-2.08, .32, .016), (-1.95, -.02, .016), (-2.25, -.22, .016), (-2.52, .02, .016), (-2.30, .28, .032), (-2.02, .12, .016), (-1.82, -.22, .016)], .011, lack('#e8468f', .4), 8, glatt=8, gr='boden'); rohr(.015, .07, CHROM(), (-1.80, -.255, .018), (PI/2, 0, .5), gr='boden')
 # ---------------- Gemuetliches: Teppich, Sessel, Tischchen, Bilder, Gitarre, Pflanzen, Fenster
 teppich(-.10, -.75, 1.62, [(0, '#1c5f78'), (.86, '#e3b84e'), (.885, '#1c5f78'), (.95, '#123f52')], 'studio')
@@ -208,10 +209,10 @@ kiste(1.08, .03, .035, hw, (0, .03, 0), (0, PI/2, 0), **fg); kiste(1.1, .03, .03
 text('PRODUCER', .20, gluehen('#ff7fc8', 5), ((FEN[0]+FEN[1])/2, H_-.06, 2.23), font=FETT, tief=.012, **g); kiste(1.62, .02, .24, lack('#2a1630', .4), ((FEN[0]+FEN[1])/2, H_-.03, 2.23), b=.01, **g); lampe('POINT', (-.35, H_-.30, 2.25), '#ff7fc8', 7, .15)
 for i in range(24): h_ = .10+.22*R.random(); kiste(.082, .05+.10*R.random(), h_, holz('#c79152', '#8a5a2c', .5, .5), (-1.35+i*.0866, H_-.06, 2.42+h_/2), b=.005, **g)
 tuer(0, V_, PI, 1.0, 2.05, lack('#6a2f7c', .38), rund=True, rahmen=nuss); schildchen('STUDIO', 0, V_+.13, 2.38, .85, .2, nuss, gluehen('#ff9fd6', 2), PI, s=.6)
-BU = ['#ffd596', '#ff8fd0', '#7fe6dc']; lichterkette((-X+.06, .55, H-.16), (X-.06, .55, H-.16), 17, .09, lichter=4, W=2.0, farben=BU); lichterkette((-X+.06, -2.2, H-.16), (X-.06, -2.2, H-.16), 17, .09, lichter=4, W=2.0, farben=BU); lichterkette((-X+.08, H_-.1, H-.14), (X-.08, H_-.1, H-.14), 17, .06, lichter=4, W=1.6, farben=BU)
+BU = ['#ffd596', '#ff8fd0', '#7fe6dc']; lichterkette((-X+.06, .55, H-.16), (X-.06, .55, H-.16), 17, .09, lichter=4, W=2.0, farben=BU); lichterkette((-X+.06, -2.2, H-.16), (X-.06, -2.2, H-.16), 17, .09, lichter=4, W=2.0, farben=BU); lichterkette((-X+.06, -4.4, H-.16), (X-.06, -4.4, H-.16), 17, .09, lichter=4, W=2.0, farben=BU); lichterkette((-X+.08, H_-.1, H-.14), (X-.08, H_-.1, H-.14), 17, .06, lichter=4, W=1.6, farben=BU)
 # ---------------- Licht
-lampe('AREA', (-.1, -1.6, H-.25), '#ffdcb4', 78, 2.0, (0, -.6, 0)); lampe('AREA', (PUX, .55, H-.22), '#ffd9a6', 46, 1.4, (PUX, 1.0, .8)); lampe('AREA', (-.1, 3.8, KH-.06), '#ffe0b4', 44, .8, (-.1, 3.8, 0)); lampe('POINT', (1.55, H_-.35, 2.25), '#ff4a34', 3, .1)
-lampe('AREA', (-X+.12, FY, 1.55), '#ffd0a0', 22, 1.0, (0, FY, 1.0)); lampe('SPOT', (1.6, -1.4, H-.25), '#ffe2ba', 60, .12, (BX, BY, 1.1), spot_size=.9, spot_blend=.8); lampe('SPOT', (-1.7, -1.4, H-.25), '#ffe2ba', 40, .12, (-X, .15, 1.5), spot_size=1.0, spot_blend=.8)
+lampe('AREA', (-.1, -1.6, H-.25), '#ffdcb4', 78, 2.0, (0, -.6, 0)); lampe('AREA', (0, -4.2, H-.25), '#ffdcb4', 50, 1.8, (0, -3.8, 0)); lampe('AREA', (PUX, .55, H-.22), '#ffd9a6', 46, 1.4, (PUX, 1.0, .8)); lampe('AREA', (-.1, 3.8, KH-.06), '#ffe0b4', 44, .8, (-.1, 3.8, 0)); lampe('POINT', (1.55, H_-.35, 2.25), '#ff4a34', 3, .1)
+lampe('AREA', (-X+.12, FY, 1.55), '#ffd0a0', 22, 1.0, (0, FY, 1.0)); lampe('SPOT', (1.6, -1.4, H-.25), '#ffe2ba', 60, .12, (BX, BY, 1.1), spot_size=.9, spot_blend=.8); lampe('SPOT', (-1.7, -1.4, H-.25), '#ffe2ba', 40, .12, (-X, KABEL, 1.5), spot_size=1.0, spot_blend=.8)
 himmel('#ffe6cc', .16)
 # Achtung: 'moeb' wird bei jedem Lauf minimal anders abgewickelt. studio.bin und studio_moeb muessen aus demselben Lauf sein (studio_moeb.npz vorher loeschen)
 KARTEN = {'boden': (2048, 20), 'wand': (4096, 14), 'moeb': (4096, 14), 'inst': (4096, 14)}
@@ -219,7 +220,8 @@ for o in teile[('wand', 'glas')]: o.visible_shadow = o.visible_diffuse = o.visib
 if MODUS == 'probe':
     for o in teile[('wand', 'glas')]: o.hide_render = True
     W_ = os.environ.get('SICHT', '123')
-    if '1' in W_: probe('s1', (0, -3.3, 1.5), (0, .6, .95), 860, 600, 12, 56)
+    if '1' in W_: probe('s1', (0, -5.3, 1.5), (0, .6, .84), 860, 600, 12, 56)
+    if '6' in W_: probe('s6', (0, -5.3, 1.5), (0, .6, .84), 390, 664, 12, 84)
     if '2' in W_: probe('s2', (.1, -.55, 1.45), (-.4, 2.4, .95), 700, 600, 10, 70)
     if '3' in W_: probe('s3', (.9, -.75, 1.4), (2.5, .3, .95), 560, 600, 10, 60)
     if '4' in W_: probe('s4', (-1.1, -.6, 1.45), (-2.9, .6, 1.2), 560, 600, 10, 66)

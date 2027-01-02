@@ -8,6 +8,12 @@ L_, R_, V0, H0 = PI/2, -PI/2, PI, 0
 def platz(x, y, z=0, rot=0, gr='moeb', kipp=(0, 0), sc=1):
     """Koordinaten eines Moebels: danach baut man es um (0, 0, 0) herum, vorn ist -y"""
     return dict(gr=gr, weit=Matrix.LocRotScale(Vector((x, y, z)), Euler((*kipp, rot)), Vector((sc,)*3)))
+class versetzt:
+    """with versetzt(von, nach, dreh): alles, was darin gebaut wird, rueckt von einem Platz zum anderen und dreht sich dabei um ihn"""
+    def __init__(s, von, nach, dreh=0): s.M = Matrix.Translation((*nach, 0)) @ Matrix.Rotation(dreh, 4, 'Z') @ Matrix.Translation((-von[0], -von[1], 0))
+    def __enter__(s): s.vorher = {k: len(v) for k, v in teile.items()}
+    def __exit__(s, *fehler):
+        for k, v in teile.items(): [o.data.transform(s.M) for o in v[s.vorher.get(k, 0):]]
 def dielen(x0, x1, y0, y1, m, b=.19, loch=None):
     """loch = (x0, x1, y0, y1) bleibt offen"""
     n = round((x1-x0)/b); w = (x1-x0)/n; L = loch or (x0, x0, y0, y0); fuge = lack('#150d08', .95, .01)
